@@ -1,7 +1,7 @@
 package com.metrolist.shared.discord
 
 import com.metrolist.shared.api.isAlbumBrowseId
-import com.metrolist.shared.jellyfin.jellyfinWebUrl
+import com.metrolist.shared.jellyfin.discordLinkFor // jellyfin-fork
 import com.metrolist.shared.utils.ShareUrls
 
 object DiscordTemplateRenderer {
@@ -15,15 +15,18 @@ object DiscordTemplateRenderer {
         albumId: String = "",
         unknownAlbum: String = "",
     ): String {
-        // jellyfin-fork: Jellyfin ids link to the server's web client
-        val artistUrl = if (artistId.isNotEmpty()) jellyfinWebUrl(artistId) ?: "https://music.youtube.com/channel/$artistId" else ""
-        val songUrl = if (songId.isNotEmpty()) jellyfinWebUrl(songId) ?: "${DiscordDefaults.YOUTUBE_WATCH_URL}$songId" else ""
+        // jellyfin-fork: Jellyfin items have no public page, so their links stay empty
+        val artistUrl =
+            if (artistId.isNotEmpty()) discordLinkFor(artistId) { "https://music.youtube.com/channel/$artistId" }.orEmpty() else ""
+        val songUrl = if (songId.isNotEmpty()) discordLinkFor(songId) { "${DiscordDefaults.YOUTUBE_WATCH_URL}$songId" }.orEmpty() else ""
         val albumUrl =
-            jellyfinWebUrl(albumId) ?: when {
-                albumId.isAlbumBrowseId() -> ShareUrls.album(albumId)
-                albumId.isNotEmpty() -> "https://music.youtube.com/playlist?list=$albumId"
-                else -> songUrl
-            }
+            discordLinkFor(albumId) {
+                when {
+                    albumId.isAlbumBrowseId() -> ShareUrls.album(albumId)
+                    albumId.isNotEmpty() -> "https://music.youtube.com/playlist?list=$albumId"
+                    else -> songUrl
+                }
+            }.orEmpty()
         return template
             .replace("{song.name}", title)
             .replace("{song_name}", title)

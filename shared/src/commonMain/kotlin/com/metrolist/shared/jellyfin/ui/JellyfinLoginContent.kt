@@ -6,27 +6,37 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.connect
+import com.metrolist.shared.generated.resources.jellyfin_certificate_fingerprint
+import com.metrolist.shared.generated.resources.jellyfin_certificate_issued_to
+import com.metrolist.shared.generated.resources.jellyfin_certificate_trust
+import com.metrolist.shared.generated.resources.jellyfin_certificate_untrusted_description
+import com.metrolist.shared.generated.resources.jellyfin_certificate_untrusted_title
 import com.metrolist.shared.generated.resources.jellyfin_change_server
+import com.metrolist.shared.generated.resources.jellyfin_error_insecure_remote
 import com.metrolist.shared.generated.resources.jellyfin_error_local_network
 import com.metrolist.shared.generated.resources.jellyfin_error_quick_connect
 import com.metrolist.shared.generated.resources.jellyfin_error_sign_in
@@ -39,6 +49,7 @@ import com.metrolist.shared.generated.resources.jellyfin_server_address_hint
 import com.metrolist.shared.generated.resources.jellyfin_sign_in
 import com.metrolist.shared.generated.resources.password
 import com.metrolist.shared.generated.resources.username
+import com.metrolist.shared.jellyfin.JellyfinServerCertificate
 import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission
 import org.jetbrains.compose.resources.stringResource
 
@@ -57,6 +68,7 @@ fun JellyfinLoginContent(
             JellyfinLoginStep.CREDENTIALS -> CredentialsStep(controller)
             JellyfinLoginStep.QUICK_CONNECT -> QuickConnectStep(controller)
         }
+        controller.untrustedCertificate?.let { UntrustedCertificateCard(controller, it) }
         controller.error?.let { error ->
             Text(
                 text =
@@ -64,6 +76,7 @@ fun JellyfinLoginContent(
                         when (error) {
                             JellyfinLoginError.UNREACHABLE -> Res.string.jellyfin_error_unreachable
                             JellyfinLoginError.LOCAL_NETWORK -> Res.string.jellyfin_error_local_network
+                            JellyfinLoginError.INSECURE_REMOTE -> Res.string.jellyfin_error_insecure_remote
                             JellyfinLoginError.SIGN_IN -> Res.string.jellyfin_error_sign_in
                             JellyfinLoginError.QUICK_CONNECT -> Res.string.jellyfin_error_quick_connect
                         },
@@ -94,6 +107,39 @@ private fun ServerStep(controller: JellyfinLoginController) {
         enabled = controller.server.text.isNotBlank(),
         onClick = { controller.connect(localNetwork) },
     )
+}
+
+@Composable
+private fun UntrustedCertificateCard(
+    controller: JellyfinLoginController,
+    certificate: JellyfinServerCertificate,
+) {
+    val localNetwork = LocalJellyfinNetworkPermission.current
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(Res.string.jellyfin_certificate_untrusted_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.jellyfin_certificate_untrusted_description), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(Res.string.jellyfin_certificate_issued_to, certificate.subject, certificate.issuer),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(stringResource(Res.string.jellyfin_certificate_fingerprint), style = MaterialTheme.typography.labelMedium)
+            SelectionContainer {
+                Text(certificate.displayFingerprint, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { controller.trustCertificate(localNetwork) }) {
+                    Text(stringResource(Res.string.jellyfin_certificate_trust))
+                }
+                TextButton(onClick = controller::dismissCertificate) { Text(stringResource(Res.string.cancel)) }
+            }
+        }
+    }
 }
 
 @Composable

@@ -86,6 +86,7 @@ data class JellyfinItem(
     @SerialName("Id") val id: String,
     @SerialName("Name") val name: String? = null,
     @SerialName("Type") val type: String? = null,
+    @SerialName("MediaType") val mediaType: String? = null,
     @SerialName("ServerId") val serverId: String? = null,
     @SerialName("RunTimeTicks") val runTimeTicks: Long? = null,
     @SerialName("ProductionYear") val productionYear: Int? = null,

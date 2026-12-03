@@ -23,9 +23,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,11 +50,16 @@ import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.jellyfin_account
+import com.metrolist.shared.generated.resources.jellyfin_certificate_pinned
+import com.metrolist.shared.generated.resources.jellyfin_certificate_pinned_description
 import com.metrolist.shared.generated.resources.jellyfin_logout_confirm
 import com.metrolist.shared.generated.resources.jellyfin_sign_in
 import com.metrolist.shared.generated.resources.jellyfin_sign_in_description
 import com.metrolist.shared.generated.resources.jellyfin_signed_in_as
 import com.metrolist.shared.jellyfin.Jellyfin
+import com.metrolist.shared.jellyfin.JellyfinCertificatePin
+import com.metrolist.shared.jellyfin.formatFingerprint
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -105,6 +114,7 @@ fun JellyfinAccountScreen(
             ) {
                 if (signedIn) {
                     AccountCard()
+                    PinnedCertificateSwitch()
                     Button(
                         onClick = { confirmSignOut = true },
                         modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
@@ -152,6 +162,36 @@ fun JellyfinAccountScreen(
             },
         )
     }
+}
+
+/** The trust toggle for a pinned self-signed certificate. Turning it off and on again in one visit restores the same pin. */
+@Composable
+private fun PinnedCertificateSwitch() {
+    val pin = remember { JellyfinCertificatePin.host to JellyfinCertificatePin.sha256 }
+    if (pin.second.isBlank()) return
+    var trusted by remember { mutableStateOf(true) }
+    ListItem(
+        headlineContent = { Text(stringResource(Res.string.jellyfin_certificate_pinned)) },
+        supportingContent = {
+            Text(stringResource(Res.string.jellyfin_certificate_pinned_description, formatFingerprint(pin.second)))
+        },
+        trailingContent = {
+            Switch(
+                checked = trusted,
+                onCheckedChange = { checked ->
+                    trusted = checked
+                    if (checked) {
+                        Settings.shared.jellyfinCertificatePinHost = pin.first
+                        Settings.shared.jellyfinCertificatePin = pin.second
+                    } else {
+                        JellyfinCertificatePin.clear()
+                    }
+                },
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.padding(horizontal = 8.dp),
+    )
 }
 
 @Composable

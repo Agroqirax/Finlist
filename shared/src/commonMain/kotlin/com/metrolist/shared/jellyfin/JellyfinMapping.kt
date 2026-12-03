@@ -26,6 +26,9 @@ internal const val JELLYFIN_ITEM_FIELDS = "Genres,DateCreated,Overview,ChildCoun
 
 private const val TICKS_PER_SECOND = 10_000_000L
 
+/** Playlists of these media types hold no music; an empty playlist has no media type yet and stays. */
+private val NON_MUSIC_MEDIA_TYPES = setOf("Video", "Photo", "Book")
+
 internal class JellyfinMapper(
     private val api: JellyfinApi,
 ) {
@@ -34,7 +37,7 @@ internal class JellyfinMapper(
             JellyfinTypes.AUDIO -> toSong(item)
             JellyfinTypes.ALBUM -> toAlbum(item)
             JellyfinTypes.ARTIST -> toArtist(item)
-            JellyfinTypes.PLAYLIST -> toPlaylist(item)
+            JellyfinTypes.PLAYLIST -> toPlaylist(item).takeUnless { item.mediaType in NON_MUSIC_MEDIA_TYPES }
             else -> null
         }
 
@@ -51,7 +54,7 @@ internal class JellyfinMapper(
             genre = item.genres.firstOrNull(),
             playlistSetVideoId = item.playlistItemId,
             libraryAddedAt = item.dateCreated.epochMillis(),
-        )
+        ).also { song -> JellyfinShareText.remember(song.id, song.title, song.artists.map { it.name }) }
 
     fun toAlbum(item: JellyfinItem): AlbumItem =
         AlbumItem(
@@ -65,7 +68,7 @@ internal class JellyfinMapper(
             songCount = item.childCount ?: item.songCount,
             duration = item.runTimeTicks?.let { it / TICKS_PER_SECOND },
             libraryAddedAt = item.dateCreated.epochMillis(),
-        )
+        ).also { album -> JellyfinShareText.remember(album.id, album.title, album.artists.orEmpty().map { it.name }) }
 
     fun toArtist(item: JellyfinItem): ArtistItem =
         ArtistItem(
@@ -78,7 +81,7 @@ internal class JellyfinMapper(
             isSubscribed = item.userData?.isFavorite == true,
             songCount = item.songCount,
             libraryAddedAt = item.dateCreated.epochMillis(),
-        )
+        ).also { artist -> JellyfinShareText.remember(artist.id, artist.title) }
 
     fun toPlaylist(item: JellyfinItem): PlaylistItem =
         PlaylistItem(
@@ -89,7 +92,7 @@ internal class JellyfinMapper(
             isEditable = item.canDelete != false,
             description = item.overview,
             libraryAddedAt = item.dateCreated.epochMillis(),
-        )
+        ).also { playlist -> JellyfinShareText.remember(playlist.id, playlist.title) }
 
     fun primaryImage(item: JellyfinItem): String? = item.imageTags["Primary"]?.let { api.imageUrl(item.id, it) }
 

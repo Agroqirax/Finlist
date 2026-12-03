@@ -764,6 +764,9 @@ class Settings(
     var jellyfinUserImageUrl by preference("")
     var jellyfinAccessToken by preference("")
     var jellyfinDeviceId by preference("")
+    var jellyfinCertificatePin by preference("")
+    var jellyfinCertificatePinHost by preference("")
+    var jellyfinPendingPlays by preference("")
     // /jellyfin-fork
 
     var swipeThumbnail by preference(true)
@@ -1458,6 +1461,7 @@ class Settings(
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
+                    "jellyfinAccessToken", // jellyfin-fork: a Jellyfin token is bound to the device that signed in
                 )
         private val nonPortableKeys =
             secureSettingsKeys +
@@ -1486,6 +1490,7 @@ class Settings(
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
                     "jellyfinDeviceId", // jellyfin-fork: one Jellyfin device per install
+                    "jellyfinPendingPlays", // jellyfin-fork: plays this device still has to report
                     "listenTogetherAutoJoinPairedRoom",
                     "cachedAvailableUpdateJson",
                     "cachedUpdateReleasesJson",

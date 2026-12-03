@@ -26,6 +26,15 @@
     <string name="jellyfin_all_albums">All albums</string>
     <string name="jellyfin_all_artists">All artists</string>
     <string name="lyrics_provider_jellyfin_description">Lyrics stored with your music on your Jellyfin server</string>
-    <string name="jellyfin_discord_button1_text_default">Open in Jellyfin</string>
     <string name="jellyfin_server_playlist">Jellyfin playlist</string>
+    <string name="jellyfin_error_insecure_remote">Plain http is only allowed for servers on your local network. Use an https address.</string>
+    <string name="jellyfin_certificate_untrusted_title">This server's certificate isn't trusted</string>
+    <string name="jellyfin_certificate_untrusted_description">It may be self-signed. Only trust it if this fingerprint matches the certificate on your server.</string>
+    <string name="jellyfin_certificate_fingerprint">SHA-256 fingerprint</string>
+    <string name="jellyfin_certificate_issued_to">Issued to %1$s by %2$s</string>
+    <string name="jellyfin_certificate_trust">Trust this certificate</string>
+    <string name="jellyfin_certificate_pinned">Trust this server's certificate</string>
+    <string name="jellyfin_certificate_pinned_description">Accepts the self-signed certificate with fingerprint %1$s. Turn off to rely on system and user-installed certificates only.</string>
+    <string name="jellyfin_session_expired_title">Jellyfin session expired</string>
+    <string name="jellyfin_session_expired_message">The server no longer accepts this sign-in. Sign in again to keep using your library.</string>
 </resources>

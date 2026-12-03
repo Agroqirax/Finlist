@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.time.Clock
 
 /** How the stream resolver served an item, so the reporter can tell the server. */
 internal enum class JellyfinPlayMethod(
@@ -53,17 +54,25 @@ internal object JellyfinPlaybacks {
 /**
  * Reports playback to the Jellyfin server (`/Sessions/Playing`, `/Progress`, `/Stopped`), which drives the server's
  * play counts, "recently played", the dashboard and server-side scrobbling plugins. Always on: it only talks to the
- * user's own server.
+ * user's own server. Plays made while the server is unreachable are queued and sent once it answers again.
  */
 class JellyfinPlaybackReporter(
     private val api: JellyfinApi = Jellyfin.api,
 ) {
+    private val pendingPlays = JellyfinPendingPlays(api)
+
     private class Session(
         val itemId: String,
         val playback: JellyfinPlayback,
+        val durationMs: Long?,
     ) {
         var started = false
+        var startedAt = ""
         var lastPositionMs = 0L
+
+        // Mirrors the server's default rule (MinResumePct) for when a song counts as played.
+        val countsAsPlayed: Boolean
+            get() = durationMs == null || durationMs <= 0 || lastPositionMs * 100 >= durationMs * MIN_PLAYED_PERCENT
     }
 
     /** Runs until cancelled; reports a stop for the current session on the way out. */
@@ -81,7 +90,19 @@ class JellyfinPlaybackReporter(
                     active?.let { previous -> withContext(NonCancellable) { stop(previous) } }
                     active = null
                     if (itemId == null) return@collectLatest
-                    val session = Session(itemId, JellyfinPlaybacks.get(itemId) ?: JellyfinPlayback(JellyfinPlayMethod.DIRECT_PLAY))
+                    // A queue restored after a restart was never loaded through the mapper, so the share text comes from here.
+                    currentSong.value?.takeIf { it.id == itemId }?.let { song ->
+                        JellyfinShareText.remember(song.id, song.title, song.artists.map { it.name })
+                    }
+                    val session =
+                        Session(
+                            itemId,
+                            JellyfinPlaybacks.get(itemId) ?: JellyfinPlayback(JellyfinPlayMethod.DIRECT_PLAY),
+                            currentSong.value
+                                ?.takeIf { it.id == itemId }
+                                ?.duration
+                                ?.let { it * 1_000 },
+                        )
                     active = session
                     coroutineScope {
                         launch {
@@ -91,7 +112,8 @@ class JellyfinPlaybackReporter(
                         isPlaying.collectLatest { playing ->
                             if (playing && !session.started) {
                                 session.started = true
-                                send("Sessions/Playing", session, paused = false, event = null)
+                                session.startedAt = Clock.System.now().toString()
+                                if (send("Sessions/Playing", session, paused = false, event = null)) pendingPlays.flush()
                             } else if (session.started) {
                                 send("Sessions/Playing/Progress", session, paused = !playing, event = if (playing) "Unpause" else "Pause")
                             }
@@ -111,15 +133,20 @@ class JellyfinPlaybackReporter(
 
     private suspend fun stop(session: Session) {
         if (!session.started) return
-        post(
-            "Sessions/Playing/Stopped",
-            JellyfinPlaybackStopInfo(
-                itemId = session.itemId,
-                mediaSourceId = session.playback.mediaSourceId,
-                playSessionId = session.playback.playSessionId,
-                positionTicks = session.lastPositionMs * JELLYFIN_TICKS_PER_MS,
-            ),
-        )
+        val reported =
+            post(
+                "Sessions/Playing/Stopped",
+                JellyfinPlaybackStopInfo(
+                    itemId = session.itemId,
+                    mediaSourceId = session.playback.mediaSourceId,
+                    playSessionId = session.playback.playSessionId,
+                    positionTicks = session.lastPositionMs * JELLYFIN_TICKS_PER_MS,
+                ),
+            )
+        when {
+            reported -> pendingPlays.flush()
+            session.countsAsPlayed -> pendingPlays.add(session.itemId, session.startedAt)
+        }
     }
 
     private suspend fun send(
@@ -141,23 +168,25 @@ class JellyfinPlaybackReporter(
         ),
     )
 
+    /** Whether the server took the report. Reporting is best effort; playback must not depend on it. */
     private suspend inline fun <reified B : Any> post(
         path: String,
         body: B,
-    ) {
+    ): Boolean =
         try {
             api.postJson(path, body)
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Reporting is best effort; playback must not depend on the server accepting it.
             Logger.w(TAG, "Jellyfin report $path failed", e)
+            false
         }
-    }
 
     private companion object {
         const val TAG = "JellyfinReporter"
         const val PROGRESS_INTERVAL_MS = 10_000L
+        const val MIN_PLAYED_PERCENT = 5
     }
 }
 

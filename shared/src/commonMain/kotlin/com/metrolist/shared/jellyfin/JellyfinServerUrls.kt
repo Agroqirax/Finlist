@@ -25,6 +25,9 @@ fun isJellyfinServerUrl(value: String): Boolean {
         (basePath.isEmpty() || url.encodedPath == basePath || url.encodedPath.startsWith("$basePath/"))
 }
 
+/** Upstream only streams, caches and downloads over https; the signed-in Jellyfin server may also use plain http on the LAN. */
+fun isHttpsOrJellyfinServerUrl(value: String): Boolean = value.startsWith("https://", ignoreCase = true) || isJellyfinServerUrl(value)
+
 fun isJellyfinServerHost(host: String): Boolean = jellyfinServer()?.host?.equals(host.removeSuffix("."), ignoreCase = true) == true
 
 /** Applies upstream's requested artwork size to a Jellyfin image URL, as upstream does for Google artwork. Null for other URLs. */

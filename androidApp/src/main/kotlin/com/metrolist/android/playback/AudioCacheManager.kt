@@ -32,6 +32,7 @@ import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.unknown_artist
+import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.sharedOkHttpClient
@@ -184,7 +185,8 @@ internal fun playbackCaptureBudgetBytes(cacheSizeMb: Int): Long = if (cacheSizeM
 
 internal fun requireDownloadableAudioResource(resource: PlaybackResource) {
     if (resource.isSabr) return
-    if (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true)) {
+    // jellyfin-fork: was https only
+    if (!resource.isDirectFile || !isHttpsOrJellyfinServerUrl(resource.url)) {
         throw DownloadTransferException(IllegalArgumentException("Resolved audio is not a downloadable file"))
     }
 }

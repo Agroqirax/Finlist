@@ -17,6 +17,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
@@ -138,6 +139,7 @@ class JellyfinApi(
         settings.jellyfinUserName = user.name.orEmpty()
         settings.jellyfinUserImageUrl = userImageUrl(server, user)
         settings.jellyfinAccessToken = token
+        JellyfinSession.dismissExpiredNotice()
     }
 
     /**
@@ -243,21 +245,35 @@ class JellyfinApi(
     @PublishedApi
     internal suspend inline fun send(block: () -> HttpResponse): HttpResponse {
         val response = block()
+        if (response.status == HttpStatusCode.Unauthorized) onUnauthorized(response)
         if (!response.status.isSuccess()) {
             throw JellyfinException("Jellyfin request failed: ${response.status}", response.status.value)
         }
         return response
     }
 
+    @PublishedApi
+    internal fun onUnauthorized(response: HttpResponse) {
+        val sent = response.call.request.headers[HttpHeaders.Authorization] ?: return
+        val token = settings.jellyfinAccessToken.takeIf(String::isNotBlank) ?: return
+        // Only a request made with the current token ends the session: a failed sign-in carries none, and a request
+        // that started before the user signed in again carries the old one.
+        if (sent == authorizationHeader(token)) JellyfinSession.expire(settings)
+    }
+
     companion object {
         const val CLIENT_NAME = "Metrolist Jellyfin"
         const val DEFAULT_IMAGE_WIDTH = 544
 
-        /** Accepts what users type: missing scheme, trailing slash or the web UI path. */
-        fun normalizeServerUrl(input: String): String {
+        /**
+         * The addresses to try for what the user typed, accepting a trailing slash or the web UI path. Without a scheme,
+         * https comes first and plain http second; the sign-in only uses http for servers on the local network.
+         */
+        fun serverUrlCandidates(input: String): List<String> {
             val trimmed = input.trim().trimEnd('/')
-            val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
-            return withScheme.removeSuffix("/web/index.html").removeSuffix("/web").trimEnd('/')
+            if (trimmed.isBlank()) return emptyList()
+            val withSchemes = if ("://" in trimmed) listOf(trimmed) else listOf("https://$trimmed", "http://$trimmed")
+            return withSchemes.map { it.removeSuffix("/web/index.html").removeSuffix("/web").trimEnd('/') }
         }
     }
 }

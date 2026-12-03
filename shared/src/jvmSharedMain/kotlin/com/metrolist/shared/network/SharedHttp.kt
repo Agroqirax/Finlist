@@ -1,5 +1,6 @@
 package com.metrolist.shared.network
 
+import com.metrolist.shared.jellyfin.JellyfinTrust.trustingPinnedJellyfinCertificate // jellyfin-fork
 import com.metrolist.shared.youtube.playback.ExtractionHttpCooldown
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -29,6 +30,7 @@ val sharedOkHttpClient: OkHttpClient by lazy {
     OkHttpClient
         .Builder()
         .connectionPool(ConnectionPool(10, 5, TimeUnit.MINUTES))
+        .trustingPinnedJellyfinCertificate() // jellyfin-fork: every client built from this one accepts the pinned certificate
         .eventListenerFactory {
             object : EventListener() {
                 override fun callFailed(

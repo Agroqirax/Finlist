@@ -89,6 +89,7 @@ import com.metrolist.shared.generated.resources.settings_solid
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.share_as_text
 import com.metrolist.shared.generated.resources.text_color
+import com.metrolist.shared.jellyfin.jellyfinWebUrl // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.Dialog
@@ -128,7 +129,8 @@ fun LyricsShareDialog(
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val shareUrl = ShareUrls.song(songId).takeUnless { isLocal }
+    // jellyfin-fork: the shared text already names the song, so a Jellyfin song adds just its link
+    val shareUrl = (jellyfinWebUrl(songId) ?: ShareUrls.song(songId)).takeUnless { isLocal }
     val shareText = stringResource(Res.string.lyrics_share_text, text, title, artist, shareUrl.orEmpty())
     var style by remember {
         mutableStateOf(

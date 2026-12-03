@@ -16,9 +16,9 @@ import com.metrolist.shared.discord.PresenceStatus
 import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.discord_button1_text_default
 import com.metrolist.shared.generated.resources.discord_button2_text_default
 import com.metrolist.shared.generated.resources.discord_unknown_album
-import com.metrolist.shared.generated.resources.jellyfin_discord_button1_text_default
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.model.SongItem
@@ -108,8 +108,7 @@ object DiscordRpcState {
                 locale,
                 getString(Res.string.unknown_artist),
                 getString(Res.string.discord_unknown_album),
-                // jellyfin-fork
-                getString(Res.string.jellyfin_discord_button1_text_default),
+                getString(Res.string.discord_button1_text_default),
                 getString(Res.string.discord_button2_text_default),
             )
         }.also { cachedLabels = it }

@@ -7,7 +7,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.discord_browsing
 import com.metrolist.shared.generated.resources.discord_paused_details
-import com.metrolist.shared.jellyfin.jellyfinWebUrl
+import com.metrolist.shared.jellyfin.discordLinkFor // jellyfin-fork
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
@@ -450,8 +450,8 @@ object DiscordRpcManager {
             }
 
         if (!samePending) imageResolutionJob?.cancel()
-        // jellyfin-fork
-        val activityUrl = songId?.let { jellyfinWebUrl(it) ?: "${DiscordDefaults.YOUTUBE_WATCH_URL}$it" }
+        // jellyfin-fork: no link for Jellyfin songs
+        val activityUrl = songId?.let { id -> discordLinkFor(id) { "${DiscordDefaults.YOUTUBE_WATCH_URL}$id" } }
 
         val largeImageUrl = activity.largeImage
         val smallImageUrl = activity.smallImage

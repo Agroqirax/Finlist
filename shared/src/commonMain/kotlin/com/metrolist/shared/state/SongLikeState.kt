@@ -14,6 +14,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.deviceconnect.toBase64
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.moveSelection
@@ -220,6 +221,7 @@ object SongLikeState {
         if (account in customOrderUpdates) customOrderUpdates[account]?.map(SongItem::id) else loadCustomOrders()[account]
 
     private fun currentOrderAccount(settings: Settings = Settings.shared): String {
+        JellyfinFork.libraryAccountKey(settings)?.let { return it } // jellyfin-fork: likes belong to the Jellyfin user
         val authUser = settings.innerTubeAuthUser
         val dataSyncId = settings.dataSyncId
         if (dataSyncId.isNotBlank()) return "$dataSyncId|$authUser"

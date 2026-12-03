@@ -71,6 +71,7 @@ import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
+import com.metrolist.shared.jellyfin.JellyfinTrust // jellyfin-fork
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.settings.BlockedContent
@@ -174,6 +175,7 @@ class App :
         Timber.plant(AppFailureTree())
         instance = this
         AndroidContextProvider.applicationContext = applicationContext
+        JellyfinTrust.installForUrlConnections() // jellyfin-fork: Media3's HTTP data source trusts the pinned certificate
         val processName = currentProcessName()
         if (processName == packageName) {
             Settings.shared.hasCanvasToggle = true

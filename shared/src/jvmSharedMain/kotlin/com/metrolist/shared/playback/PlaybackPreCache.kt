@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl // jellyfin-fork
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -17,7 +18,7 @@ object PlaybackPreCache {
         directory: File,
         budgetBytes: Long,
     ) {
-        if (!resource.isDirectFile || !resource.url.startsWith("https://")) return
+        if (!resource.isDirectFile || !isHttpsOrJellyfinServerUrl(resource.url)) return // jellyfin-fork: was https only
         val mediaSize = resource.contentLengthBytes?.takeIf { it > 0L } ?: return
         val capture = DirectPlaybackCache.begin(resource, directory, budgetBytes, prefetch = true) ?: return
         val stream =

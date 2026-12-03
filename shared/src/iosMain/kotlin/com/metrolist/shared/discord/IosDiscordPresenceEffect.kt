@@ -6,9 +6,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.discord_button1_text_default
 import com.metrolist.shared.generated.resources.discord_button2_text_default
 import com.metrolist.shared.generated.resources.discord_unknown_album
-import com.metrolist.shared.generated.resources.jellyfin_discord_button1_text_default
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -42,8 +42,7 @@ internal fun IosDiscordPresenceEffect(
         val latestSpeed = rememberUpdatedState(playbackSpeed)
         val unknownArtist = rememberUpdatedState(stringResource(Res.string.unknown_artist))
         val unknownAlbum = rememberUpdatedState(stringResource(Res.string.discord_unknown_album))
-        // jellyfin-fork
-        val button1 = rememberUpdatedState(stringResource(Res.string.jellyfin_discord_button1_text_default))
+        val button1 = rememberUpdatedState(stringResource(Res.string.discord_button1_text_default))
         val button2 = rememberUpdatedState(stringResource(Res.string.discord_button2_text_default))
         DisposableEffect(Unit) {
             DiscordRpcManager.setForeground(

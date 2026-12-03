@@ -7,11 +7,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.jellyfin.Jellyfin
 import com.metrolist.shared.jellyfin.JellyfinApi
+import com.metrolist.shared.jellyfin.JellyfinCertificatePin
 import com.metrolist.shared.jellyfin.JellyfinException
 import com.metrolist.shared.jellyfin.JellyfinPublicSystemInfo
+import com.metrolist.shared.jellyfin.JellyfinServerCertificate
 import com.metrolist.shared.jellyfin.LocalNetworkPermission
+import com.metrolist.shared.jellyfin.fetchServerCertificate
+import com.metrolist.shared.jellyfin.isUntrustedCertificate
 import com.metrolist.shared.jellyfin.resolvesToLocalNetwork
 import com.metrolist.shared.utils.Logger
+import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,9 +26,11 @@ import kotlinx.coroutines.launch
 
 enum class JellyfinLoginStep { SERVER, CREDENTIALS, QUICK_CONNECT }
 
-enum class JellyfinLoginError { UNREACHABLE, LOCAL_NETWORK, SIGN_IN, QUICK_CONNECT }
+enum class JellyfinLoginError { UNREACHABLE, LOCAL_NETWORK, INSECURE_REMOTE, SIGN_IN, QUICK_CONNECT }
 
 private class LocalNetworkDeniedException : Exception("Local network access denied")
+
+private class InsecureRemoteServerException : Exception("Plain http is only used on the local network")
 
 class JellyfinLoginController(
     private val scope: CoroutineScope,
@@ -32,7 +39,7 @@ class JellyfinLoginController(
     var step by mutableStateOf(JellyfinLoginStep.SERVER)
         private set
     val server = TextFieldState(api.serverUrl)
-    val username = TextFieldState()
+    val username = TextFieldState(api.userName)
     val password = TextFieldState()
     var serverInfo by mutableStateOf<JellyfinPublicSystemInfo?>(null)
         private set
@@ -45,23 +52,67 @@ class JellyfinLoginController(
     var error by mutableStateOf<JellyfinLoginError?>(null)
         private set
 
+    /** The certificate of a server the platform didn't trust, waiting for the user to trust or dismiss it. */
+    var untrustedCertificate by mutableStateOf<JellyfinServerCertificate?>(null)
+        private set
+
     private var serverUrl: String = ""
     private var job: Job? = null
 
     fun connect(localNetwork: LocalNetworkPermission? = null) {
-        val candidate = JellyfinApi.normalizeServerUrl(server.text.toString())
-        if (candidate.isBlank() || busy) return
+        val candidates = JellyfinApi.serverUrlCandidates(server.text.toString())
+        if (candidates.isEmpty() || busy) return
+        untrustedCertificate = null
         run(JellyfinLoginError.UNREACHABLE) {
-            if (localNetwork != null && !localNetwork.isGranted && resolvesToLocalNetwork(Url(candidate).host)) {
-                if (!localNetwork.request()) throw LocalNetworkDeniedException()
+            var failure: Exception? = null
+            for (candidate in candidates) {
+                val url = runCatching { Url(candidate) }.getOrNull() ?: continue
+                val local = resolvesToLocalNetwork(url.host)
+                if (url.protocol == URLProtocol.HTTP && !local) {
+                    // Only an address the user typed as http:// gets this error; a guessed one just isn't tried.
+                    if (candidates.size == 1) throw InsecureRemoteServerException()
+                    continue
+                }
+                if (local && localNetwork != null && !localNetwork.isGranted && !localNetwork.request()) {
+                    throw LocalNetworkDeniedException()
+                }
+                val info =
+                    try {
+                        api.publicInfo(candidate)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // A plain http port answering the TLS handshake also fails it, so only a readable certificate counts.
+                        val certificate = if (e.isUntrustedCertificate()) fetchServerCertificate(candidate) else null
+                        if (certificate != null && !JellyfinCertificatePin.matches(certificate.host, certificate.sha256)) {
+                            untrustedCertificate = certificate
+                            return@run
+                        }
+                        failure = e
+                        continue
+                    }
+                serverUrl = candidate
+                server.setTextAndPlaceCursorAtEnd(candidate)
+                serverInfo = info
+                quickConnectAvailable = api.isQuickConnectEnabled(candidate)
+                step = JellyfinLoginStep.CREDENTIALS
+                return@run
             }
-            val info = api.publicInfo(candidate)
-            serverUrl = candidate
-            server.setTextAndPlaceCursorAtEnd(candidate)
-            serverInfo = info
-            quickConnectAvailable = api.isQuickConnectEnabled(candidate)
-            step = JellyfinLoginStep.CREDENTIALS
+            throw failure ?: JellyfinException("No usable server address")
         }
+    }
+
+    /** Pins the certificate the user was shown and connects again. */
+    fun trustCertificate(localNetwork: LocalNetworkPermission? = null) {
+        val certificate = untrustedCertificate ?: return
+        JellyfinCertificatePin.pin(certificate)
+        untrustedCertificate = null
+        connect(localNetwork)
+    }
+
+    fun dismissCertificate() {
+        untrustedCertificate = null
+        error = JellyfinLoginError.UNREACHABLE
     }
 
     fun signIn() {
@@ -104,6 +155,7 @@ class JellyfinLoginController(
         job?.cancel()
         busy = false
         error = null
+        untrustedCertificate = null
         quickConnectCode = null
         serverInfo = null
         step = JellyfinLoginStep.SERVER
@@ -132,7 +184,12 @@ class JellyfinLoginController(
                     throw cancelled
                 } catch (e: Exception) {
                     Logger.w(TAG, "Jellyfin ${failure.name.lowercase()} failed", e)
-                    error = if (e is LocalNetworkDeniedException) JellyfinLoginError.LOCAL_NETWORK else failure
+                    error =
+                        when (e) {
+                            is LocalNetworkDeniedException -> JellyfinLoginError.LOCAL_NETWORK
+                            is InsecureRemoteServerException -> JellyfinLoginError.INSECURE_REMOTE
+                            else -> failure
+                        }
                     if (failure == JellyfinLoginError.QUICK_CONNECT) {
                         quickConnectCode = null
                         step = JellyfinLoginStep.CREDENTIALS

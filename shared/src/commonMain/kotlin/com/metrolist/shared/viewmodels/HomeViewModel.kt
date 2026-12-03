@@ -11,6 +11,7 @@ import com.metrolist.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshSpeedDialArtwork
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -2627,6 +2628,8 @@ internal fun InnerTube.SessionSnapshot.homeCacheSessionKey(): String =
                         authUser,
                         useLoginForBrowse.toString(),
                         regionOverrideActive.toString(),
+                        // jellyfin-fork: the cached home belongs to the Jellyfin user it was loaded for
+                        JellyfinFork.libraryAccountKey(),
                     ),
                 ).encodeToByteArray(),
         ),

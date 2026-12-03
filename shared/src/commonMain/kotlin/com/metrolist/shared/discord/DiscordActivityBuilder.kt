@@ -1,6 +1,7 @@
 package com.metrolist.shared.discord
 
-import com.metrolist.shared.jellyfin.jellyfinWebUrl
+import com.metrolist.shared.jellyfin.discordLinkFor // jellyfin-fork
+import com.metrolist.shared.jellyfin.withoutJellyfinServerData // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 
 object DiscordActivityBuilder {
@@ -125,8 +126,8 @@ object DiscordActivityBuilder {
             state = artistName
             details = songTitle
             renderedBtn1Label = basicBtn1Label
-            // jellyfin-fork
-            renderedBtn1Url = jellyfinWebUrl(song.id) ?: "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
+            // jellyfin-fork: no link for Jellyfin songs
+            renderedBtn1Url = discordLinkFor(song.id) { "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}" }
             renderedBtn2Label = basicBtn2Label
             renderedBtn2Url = DiscordDefaults.BUTTON2_URL
         }
@@ -176,6 +177,6 @@ object DiscordActivityBuilder {
             button1Url = renderedBtn1Url,
             button2Label = renderedBtn2Label,
             button2Url = renderedBtn2Url,
-        )
+        ).withoutJellyfinServerData() // jellyfin-fork
     }
 }

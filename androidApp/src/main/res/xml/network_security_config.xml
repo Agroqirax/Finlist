@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false">
+    <!-- jellyfin-fork: plain http is permitted because Jellyfin servers are often reached over the LAN. The config can't
+         scope that to address ranges, so the Jellyfin sign-in only accepts http for hosts on the local network. -->
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
+            <!-- jellyfin-fork: certificates the user installed, for self-hosted servers with a private CA -->
+            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>

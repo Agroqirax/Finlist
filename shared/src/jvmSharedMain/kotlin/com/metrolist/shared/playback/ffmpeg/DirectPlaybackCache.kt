@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl // jellyfin-fork
 import com.metrolist.shared.storage.AUDIO_RANGE_BYTES
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
@@ -70,7 +71,8 @@ object DirectPlaybackCache {
         prefetch: Boolean = false,
     ): Capture? {
         val size = resource.contentLengthBytes ?: return null
-        if (!resource.isDirectFile || !resource.url.startsWith("https://") ||
+        // jellyfin-fork: was https only
+        if (!resource.isDirectFile || !isHttpsOrJellyfinServerUrl(resource.url) ||
             budgetBytes < 1024L || size !in 1024L..minOf(budgetBytes, MAX_CAPTURE_BYTES)
         ) {
             return null

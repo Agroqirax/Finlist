@@ -16,6 +16,10 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.YouTubeSearchHistoryEntry
 import com.metrolist.shared.api.musicvideo.MusicVideoCounterpart
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.OfflineSongAvailability
+import com.metrolist.shared.db.loadOfflineAlbum
+import com.metrolist.shared.db.loadOfflineArtist
+import com.metrolist.shared.db.loadOfflinePlaylist
 import com.metrolist.shared.db.storeAlbumPage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
@@ -53,7 +57,9 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -114,6 +120,12 @@ class JellyfinBackend(
             default
         }
 
+    /** Signed out there is nothing to load; signed in, failures reach the caller so it can show its error or offline state. */
+    private suspend fun <T> whenSignedIn(
+        signedOut: T,
+        block: suspend () -> T,
+    ): T = if (api.isLoggedIn) block() else signedOut
+
     private suspend fun result(block: suspend () -> Unit): Result<Unit> =
         try {
             block()
@@ -173,7 +185,7 @@ class JellyfinBackend(
         setLogin: Boolean,
     ): HomePageData {
         if (browseId != HOME_BROWSE_ID) return HomePageData()
-        return orDefault(HomePageData()) {
+        return whenSignedIn(HomePageData()) {
             coroutineScope {
                 val recentlyPlayed =
                     async {
@@ -238,26 +250,18 @@ class JellyfinBackend(
         title: String?,
         loadAllPages: Boolean,
     ): BrowsePageData =
-        orDefault(BrowsePageData(title = title)) {
+        whenSignedIn(BrowsePageData(title = title)) {
             when (browseId) {
                 BROWSE_ALL_ALBUMS -> {
-                    val name = getString(Res.string.jellyfin_all_albums)
-                    BrowsePageData(name, listOfNotNull(section(name, albums(mapOf("sortBy" to "SortName")))))
+                    pagedBrowsePage(getString(Res.string.jellyfin_all_albums), BrowseList.ALBUMS)
                 }
 
                 BROWSE_RECENT_ALBUMS -> {
-                    val name = getString(Res.string.jellyfin_recently_added)
-                    val albums = albums(mapOf("sortBy" to "DateCreated", "sortOrder" to "Descending", "limit" to RECENT_PAGE_SIZE))
-                    BrowsePageData(name, listOfNotNull(section(name, albums)))
+                    pagedBrowsePage(getString(Res.string.jellyfin_recently_added), BrowseList.RECENT_ALBUMS)
                 }
 
                 BROWSE_ALL_ARTISTS -> {
-                    val name = getString(Res.string.jellyfin_all_artists)
-                    val artists =
-                        items(
-                            mapOf("includeItemTypes" to JellyfinTypes.ARTIST, "sortBy" to "SortName"),
-                        ).items.map(mapper::toArtist)
-                    BrowsePageData(name, listOfNotNull(section(name, artists)))
+                    pagedBrowsePage(getString(Res.string.jellyfin_all_artists), BrowseList.ARTISTS)
                 }
 
                 BROWSE_GENRES -> {
@@ -309,10 +313,49 @@ class JellyfinBackend(
             )
         }
 
+    /** The long library lists, loaded a page at a time as the browse screen scrolls. */
+    private enum class BrowseList(
+        val params: Map<String, Any?>,
+    ) {
+        ALBUMS(mapOf("includeItemTypes" to JellyfinTypes.ALBUM, "sortBy" to "SortName")),
+        RECENT_ALBUMS(mapOf("includeItemTypes" to JellyfinTypes.ALBUM, "sortBy" to "DateCreated", "sortOrder" to "Descending")),
+        ARTISTS(mapOf("includeItemTypes" to JellyfinTypes.ARTIST, "sortBy" to "SortName")),
+    }
+
+    private suspend fun browseListPage(
+        list: BrowseList,
+        start: Int,
+    ): YouTubeDataPage<YTItem> {
+        val result = items(list.params + mapOf("startIndex" to start, "limit" to BROWSE_PAGE_SIZE))
+        val next = start + result.items.size
+        return YouTubeDataPage(
+            result.items.mapNotNull(mapper::toItem),
+            "$BROWSE_PAGE_PREFIX${list.name}:$next".takeIf { result.items.isNotEmpty() && next < result.totalRecordCount },
+        )
+    }
+
+    private suspend fun pagedBrowsePage(
+        name: String,
+        list: BrowseList,
+    ): BrowsePageData {
+        val first = browseListPage(list, start = 0)
+        return BrowsePageData(name, listOfNotNull(section(name, first.items)?.copy(continuation = first.continuation)))
+    }
+
     override suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean,
-    ): YouTubeDataPage<YTItem> = YouTubeDataPage(emptyList(), null)
+    ): YouTubeDataPage<YTItem> {
+        val (list, start) =
+            token
+                .removePrefix(BROWSE_PAGE_PREFIX)
+                .takeIf { it != token }
+                ?.split(':')
+                ?.takeIf { it.size == 2 }
+                ?: return YouTubeDataPage(emptyList(), null)
+        val browseList = BrowseList.entries.firstOrNull { it.name == list } ?: return YouTubeDataPage(emptyList(), null)
+        return browseListPage(browseList, start.toIntOrNull() ?: return YouTubeDataPage(emptyList(), null))
+    }
 
     // Search
 
@@ -479,27 +522,48 @@ class JellyfinBackend(
         albumId: String,
         loadAllPages: Boolean,
         applyContentFilters: Boolean,
-    ): AlbumPage? =
-        orDefault(null) {
-            coroutineScope {
-                val albumInfo = async { item(albumId) }
-                val tracks =
-                    async { songs(mapOf("parentId" to albumId.jellyfinId(), "sortBy" to "ParentIndexNumber,IndexNumber,SortName")) }
-                val album = mapper.toAlbum(albumInfo.await())
-                val songs = tracks.await().map { it.copy(totalTrackCount = it.totalTrackCount ?: album.songCount) }
-                val moreFromArtist =
-                    album.artists
-                        .firstOrNull()
-                        ?.id
-                        ?.let { artistId ->
-                            albums(mapOf("albumArtistIds" to artistId, "sortBy" to "ProductionYear,SortName", "sortOrder" to "Descending"))
-                                .filterNot { it.id == album.id }
-                        }.orEmpty()
-                val page = playlistPage(mapper.toPlaylistHeader(album), songs, album = album)
-                AlbumPage(album, songs, artistAlbums = moreFromArtist, description = albumInfo.await().overview, playlistPage = page)
-                    .also { database()?.storeAlbumPage(it, hasHeaderMetadata = true) }
-            }
+    ): AlbumPage? {
+        if (!PlaybackNetworkStateStore.current.connected) return offlineAlbum(albumId)
+        return try {
+            whenSignedIn(null) { onlineAlbum(albumId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Jellyfin album load failed", e)
+            offlineAlbum(albumId)
         }
+    }
+
+    private suspend fun onlineAlbum(albumId: String): AlbumPage =
+        coroutineScope {
+            val albumInfo = async { item(albumId) }
+            val tracks =
+                async { songs(mapOf("parentId" to albumId.jellyfinId(), "sortBy" to "ParentIndexNumber,IndexNumber,SortName")) }
+            val album = mapper.toAlbum(albumInfo.await())
+            val songs = tracks.await().map { it.copy(totalTrackCount = it.totalTrackCount ?: album.songCount) }
+            val moreFromArtist =
+                album.artists
+                    .firstOrNull()
+                    ?.id
+                    ?.let { artistId ->
+                        albums(mapOf("albumArtistIds" to artistId, "sortBy" to "ProductionYear,SortName", "sortOrder" to "Descending"))
+                            .filterNot { it.id == album.id }
+                    }.orEmpty()
+            val page = playlistPage(mapper.toPlaylistHeader(album), songs, album = album)
+            AlbumPage(album, songs, artistAlbums = moreFromArtist, description = albumInfo.await().overview, playlistPage = page)
+                .also { database()?.storeAlbumPage(it, hasHeaderMetadata = true) }
+        }
+
+    /** The album as stored on this device, with only the songs that play offline, as upstream shows albums offline. */
+    private suspend fun offlineAlbum(albumId: String): AlbumPage? =
+        database()?.loadOfflineAlbum(albumId.jellyfinId(), offlineSongIds())?.let { page ->
+            page.copy(
+                playlistPage =
+                    page.playlistPage ?: playlistPage(mapper.toPlaylistHeader(page.album), page.songs, page.album, isOffline = true),
+            )
+        }
+
+    private suspend fun offlineSongIds(): Set<String>? = KoinPlatform.getKoinOrNull()?.getOrNull<OfflineSongAvailability>()?.songIds()
 
     override fun getAlbumPages(
         albumId: String,
@@ -522,7 +586,20 @@ class JellyfinBackend(
 
     override suspend fun getArtist(channelId: String): ArtistPageResult {
         val id = channelId.jellyfinId()
-        return coroutineScope {
+        val offline = suspend { database()?.loadOfflineArtist(id, offlineSongIds()) }
+        if (!PlaybackNetworkStateStore.current.connected) offline()?.let { return it }
+        return try {
+            onlineArtist(id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Jellyfin artist load failed", e)
+            offline() ?: throw e
+        }
+    }
+
+    private suspend fun onlineArtist(id: String): ArtistPageResult =
+        coroutineScope {
             val artist = async { mapper.toArtist(api.get("Items/$id", mapOf("userId" to api.userId, "fields" to JELLYFIN_ITEM_FIELDS))) }
             val topSongs =
                 async {
@@ -554,7 +631,6 @@ class JellyfinBackend(
             similar.await().takeIf { it.isNotEmpty() }?.let { sections[getString(Res.string.jellyfin_similar_artists)] = it }
             ArtistPageResult(sections)
         }
-    }
 
     override suspend fun getArtistSongs(
         channelId: String,
@@ -622,6 +698,7 @@ class JellyfinBackend(
         header: PlaylistItem,
         songs: List<SongItem>,
         album: AlbumItem? = null,
+        isOffline: Boolean = false,
     ): PlaylistPage =
         PlaylistPage(
             sections = linkedMapOf("header" to listOf(header), TRACKS_SECTION to songs),
@@ -629,37 +706,121 @@ class JellyfinBackend(
             seen = emptySet(),
             session = GlobalYouTube.innerTube.sessionSnapshot(),
             album = album,
+            isOffline = isOffline,
         )
 
-    private suspend fun playlistEntries(playlistId: String): List<SongItem> =
-        api
+    /**
+     * One entry of a playlist as the server stores it. Jellyfin identifies an entry by its item id, so a song added twice
+     * has two entries with the same id; [key] tells them apart in the order they appear (the first keeps the bare id).
+     */
+    private data class PlaylistEntry(
+        val item: JellyfinItem,
+        val key: String,
+    )
+
+    private suspend fun playlistEntries(playlistId: String): List<PlaylistEntry> {
+        val seen = mutableMapOf<String, Int>()
+        return api
             .get<JellyfinItemsResult>(
                 "Playlists/${playlistId.jellyfinId()}/Items",
                 mapOf("userId" to api.userId, "fields" to JELLYFIN_ITEM_FIELDS),
             ).items
-            .map(mapper::toSong)
+            .map { item ->
+                val entryId = item.playlistItemId ?: item.id
+                val copy = seen[entryId] ?: 0
+                seen[entryId] = copy + 1
+                PlaylistEntry(item, if (copy == 0) entryId else "$entryId$DUPLICATE_ENTRY_SEPARATOR$copy")
+            }
+    }
 
-    private suspend fun loadPlaylistPage(playlistId: String): PlaylistPage {
+    // Playlists can hold videos and other media; only the songs are shown, but edits keep the rest in place.
+    private fun List<PlaylistEntry>.songs(): List<SongItem> =
+        filter { it.item.type == JellyfinTypes.AUDIO }.map { mapper.toSong(it.item).copy(playlistSetVideoId = it.key) }
+
+    @Serializable
+    private data class PlaylistAccess(
+        @SerialName("Shares") val shares: List<PlaylistShare> = emptyList(),
+    )
+
+    @Serializable
+    private data class PlaylistShare(
+        @SerialName("UserId") val userId: String,
+        @SerialName("CanEdit") val canEdit: Boolean = false,
+    )
+
+    /** Owners can delete their playlists; other users can edit one when its owner shared it with them as an editor. */
+    private suspend fun canEditPlaylist(info: JellyfinItem): Boolean {
+        if (info.canDelete == true) return true
+        val access =
+            try {
+                api.get<PlaylistAccess>("Playlists/${info.id}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "Jellyfin playlist access lookup failed", e)
+                return false
+            }
+        return access.shares.any { it.canEdit && it.userId.equals(api.userId, ignoreCase = true) }
+    }
+
+    /**
+     * Favourites in the order this device liked them. Jellyfin keeps no date for a favourite, so songs the app has not
+     * seen yet come first, newest in the library first, and the rest keep the local order.
+     */
+    private suspend fun likedSongs(): List<SongItem> {
+        val favourites = songs(mapOf("filters" to "IsFavorite", "sortBy" to "DateCreated", "sortOrder" to "Descending"))
+        val localOrder =
+            SongLikeState.likedSongs.value
+                .withIndex()
+                .associate { (index, song) -> song.id to index }
+        val (known, unseen) = favourites.partition { it.id in localOrder }
+        return unseen + known.sortedBy { localOrder.getValue(it.id) }
+    }
+
+    private suspend fun loadPlaylistPage(
+        playlistId: String,
+        allowOfflineFallback: Boolean = true,
+    ): PlaylistPage {
         if (playlistId.isLikedPlaylistId()) {
-            val liked = songs(mapOf("filters" to "IsFavorite", "sortBy" to "DateCreated", "sortOrder" to "Descending"))
-            return playlistPage(PlaylistItem(id = LIKED_PLAYLIST_ID, title = "", thumbnail = null), liked)
+            return playlistPage(PlaylistItem(id = LIKED_PLAYLIST_ID, title = "", thumbnail = null), likedSongs())
         }
         if (playlistId.isMixId()) {
             val seed = playlistId.removePrefix("VL").removePrefix(MIX_PREFIX)
             return playlistPage(PlaylistItem(id = playlistId, title = "", thumbnail = null), instantMix(seed))
         }
-        val info = item(playlistId)
-        return when (info.type) {
-            JellyfinTypes.ALBUM -> requireNotNull(getAlbum(playlistId)?.playlistPage)
-            else -> playlistPage(mapper.toPlaylist(info), playlistEntries(playlistId))
+        if (allowOfflineFallback && !PlaybackNetworkStateStore.current.connected) offlinePlaylist(playlistId)?.let { return it }
+        return try {
+            onlinePlaylistPage(playlistId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!allowOfflineFallback) throw e
+            Logger.w(TAG, "Jellyfin playlist load failed", e)
+            offlinePlaylist(playlistId) ?: throw e
         }
     }
+
+    private suspend fun onlinePlaylistPage(playlistId: String): PlaylistPage {
+        val info = item(playlistId)
+        if (info.type == JellyfinTypes.ALBUM) return requireNotNull(onlineAlbum(playlistId).playlistPage)
+        return coroutineScope {
+            val entries = async { playlistEntries(playlistId) }
+            val editable = async { canEditPlaylist(info) }
+            playlistPage(mapper.toPlaylist(info).copy(isEditable = editable.await()), entries.await().songs())
+        }
+    }
+
+    /** The playlist or album as stored on this device, with only the songs that play offline. */
+    private suspend fun offlinePlaylist(playlistId: String): PlaylistPage? =
+        database()?.loadOfflinePlaylist(playlistId.jellyfinId(), offlineSongIds())?.let { sections ->
+            PlaylistPage(sections, emptyList(), emptySet(), GlobalYouTube.innerTube.sessionSnapshot(), isOffline = true)
+        } ?: offlineAlbum(playlistId)?.playlistPage
 
     override suspend fun getPlaylist(
         playlistId: String,
         applyContentFilters: Boolean,
         allowOfflineFallback: Boolean,
-    ): Map<String, List<YTItem>> = orDefault(emptyMap()) { loadPlaylistPage(playlistId).sections }
+    ): Map<String, List<YTItem>> = getPlaylistResult(playlistId, applyContentFilters, allowOfflineFallback).getOrDefault(emptyMap())
 
     override suspend fun getPlaylistResult(
         playlistId: String,
@@ -667,10 +828,11 @@ class JellyfinBackend(
         allowOfflineFallback: Boolean,
     ): Result<Map<String, List<YTItem>>> =
         try {
-            Result.success(loadPlaylistPage(playlistId).sections)
+            Result.success(whenSignedIn(emptyMap()) { loadPlaylistPage(playlistId, allowOfflineFallback).sections })
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Logger.w(TAG, "Jellyfin playlist load failed", e)
             Result.failure(e)
         }
 
@@ -706,7 +868,7 @@ class JellyfinBackend(
         playlistId: String,
         allowOfflineFallback: Boolean,
         refresh: Boolean,
-    ): Set<String> = orDefault(emptySet()) { loadPlaylistPage(playlistId).songs.mapTo(mutableSetOf()) { it.id } }
+    ): Set<String> = loadPlaylistPage(playlistId, allowOfflineFallback).songs.mapTo(mutableSetOf()) { it.id }
 
     override suspend fun playlistContainsSong(
         playlistId: String,
@@ -738,6 +900,24 @@ class JellyfinBackend(
     private data class UpdatePlaylist(
         @SerialName("Name") val name: String,
     )
+
+    @Serializable
+    private data class UpdatePlaylistEntries(
+        @SerialName("Ids") val ids: List<String>,
+    )
+
+    /** Replaces the playlist's entries, in order and with duplicates, for edits the per-entry endpoints can't target. */
+    private suspend fun rewritePlaylist(
+        playlistId: String,
+        entries: List<PlaylistEntry>,
+    ) {
+        api.postJson("Playlists/${playlistId.jellyfinId()}", UpdatePlaylistEntries(entries.map { it.item.id }))
+    }
+
+    private fun List<PlaylistEntry>.hasCopies(key: String): Boolean {
+        val entryId = key.substringBefore(DUPLICATE_ENTRY_SEPARATOR)
+        return count { (it.item.playlistItemId ?: it.item.id) == entryId } > 1
+    }
 
     override suspend fun createPlaylist(title: String): Result<String> =
         try {
@@ -781,10 +961,13 @@ class JellyfinBackend(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit> {
-        if (!allowDuplicate && playlistContainsSong(playlistId, videoId)) return Result.failure(PlaylistSongAlreadyPresentException())
-        return result { api.post("Playlists/${playlistId.jellyfinId()}/Items", mapOf("ids" to videoId, "userId" to api.userId)) }
-    }
+    ): Result<Unit> =
+        result {
+            if (!allowDuplicate && playlistContainsSong(playlistId, videoId, allowOfflineFallback = false)) {
+                throw PlaylistSongAlreadyPresentException()
+            }
+            api.post("Playlists/${playlistId.jellyfinId()}/Items", mapOf("ids" to videoId, "userId" to api.userId))
+        }
 
     override suspend fun addPlaylistToPlaylist(
         playlistId: String,
@@ -797,12 +980,21 @@ class JellyfinBackend(
             }
         }
 
-    // Pairs are (song id, playlist entry id); Jellyfin removes entries.
+    // Pairs are (song id, entry key). Jellyfin's remove drops every copy of an entry and its move takes the first, so a
+    // song in the playlist more than once is edited by rewriting the whole list.
     override suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
     ): Result<Unit> =
-        result { api.delete("Playlists/${playlistId.jellyfinId()}/Items", mapOf("entryIds" to songs.joinToString(",") { it.second })) }
+        result {
+            val entries = playlistEntries(playlistId)
+            val removed = songs.mapTo(mutableSetOf()) { it.second }
+            if (removed.none { entries.hasCopies(it) }) {
+                api.delete("Playlists/${playlistId.jellyfinId()}/Items", mapOf("entryIds" to removed.joinToString(",")))
+            } else {
+                rewritePlaylist(playlistId, entries.filterNot { it.key in removed })
+            }
+        }
 
     override suspend fun movePlaylistSong(
         playlistId: String,
@@ -810,9 +1002,15 @@ class JellyfinBackend(
         successorSetVideoId: String?,
     ): Result<Unit> =
         result {
-            val others = playlistEntries(playlistId).mapNotNull { it.playlistSetVideoId }.filterNot { it == setVideoId }
-            val index = successorSetVideoId?.let { others.indexOf(it) }?.takeIf { it >= 0 } ?: others.size
-            api.post("Playlists/${playlistId.jellyfinId()}/Items/$setVideoId/Move/$index")
+            val entries = playlistEntries(playlistId)
+            val moving = entries.firstOrNull { it.key == setVideoId } ?: error("Playlist entry $setVideoId is gone")
+            val others = entries.filterNot { it.key == setVideoId }
+            val index = successorSetVideoId?.let { key -> others.indexOfFirst { it.key == key } }?.takeIf { it >= 0 } ?: others.size
+            if (entries.hasCopies(setVideoId)) {
+                rewritePlaylist(playlistId, others.toMutableList().apply { add(index, moving) })
+            } else {
+                api.post("Playlists/${playlistId.jellyfinId()}/Items/$setVideoId/Move/$index")
+            }
         }
 
     // Library
@@ -842,7 +1040,9 @@ class JellyfinBackend(
     }
 
     private suspend fun userPlaylists(): List<PlaylistItem> =
-        items(mapOf("includeItemTypes" to JellyfinTypes.PLAYLIST, "sortBy" to "SortName")).items.map(mapper::toPlaylist)
+        items(
+            mapOf("includeItemTypes" to JellyfinTypes.PLAYLIST, "sortBy" to "SortName"),
+        ).items.mapNotNull(mapper::toItem).filterIsInstance<PlaylistItem>()
 
     override suspend fun getUserPlaylistsResult(): LibraryItemsResult =
         orDefault(LibraryItemsResult(emptyList(), complete = false)) { LibraryItemsResult(userPlaylists(), complete = true) }
@@ -917,7 +1117,9 @@ class JellyfinBackend(
         /** Upstream renders a home section with this browse id as its genre shelf, so genres reuse it. */
         const val BROWSE_GENRES = "FEmusic_moods_and_genres"
         private const val GENRE_PREFIX = "jellyfin:genre:"
-        private const val RECENT_PAGE_SIZE = 100
+        private const val BROWSE_PAGE_SIZE = 200
+        private const val BROWSE_PAGE_PREFIX = "jellyfin:page:"
+        private const val DUPLICATE_ENTRY_SEPARATOR = ":"
         private const val TRACKS_SECTION = "Tracks"
         private const val LIKED_PLAYLIST_ID = "LM"
         private const val MIX_PREFIX = "RDAMVM"

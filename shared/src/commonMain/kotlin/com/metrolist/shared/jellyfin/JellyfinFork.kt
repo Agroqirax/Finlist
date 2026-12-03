@@ -8,6 +8,6 @@ object JellyfinFork {
     val youTubeFeatures: Boolean = false
 
     /** Scopes the synced library to the signed-in Jellyfin user, as upstream scopes it to the YouTube account. */
-    fun libraryAccountKey(): String? =
-        Settings.shared.run { "jellyfin:$jellyfinServerId:$jellyfinUserId".takeIf { jellyfinUserId.isNotBlank() } }
+    fun libraryAccountKey(settings: Settings = Settings.shared): String? =
+        settings.run { "jellyfin:$jellyfinServerId:$jellyfinUserId".takeIf { jellyfinUserId.isNotBlank() } }
 }

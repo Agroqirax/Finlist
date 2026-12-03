@@ -127,12 +127,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.metrolist.music.action.SEARCH" />
+                <!-- jellyfin-fork: own action names, so upstream Metrolist installed beside this app doesn't answer them -->
+                <action android:name="com.metrolist.jellyfin.action.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
             <intent-filter>
-                <action android:name="com.metrolist.music.action.LIBRARY" />
+                <!-- jellyfin-fork: own action names, so upstream Metrolist installed beside this app doesn't answer them -->
+                <action android:name="com.metrolist.jellyfin.action.LIBRARY" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
@@ -779,7 +781,8 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:process=":crash">
             <intent-filter>
-                <action android:name="com.metrolist.music.action.CRASH_LOGS" />
+                <!-- jellyfin-fork: own action names, so upstream Metrolist installed beside this app doesn't answer them -->
+                <action android:name="com.metrolist.jellyfin.action.CRASH_LOGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
