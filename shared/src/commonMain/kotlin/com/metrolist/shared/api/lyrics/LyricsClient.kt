@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.api.lyrics
 
+import com.metrolist.shared.jellyfin.JellyfinLyricsProvider // jellyfin-fork
+import com.metrolist.shared.jellyfin.hidesJellyfinIdFrom // jellyfin-fork
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.LyricsWithProvider
@@ -77,11 +79,18 @@ class LyricsClient(
         isVideoContext: Boolean,
         singleAttempt: Boolean = false,
     ): LyricsWithProvider? {
+        if (hidesJellyfinIdFrom(provider, videoId)) { // jellyfin-fork
+            return fetchLyrics(title, artist, duration, album, null, provider, isVideoContext, singleAttempt)
+        }
         val durationMs = duration ?: 0L
         val durationSec = durationMs / 1000
         return when (provider) {
             LyricsProvider.USER -> {
                 null
+            }
+
+            LyricsProvider.JELLYFIN -> { // jellyfin-fork
+                result(JellyfinLyricsProvider.NAME) { JellyfinLyricsProvider.getLyrics(videoId) }
             }
 
             LyricsProvider.LYPRIO -> {
@@ -183,6 +192,9 @@ class LyricsClient(
         isVideoContext: Boolean,
     ): List<LyricsWithProvider> =
         withContext(QuietHttpFailures) {
+            if (hidesJellyfinIdFrom(provider, videoId)) { // jellyfin-fork
+                return@withContext getLyricsResults(title, artist, duration, album, null, provider, isVideoContext)
+            }
             if (provider == LyricsProvider.LYPRIO) {
                 val lyprio = checkNotNull(lyprioLyricsProvider) { "Lyprio is not configured" }
                 lyprio.getLyricsResults(title, artist, duration, album, videoId).map { LyricsWithProvider(it, "Lyprio") }

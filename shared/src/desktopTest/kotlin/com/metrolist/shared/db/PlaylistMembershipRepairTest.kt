@@ -3,6 +3,8 @@ package com.metrolist.shared.db
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.YouTubeMusicBackend // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
@@ -40,7 +42,7 @@ class PlaylistMembershipRepairTest {
     private lateinit var path: Path
     private lateinit var database: MusicDatabase
     private lateinit var client: HttpClient
-    private lateinit var repository: YouTubeRepository
+    private lateinit var repository: MusicBackend // jellyfin-fork
     private lateinit var previousNetwork: PlaybackNetworkState
     private val requests = mutableListOf<String>()
     private var failContinuation = false
@@ -78,7 +80,8 @@ class PlaylistMembershipRepairTest {
                     )
                 },
             ) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
-        repository = YouTubeRepository(InnerTube(client, retryDelay = {}), databaseProvider = { database })
+        // jellyfin-fork: wrapped so it fits the MusicBackend parameters
+        repository = YouTubeMusicBackend(YouTubeRepository(InnerTube(client, retryDelay = {}), databaseProvider = { database }))
     }
 
     @AfterTest
@@ -223,7 +226,8 @@ class PlaylistMembershipRepairTest {
             val mixRepository = YouTubeRepository(tube, databaseProvider = { database })
 
             assertFailsWith<CancellationException> {
-                database.loadAndCachePlaylistPage(mixRepository, id) {
+                database.loadAndCachePlaylistPage(YouTubeMusicBackend(mixRepository), id) {
+                    // jellyfin-fork
                     tube.cookie = "SAPISID=other-account"
                 }
             }

@@ -606,6 +606,7 @@ class HomePageParsingTest {
     @Test
     fun homeKeepsPodcastLibraryShelvesSeparateFromSavedAlbums() =
         runBlocking {
+            Settings.shared.hidePodcasts = false // jellyfin-fork: the fork hides podcasts by default
             for (browseId in listOf("FEmusic_library_non_music_audio_list", "FEmusic_library_podcasts")) {
                 for (podcastsFirst in listOf(false, true)) {
                     val shows =

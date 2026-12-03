@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.jellyfin.YouTubeMusicBackend // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
@@ -49,7 +50,7 @@ class PlaylistCopyImportTest {
             val titles = PlaylistImportFallbackTitles("Playlist", "Imported playlist", "Album", "Track")
             Settings.replaceSharedForTest(Settings(MapSettings()))
             try {
-                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val manager = PlaylistImportManager(database, YouTubeMusicBackend(YouTubeRepository(tube))) // jellyfin-fork
                 for (input in listOf(
                     "https://MUSIC.YOUTUBE.COM/playlist?list=PLsource12345",
                     "https://YOUTU.BE/example?list=PLsource12345",
@@ -167,7 +168,7 @@ class PlaylistCopyImportTest {
         val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
         Settings.replaceSharedForTest(Settings(MapSettings()))
         try {
-            val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+            val manager = PlaylistImportManager(database, YouTubeMusicBackend(YouTubeRepository(tube))) // jellyfin-fork
             val destination = PlaylistEntity(id = "local-cache", name = "Destination", browseId = "PLdestination", isEditable = true)
             val songs = (1..selectedCount).map { SongItem("song-$it", "Song $it", null, emptyList(), null) }
             val result =

@@ -511,6 +511,7 @@ fun List<YTItem>.filterPodcasts(hidePodcasts: Boolean): List<YTItem> = if (hideP
 enum class LyricsProvider {
     AUTO,
     USER,
+    JELLYFIN, // jellyfin-fork
     LYPRIO,
     BETTERLYRICS,
     LRCRED,
@@ -527,7 +528,7 @@ enum class LyricsProvider {
         val alwaysLastFallbacks: List<LyricsProvider> = listOf(YOUTUBESUBTITLE, YOUTUBE)
 
         val userConfigurable: List<LyricsProvider> =
-            listOf(LYPRIO, BETTERLYRICS, LRCRED, UNISON, LRCLIB, KUGOU, PAXSENIX)
+            listOf(JELLYFIN, LYPRIO, BETTERLYRICS, LRCRED, UNISON, LRCLIB, KUGOU, PAXSENIX) // jellyfin-fork: JELLYFIN added first
 
         private val legacyDefaultUserOrders =
             listOf(
@@ -540,15 +541,18 @@ enum class LyricsProvider {
 
         val lyprioFallbacks: List<LyricsProvider> = listOf(LRCRED, LRCLIB)
 
+        // jellyfin-fork: the user's own server goes first
         fun automaticFetchOrder(providers: List<LyricsProvider>): List<LyricsProvider> =
-            ((listOf(LYPRIO) + lyprioFallbacks).filter { it in providers } + providers).distinct()
+            ((listOf(JELLYFIN, LYPRIO) + lyprioFallbacks).filter { it in providers } + providers).distinct()
 
+        // jellyfin-fork: adds the "Jellyfin" token
         fun parseTokenFromSettings(token: String): LyricsProvider? {
             val t = token.trim()
             if (t.isEmpty()) return null
             entries.find { it.name == t }?.let { return it }
             return when (t) {
                 "User" -> USER
+                "Jellyfin" -> JELLYFIN
                 "Lyprio" -> LYPRIO
                 "BetterLyrics" -> BETTERLYRICS
                 "lrc.red" -> LRCRED

@@ -285,9 +285,11 @@ internal fun LyricsProviderOrderSetting() {
     }
 }
 
+// jellyfin-fork: adds the JELLYFIN entry
 @Composable
 private fun lyricsProviderLabel(provider: LyricsProvider): String =
     when (provider) {
+        LyricsProvider.JELLYFIN -> stringResource(Res.string.jellyfin_settings_title)
         LyricsProvider.LYPRIO -> stringResource(Res.string.brand_lyprio)
         LyricsProvider.BETTERLYRICS -> stringResource(Res.string.brand_better_lyrics)
         LyricsProvider.LRCRED -> stringResource(Res.string.brand_lrcred)
@@ -298,10 +300,12 @@ private fun lyricsProviderLabel(provider: LyricsProvider): String =
         else -> provider.name
     }
 
+// jellyfin-fork: adds the JELLYFIN entry
 @Composable
 private fun lyricsProviderDescription(provider: LyricsProvider): String =
     stringResource(
         when (provider) {
+            LyricsProvider.JELLYFIN -> Res.string.lyrics_provider_jellyfin_description
             LyricsProvider.LYPRIO -> Res.string.lyrics_provider_lyrics_plus_description
             LyricsProvider.BETTERLYRICS -> Res.string.lyrics_provider_better_lyrics_description
             LyricsProvider.LRCRED -> Res.string.lyrics_provider_lrcred_description

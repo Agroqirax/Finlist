@@ -54,6 +54,7 @@ import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.collapsed
 import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.generated.resources.expanded
+import com.metrolist.shared.generated.resources.jellyfin_settings_title // jellyfin-fork
 import com.metrolist.shared.generated.resources.lyrics_capability_line
 import com.metrolist.shared.generated.resources.lyrics_capability_line_syllable
 import com.metrolist.shared.generated.resources.lyrics_capability_line_syllable_unsynced
@@ -281,11 +282,13 @@ private fun ProviderLoadingRows() {
     }
 }
 
+// jellyfin-fork: adds the JELLYFIN entry
 @Composable
 private fun providerName(provider: LyricsProvider): String =
     stringResource(
         when (provider) {
             LyricsProvider.USER -> Res.string.lyrics_provider_user
+            LyricsProvider.JELLYFIN -> Res.string.jellyfin_settings_title
             LyricsProvider.LYPRIO -> Res.string.brand_lyprio
             LyricsProvider.BETTERLYRICS -> Res.string.brand_better_lyrics
             LyricsProvider.LRCRED -> Res.string.brand_lrcred
