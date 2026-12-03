@@ -1,12 +1,12 @@
 package com.metrolist.shared.db
 
 import com.metrolist.shared.api.PlaylistPage
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.toPlaylistItem
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -162,7 +162,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
 }
 
 internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     playlists: List<PlaylistItem>,
     isCurrent: () -> Boolean,
 ) {
@@ -222,7 +222,7 @@ suspend fun MusicDatabase.cachedRemotePlaylistSections(id: String): Map<String, 
 }
 
 suspend fun MusicDatabase.refreshStoredPlaylist(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
 ) {
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
@@ -232,13 +232,13 @@ suspend fun MusicDatabase.refreshStoredPlaylist(
 }
 
 suspend fun MusicDatabase.loadAndCachePlaylist(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
 ): Map<String, List<YTItem>> = loadAndCachePlaylistPage(repository, id, onFirstPage).sections
 
 suspend fun MusicDatabase.loadAndCachePlaylistPage(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
 ): PlaylistPage {

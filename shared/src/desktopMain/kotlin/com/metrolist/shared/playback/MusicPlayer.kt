@@ -74,7 +74,7 @@ class MusicPlayer(
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
-        YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
+        YouTubePlaybackReporter(scope, GlobalYouTube.repository).also(playbackReporters::add) // jellyfin-fork
 
     @Volatile
     var isCrossfading = false
@@ -1203,7 +1203,7 @@ class MusicPlayer(
                 it.videoEnabled = videoEnabled
                 it.videoFrameListener = videoFrameListener
             }
-        val preloadReporter = YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance)
+        val preloadReporter = YouTubePlaybackReporter(scope, GlobalYouTube.repository) // jellyfin-fork
         var previousPlayer: AudioPlayer? = null
         var previousReporter: YouTubePlaybackReporter? = null
         var previousPlaybackInstanceId = 0L

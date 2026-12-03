@@ -1,7 +1,7 @@
 package com.metrolist.shared.viewmodels
 
 import com.metrolist.shared.api.PlaylistPage
-import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -12,7 +12,7 @@ internal class PlaylistPageLoader(
     private val firstPage: suspend () -> PlaylistPage,
     private val nextPage: suspend (PlaylistPage) -> PlaylistPage,
 ) {
-    constructor(repository: YouTubeRepository, playlistId: String) : this(
+    constructor(repository: MusicBackend, playlistId: String) : this(
         { repository.getPlaylistPages(playlistId, applyContentFilters = false).first() },
         { repository.continuePlaylistPage(it, applyContentFilters = false) },
     )

@@ -16,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.jellyfin.ui.registerJellyfinSettings // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
@@ -31,6 +32,7 @@ fun rememberMetrolistSettingsRegistry(
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
+    builder.registerJellyfinSettings() // jellyfin-fork
 
     @Composable
     fun customPage(
@@ -250,6 +252,7 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
+    builder.rootGroup(stringResource(Res.string.jellyfin_settings_title), SettingsPageId.JELLYFIN) // jellyfin-fork
     builder.rootGroup(
         stringResource(Res.string.settings_interface),
         SettingsPageId.APPEARANCE,

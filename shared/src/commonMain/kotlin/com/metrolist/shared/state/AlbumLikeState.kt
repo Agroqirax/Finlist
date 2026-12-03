@@ -5,13 +5,13 @@
 
 package com.metrolist.shared.state
 
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.storeAlbumArtists
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
@@ -114,7 +114,7 @@ internal suspend fun <T> withAlbumBookmarkLock(
 internal suspend fun MusicDatabase.toggleAlbumLiked(
     album: AlbumItem,
     songs: List<SongItem>,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
 ): Boolean =
     withAlbumBookmarkLock(album.id) {
         val accountKey = LibraryBookmarkMutations.capture().accountKey
@@ -185,7 +185,7 @@ internal suspend fun MusicDatabase.toggleAlbumLiked(
 
 internal suspend fun MusicDatabase.saveBookmarkedAlbum(
     albumId: String,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
 ) = withAlbumBookmarkLock(albumId) {
     checkNotNull(
         dao()

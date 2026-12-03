@@ -198,7 +198,7 @@ class MusicPlayer internal constructor(
     )
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private var playbackReporter = YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance)
+    private var playbackReporter = YouTubePlaybackReporter(scope, GlobalYouTube.repository) // jellyfin-fork
 
     private var player: AVPlayer = initialPlayer ?: newPlayer()
     internal var playbackCache: IosPlaybackCache? = null
@@ -1419,7 +1419,7 @@ class MusicPlayer internal constructor(
         crossfadeOutgoingInstance = outgoing
         crossfadeIncomingInstance = incoming
         crossfadeCacheInstanceFlow.value = outgoing
-        crossfadePlaybackReporter = YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance)
+        crossfadePlaybackReporter = YouTubePlaybackReporter(scope, GlobalYouTube.repository) // jellyfin-fork
         playbackInstanceId = incoming.first
         crossfadeReportingActiveFlow.value = true
         crossfadeReportingEvents.tryEmit(IosPlaybackOverlapEvent.Started(outgoing, incoming))

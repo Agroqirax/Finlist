@@ -1,7 +1,7 @@
 package com.metrolist.shared.viewmodels
 
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.withoutUncreditedArtistVideos
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -21,7 +21,7 @@ class ArtistTracksLoader(
     private val artistId: String?,
     private val scope: CoroutineScope,
     private val uiState: MutableStateFlow<ArtistUiState>,
-    private val repository: () -> YouTubeRepository = { GlobalYouTubeRepository.instance },
+    private val repository: () -> MusicBackend = { GlobalYouTubeRepository.instance },
 ) {
     private var loadGeneration = 0L
 

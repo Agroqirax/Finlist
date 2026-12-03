@@ -3,9 +3,9 @@ package com.metrolist.shared.viewmodels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.loadBrowsePage
 import com.metrolist.shared.api.withoutUncreditedArtistVideos
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.SongItem
@@ -21,7 +21,7 @@ class BrowseViewModel(
     private val params: String?,
     private val title: String?,
     private val scope: CoroutineScope,
-    private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    private val repository: MusicBackend = GlobalYouTubeRepository.instance,
     private val initialSection: HomeSection? = null,
     private val artistId: String? = null,
 ) {

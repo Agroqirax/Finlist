@@ -168,6 +168,7 @@ import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
+import com.metrolist.android.jellyfin.rememberLocalNetworkPermission // jellyfin-fork
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidPlaybackController
@@ -293,6 +294,7 @@ import com.metrolist.shared.generated.resources.updates_pending_parenthetical
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission // jellyfin-fork
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
@@ -1434,6 +1436,7 @@ fun MetrolistApp(
                                 }
                             }
                         CompositionLocalProvider(
+                            LocalJellyfinNetworkPermission provides rememberLocalNetworkPermission(), // jellyfin-fork
                             LocalContentObscured provides (isInPipMode || contentObscured),
                             LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
@@ -2679,9 +2682,12 @@ fun getEntryProvider(
         }
 
         entry<Screen.Login>(metadata = navTabMetadata) {
-            LoginScreen(
+            // jellyfin-fork: every sign-in entry point opens the Jellyfin account page instead of YouTube login.
+            SettingsScreen(
+                initialPage = SettingsPageId.JELLYFIN,
                 onNavigateBack = { navigator.goBack() },
-                onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
+                onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
+                onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
             )
         }
 

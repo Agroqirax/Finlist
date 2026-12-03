@@ -2,7 +2,6 @@ package com.metrolist.shared.playlistimport
 
 import androidx.room3.immediateTransaction
 import androidx.room3.useWriterConnection
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongOccurrences
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.ArtistEntity
@@ -16,6 +15,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.favorites
 import com.metrolist.shared.generated.resources.import_source_youtube_music
 import com.metrolist.shared.generated.resources.imported_playlist
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
@@ -53,7 +53,7 @@ internal suspend fun resolveSongByVideoIdOrFallback(
 
 class PlaylistImportManager(
     private val database: MusicDatabase,
-    private val repository: YouTubeRepository,
+    private val repository: MusicBackend,
 ) {
     suspend fun resolveImportTracks(
         tracks: List<CsvTrack>,

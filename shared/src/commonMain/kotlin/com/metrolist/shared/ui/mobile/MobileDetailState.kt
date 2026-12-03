@@ -3,8 +3,8 @@ package com.metrolist.shared.ui.mobile
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
@@ -30,7 +30,7 @@ internal class MobileRouteEntry(
 
 internal class MobileDetailStateStore(
     private val scope: CoroutineScope,
-    private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    private val repository: MusicBackend = GlobalYouTubeRepository.instance,
 ) {
     private val entries = mutableMapOf<MobileRouteEntry, MobileDetailState>()
     private val compositions = mutableMapOf<MobileRouteEntry, Int>()
@@ -66,7 +66,7 @@ internal class MobileDetailStateStore(
 
 internal class MobileDetailState(
     parentScope: CoroutineScope,
-    private val repository: YouTubeRepository,
+    private val repository: MusicBackend,
 ) {
     private val scope = CoroutineScope(parentScope.coroutineContext + SupervisorJob(parentScope.coroutineContext[Job]))
     val subscription = ArtistSubscriptionState()

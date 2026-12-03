@@ -755,6 +755,17 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
 
+    // jellyfin-fork
+    var jellyfinServerUrl by preference("")
+    var jellyfinServerId by preference("")
+    var jellyfinServerName by preference("")
+    var jellyfinUserId by preference("")
+    var jellyfinUserName by preference("")
+    var jellyfinAccessToken by preference("")
+    var jellyfinDeviceId by preference("")
+    var jellyfinOnly by preference(false)
+    // /jellyfin-fork
+
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
     var swipeToSong by preference(SwipeToSongKey, false)
@@ -1474,6 +1485,7 @@ class Settings(
                     DeviceConnectExperimentalEnabledKey,
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
+                    "jellyfinDeviceId", // jellyfin-fork: one Jellyfin device per install
                     "listenTogetherAutoJoinPairedRoom",
                     "cachedAvailableUpdateJson",
                     "cachedUpdateReleasesJson",

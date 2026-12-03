@@ -40,6 +40,7 @@ import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.removed_songs_from_playlist
 import com.metrolist.shared.generated.resources.skipped_duplicate
 import com.metrolist.shared.generated.resources.you
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistPresentation
 import com.metrolist.shared.model.PlaylistPresentationOptions
@@ -95,7 +96,7 @@ class PlaylistViewModel(
     private val moveRemoteSong: suspend (String, String, String?) -> Result<Unit> = { id, song, successor ->
         GlobalYouTubeRepository.instance.movePlaylistSong(id, song, successor)
     },
-    private val repositoryProvider: () -> YouTubeRepository = { GlobalYouTubeRepository.instance },
+    private val repositoryProvider: () -> MusicBackend = { GlobalYouTubeRepository.instance },
     private var thumbnailHint: String? = null,
 ) : ViewModel() {
     private val _playlistId = mutableStateOf(playlistId)

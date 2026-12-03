@@ -5,10 +5,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,7 +53,7 @@ internal suspend fun MusicDatabase.updateArtistSubscribed(
     }
 
 suspend fun MusicDatabase.resolveArtistSubscribed(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     artistId: String,
     browseSubscribed: Boolean,
 ): Boolean =
@@ -64,7 +64,7 @@ suspend fun MusicDatabase.resolveArtistSubscribed(
     }
 
 suspend fun MusicDatabase.setArtistSubscribed(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     artistId: String,
     artistName: String,
     subscribed: Boolean,
@@ -80,7 +80,7 @@ private val artistSubscriptionMutex = Mutex()
 fun toggleArtistSubscription(
     scope: CoroutineScope,
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     artistId: String,
     artistName: String,
     onSubscriptionChanged: (Boolean) -> Unit,

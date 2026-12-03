@@ -3,8 +3,8 @@ package com.metrolist.android.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.BlockedContent
@@ -27,7 +27,7 @@ class AlbumViewModel(
     private val database: MusicDatabase,
     private val downloadManager: SongDownloadManager,
     private val applicationScope: CoroutineScope,
-    repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    repository: MusicBackend = GlobalYouTubeRepository.instance,
 ) : ViewModel() {
     val shared = SharedAlbumViewModel(albumId, viewModelScope, repository)
     private val _isFavorite = MutableStateFlow(false)

@@ -1,6 +1,6 @@
 package com.metrolist.shared.state
 
-import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,7 +10,7 @@ object UploadNotificationState {
     private val _hasNewUploads = MutableStateFlow(Settings.shared.hasNewUploads)
     val hasNewUploads = _hasNewUploads.asStateFlow()
 
-    suspend fun refreshOnAppOpen(repository: YouTubeRepository) {
+    suspend fun refreshOnAppOpen(repository: MusicBackend) {
         val accountKey =
             Settings.shared.accountChannelHandle
                 .trim()

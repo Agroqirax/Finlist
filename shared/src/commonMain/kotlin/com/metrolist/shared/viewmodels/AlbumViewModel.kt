@@ -2,8 +2,8 @@ package com.metrolist.shared.viewmodels
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.shouldLoadPlaylistPage
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.SongItem
@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 class AlbumViewModel(
     albumId: String? = null,
     private val scope: CoroutineScope,
-    private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    private val repository: MusicBackend = GlobalYouTubeRepository.instance,
 ) {
     private val _selectedAlbumId = mutableStateOf(albumId)
     val selectedAlbumId: State<String?> = _selectedAlbumId

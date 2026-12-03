@@ -376,7 +376,7 @@ class ExoPlaybackPlayer(
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
-        YouTubePlaybackReporter.create(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
+        YouTubePlaybackReporter.create(scope, GlobalYouTube.repository).also(playbackReporters::add) // jellyfin-fork
     private val queue = MusicQueue()
     private val playbackAudioAttributes =
         AudioAttributes
@@ -1758,7 +1758,7 @@ class ExoPlaybackPlayer(
                     nextExpectedCurrentInstanceId = expectedCurrentPlaybackInstanceId
                     nextExpectedCurrentVideoId = expectedCurrentVideoId
                     nextPlaybackReporter =
-                        YouTubePlaybackReporter.create(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
+                        YouTubePlaybackReporter.create(scope, GlobalYouTube.repository).also(playbackReporters::add) // jellyfin-fork
                     nextPlaylistFailure = onFailure
                     nextPlaylistIndex = exo.currentMediaItemIndex + 1
                     nextPlaylistQueueEntryKey =
@@ -1919,7 +1919,7 @@ class ExoPlaybackPlayer(
                         queueSongId = queueSongId,
                     )
                 playerInstanceIds[candidate] = token.playerInstanceId
-                val reporter = YouTubePlaybackReporter.create(scope, GlobalYouTubeRepository.instance)
+                val reporter = YouTubePlaybackReporter.create(scope, GlobalYouTube.repository) // jellyfin-fork
                 val listener =
                     object : Player.Listener {
                         override fun onIsPlayingChanged(isPlaying: Boolean) {

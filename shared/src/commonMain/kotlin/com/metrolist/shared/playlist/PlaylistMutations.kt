@@ -1,12 +1,12 @@
 package com.metrolist.shared.playlist
 
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
@@ -33,7 +33,7 @@ private val playlistBookmarkMutex = Mutex()
 
 suspend fun setStoredPlaylistBookmarked(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     playlist: PlaylistItem,
     bookmarked: Boolean,
@@ -72,7 +72,7 @@ suspend fun setStoredPlaylistBookmarked(
 
 suspend fun removeSongsFromStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     playlistId: String,
     songs: List<SongItem>,
 ): Result<Unit> =
@@ -188,7 +188,7 @@ suspend fun moveSongInLocalPlaylist(
 
 suspend fun moveSongInStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     playlistId: String,
     mappingId: Int,
     successorMappingId: Int?,
@@ -261,7 +261,7 @@ suspend fun moveSongInLocalPlaylist(
 
 suspend fun renameStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     name: String,
 ): Result<Unit> =
@@ -277,7 +277,7 @@ suspend fun renameStoredPlaylist(
 
 suspend fun updateStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     currentName: String,
     currentDescription: String?,
@@ -311,7 +311,7 @@ suspend fun updateStoredPlaylist(
 
 suspend fun setStoredPlaylistCover(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     coverUrl: String,
     playlist: PlaylistItem? = null,
@@ -335,7 +335,7 @@ suspend fun setStoredPlaylistCover(
 
 suspend fun uploadStoredPlaylistCover(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     image: ByteArray,
     playlist: PlaylistItem? = null,
@@ -381,7 +381,7 @@ private fun unsavedRemotePlaylistEntity(
 
 suspend fun removeStoredPlaylistCover(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
     playlist: PlaylistItem? = null,
     removeFromYouTube: Boolean = true,
@@ -422,7 +422,7 @@ suspend fun removeStoredPlaylistCover(
 
 suspend fun deleteStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     id: String,
 ): Result<Unit> =
     playlistMutation {
@@ -544,7 +544,7 @@ suspend fun addSongsToLocalPlaylist(
 
 suspend fun addSongToStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     playlistId: String,
     song: SongItem,
     allowDuplicate: Boolean = false,
@@ -599,7 +599,7 @@ suspend fun addSongToStoredPlaylist(
 
 suspend fun createStoredPlaylist(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     name: String,
 ): Result<String> =
     playlistMutation {

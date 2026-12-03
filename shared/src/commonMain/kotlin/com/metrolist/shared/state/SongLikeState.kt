@@ -8,13 +8,13 @@ package com.metrolist.shared.state
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.SongVote
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.auth.supportedYouTubeAuthCredential
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.deviceconnect.toBase64
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.settings.BlockedContent
@@ -823,7 +823,7 @@ object SongLikeState {
         }
     }
 
-    internal suspend fun syncPendingVotes(repository: YouTubeRepository = GlobalYouTubeRepository.instance) =
+    internal suspend fun syncPendingVotes(repository: MusicBackend = GlobalYouTubeRepository.instance) =
         voteSyncMutex.withLock {
             val account = Settings.shared.likedSongsOrderAccount
             val requestSession = GlobalInnerTube.instance.sessionSnapshot()

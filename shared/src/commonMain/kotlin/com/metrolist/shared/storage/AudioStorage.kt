@@ -2,6 +2,7 @@ package com.metrolist.shared.storage
 
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.jellyfin.isJellyfinServerUrl // jellyfin-fork
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.coroutines.NonCancellable
@@ -108,6 +109,7 @@ internal fun shouldKeepTrackedPlaylistRequest(state: AudioDownloadState): Boolea
     state == AudioDownloadState.PAUSED || state == AudioDownloadState.CANCELLED
 
 internal fun isTrustedAudioDownloadUrl(value: String): Boolean {
+    if (isJellyfinServerUrl(value)) return true // jellyfin-fork
     val url = runCatching { Url(value) }.getOrNull() ?: return false
     return url.protocol == URLProtocol.HTTPS && url.port == 443 && url.user == null && url.password == null &&
         (

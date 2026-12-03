@@ -1,7 +1,7 @@
 package com.metrolist.shared.db
 
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import kotlinx.coroutines.flow.first
@@ -10,7 +10,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 suspend fun MusicDatabase.refreshUploadedSongs(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     force: Boolean = false,
 ): List<SongItem> {
     check(repository.canManagePlaylists()) { "Upload refresh requires a signed-in account" }
@@ -34,7 +34,7 @@ suspend fun MusicDatabase.synchronizeUploadedSongs(songs: List<SongItem>) {
 
 suspend fun MusicDatabase.deleteUploadedSong(
     song: SongItem,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
 ): Boolean {
     val stored = dao().getSongById(song.id)?.song
     if (song.isLocal || stored?.isLocal == true || !repository.canManagePlaylists()) return false

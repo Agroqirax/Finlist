@@ -10,7 +10,7 @@ import com.metrolist.shared.db.entities.HistorySnapshot
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.GlobalYouTube // jellyfin-fork: was GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -243,11 +243,12 @@ enum class HistorySyncOutcome {
 
 suspend fun MusicDatabase.syncYouTubeHistory(
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): Boolean = syncYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
+): Boolean =
+    syncYouTubeHistory(GlobalYouTube.repository, parseDate) // jellyfin-fork: YouTube history stays on the dormant YouTube repository
 
 suspend fun MusicDatabase.refreshYouTubeHistory(
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
+): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTube.repository, parseDate) // jellyfin-fork
 
 internal suspend fun MusicDatabase.syncYouTubeHistory(
     repository: YouTubeRepository,

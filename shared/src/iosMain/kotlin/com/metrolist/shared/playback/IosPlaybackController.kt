@@ -2,7 +2,6 @@ package com.metrolist.shared.playback
 
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.innertubex.extraction.ContentHints
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.api.musicvideo.MusicVideoResult
@@ -12,6 +11,7 @@ import com.metrolist.shared.db.entities.RelatedSongMap
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.listenTogetherControls
 import com.metrolist.shared.model.RadioQueueChip
@@ -132,7 +132,7 @@ internal class IosPlaybackController(
     private val musicVideoResolver: MusicVideoResolver = MusicVideoResolver(),
     private val videoSongLookup: (suspend (String) -> SongItem?)? = null,
     private val videoPlaybackDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val repository: () -> YouTubeRepository = { GlobalYouTubeRepository.instance },
+    private val repository: () -> MusicBackend = { GlobalYouTubeRepository.instance },
 ) : PlaybackController {
     override val supportsVideoPlayback = true
     override val supportsCasting = false

@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.jellyfin.isJellyfinServerUrl // jellyfin-fork
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -10,7 +11,7 @@ internal object DirectMediaRedirectInterceptor : Interceptor {
         var request = chain.request()
         repeat(6) {
             val url = request.url
-            if (!isTrustedDirectMediaEndpoint(url)) {
+            if (!isTrustedDirectMediaEndpoint(url) && !isJellyfinServerUrl(url.toString())) { // jellyfin-fork
                 throw IOException("Direct media redirect is not a trusted HTTPS endpoint")
             }
             val response = chain.proceed(request)

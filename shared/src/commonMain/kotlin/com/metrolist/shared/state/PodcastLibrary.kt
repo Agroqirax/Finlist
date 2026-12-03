@@ -1,6 +1,5 @@
 package com.metrolist.shared.state
 
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.PodcastEntity
@@ -9,6 +8,7 @@ import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -90,7 +90,7 @@ object PodcastLibrary {
         database: MusicDatabase,
         episode: EpisodeItem,
         saved: Boolean,
-        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+        repository: MusicBackend = GlobalYouTubeRepository.instance,
     ): Result<EpisodeItem> {
         val result =
             repository.setEpisodeSavedWithToken(
@@ -117,7 +117,7 @@ object PodcastLibrary {
         database: MusicDatabase,
         podcast: PodcastItem,
         saved: Boolean,
-        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+        repository: MusicBackend = GlobalYouTubeRepository.instance,
     ): Result<PodcastItem> {
         if (!repository.setPodcastSaved(podcast.id, saved)) {
             return Result.failure(IllegalStateException("Unable to update saved podcast"))

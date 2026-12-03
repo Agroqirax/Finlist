@@ -8,12 +8,12 @@ import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.history.HistoryStat
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.distinctPlaylistItems
 import com.metrolist.shared.db.preserveKnownPlaylistEditability
 import com.metrolist.shared.db.readOnlyPlaylistItems
 import com.metrolist.shared.db.selectablePlaylistItems
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 internal class DesktopPlaybackLibrary(
     private val scope: CoroutineScope,
     database: () -> MusicDatabase,
-    repository: () -> YouTubeRepository = { GlobalYouTubeRepository.instance },
+    repository: () -> MusicBackend = { GlobalYouTubeRepository.instance },
     private val loadPlaylists: suspend (Boolean, (List<PlaylistItem>) -> Unit) -> List<PlaylistItem> = { signedIn, publishLocal ->
         val local =
             withContext(Dispatchers.IO) {

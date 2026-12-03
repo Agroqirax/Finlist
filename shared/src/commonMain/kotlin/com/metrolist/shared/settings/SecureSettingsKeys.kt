@@ -35,4 +35,5 @@ internal val secureSettingsKeys =
         "deviceConnectPairedDevices",
         "listenTogetherPairedRoomCode",
         "spotifySession",
+        "jellyfinAccessToken", // jellyfin-fork
     )

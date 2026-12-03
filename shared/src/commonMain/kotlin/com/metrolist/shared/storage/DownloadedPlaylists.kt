@@ -1,12 +1,12 @@
 package com.metrolist.shared.storage
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.loadAndCachePlaylistPage
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.BlockedContent
@@ -63,7 +63,7 @@ object DownloadedPlaylists {
     suspend fun songs(
         id: String,
         database: MusicDatabase,
-        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+        repository: MusicBackend = GlobalYouTubeRepository.instance,
     ): List<SongItem> {
         val normalized = trackedDownloadPlaylistId(id) ?: return emptyList()
         if (normalized == "LM") return SongLikeState.likedSongs.value

@@ -1,8 +1,8 @@
 package com.metrolist.shared.playlist
 
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.withPermit
 
 internal fun storedPlaylistMembership(
     database: MusicDatabase,
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     playlists: List<PlaylistEntity>,
     songIds: Set<String>,
 ): Flow<Set<String>> =

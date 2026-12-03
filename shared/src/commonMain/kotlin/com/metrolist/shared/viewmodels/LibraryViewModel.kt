@@ -1,7 +1,6 @@
 package com.metrolist.shared.viewmodels
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.db.MusicDatabase
@@ -15,6 +14,7 @@ import com.metrolist.shared.db.syncRemoteLibraryItems
 import com.metrolist.shared.db.syncRemotePlaylists
 import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -181,7 +181,7 @@ class LibraryViewModel(
     private val scope: CoroutineScope,
     private val database: MusicDatabase? = null,
     private val downloadedSongIds: Flow<Set<String>>? = null,
-    private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    private val repository: MusicBackend = GlobalYouTubeRepository.instance,
     private val downloadedSongDates: Flow<Map<String, Long>>? = null,
     private val syncRetryDelays: List<Duration> = LIBRARY_SYNC_RETRY_DELAYS,
 ) {
@@ -1083,7 +1083,7 @@ class LibraryViewModel(
 }
 
 internal suspend fun loadPodcastLibrary(
-    repository: YouTubeRepository,
+    repository: MusicBackend,
     canReconcile: Boolean,
 ): Pair<Result<List<PodcastItem>>, Result<List<EpisodeItem>>> =
     coroutineScope {
