@@ -65,7 +65,6 @@ enum class SettingsPageId {
     DEVICE_CONNECT,
     LISTEN_TOGETHER,
     EQUALIZER,
-    JELLYFIN, // jellyfin-fork
 }
 
 enum class SettingsChangeEffect {

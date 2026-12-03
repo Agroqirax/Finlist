@@ -7,8 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
-import com.metrolist.shared.auth.AuthManager
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount
 import com.metrolist.shared.ui.components.AccountPopupDialog
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -24,20 +23,16 @@ fun AccountMenu(
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val authManager = remember(context) { AuthManager() }
     val initialFocusRequester = remember { FocusRequester() }
     var logoutAfterClose by remember { mutableStateOf(false) }
     RequestTvFocus(initialFocusRequester)
 
+    // jellyfin-fork: shows the Jellyfin account instead of the Google one
     AccountPopupDialog(
-        isSignedIn = authManager.isLoggedIn,
-        accountName = authManager.accountName.takeIf { it.isNotBlank() },
-        accountSubtitle =
-            authManager.accountChannelHandle
-                .ifBlank { authManager.accountEmail }
-                .takeIf { it.isNotBlank() },
-        accountImageUrl = authManager.accountThumbnail.takeIf { it.isNotBlank() },
+        isSignedIn = JellyfinAccount.isSignedIn,
+        accountName = JellyfinAccount.name.takeIf { it.isNotBlank() },
+        accountSubtitle = JellyfinAccount.serverName.takeIf { it.isNotBlank() },
+        accountImageUrl = JellyfinAccount.imageUrl.takeIf { it.isNotBlank() },
         onDismiss = {
             onClose()
             if (logoutAfterClose) onLogout()

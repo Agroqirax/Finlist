@@ -18,6 +18,7 @@ data class JellyfinUser(
     @SerialName("Id") val id: String,
     @SerialName("Name") val name: String? = null,
     @SerialName("ServerId") val serverId: String? = null,
+    @SerialName("PrimaryImageTag") val primaryImageTag: String? = null,
 )
 
 @Serializable

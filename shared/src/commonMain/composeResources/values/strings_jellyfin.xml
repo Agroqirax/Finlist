@@ -2,12 +2,11 @@
 <!-- jellyfin-fork: strings added by the Jellyfin fork. Kept apart from strings.xml so upstream merges don't conflict. English only. -->
 <resources>
     <string name="jellyfin_settings_title">Jellyfin</string>
-    <string name="jellyfin_settings_description">Server and account</string>
-    <string name="jellyfin_server">Server</string>
     <string name="jellyfin_server_address">Server address</string>
     <string name="jellyfin_server_address_hint">https://jellyfin.example.com</string>
     <string name="jellyfin_change_server">Change server</string>
     <string name="jellyfin_sign_in">Sign in</string>
+    <string name="jellyfin_account">Jellyfin account</string>
     <string name="jellyfin_sign_in_description">Connect to your Jellyfin server to play your music library</string>
     <string name="jellyfin_signed_in_as">Signed in as %1$s</string>
     <string name="jellyfin_quick_connect">Use Quick Connect</string>

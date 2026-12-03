@@ -4,6 +4,7 @@ import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.deviceconnect.getDefaultDeviceName
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
@@ -21,6 +22,7 @@ import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.isSuccess
 import io.ktor.http.takeFrom
+import kotlinx.coroutines.CancellationException
 import kotlin.uuid.Uuid
 
 class JellyfinException(
@@ -37,6 +39,9 @@ class JellyfinApi(
     val serverUrl: String get() = settings.jellyfinServerUrl
     val userId: String get() = settings.jellyfinUserId
     val userName: String get() = settings.jellyfinUserName
+
+    /** The signed-in user's profile picture, or blank when they have none. */
+    val userImageUrl: String get() = settings.jellyfinUserImageUrl
 
     val isLoggedIn: Boolean
         get() = settings.jellyfinServerUrl.isNotBlank() && settings.jellyfinUserId.isNotBlank() && settings.jellyfinAccessToken.isNotBlank()
@@ -131,14 +136,48 @@ class JellyfinApi(
         settings.jellyfinServerName = info.serverName.orEmpty()
         settings.jellyfinUserId = user.id
         settings.jellyfinUserName = user.name.orEmpty()
+        settings.jellyfinUserImageUrl = userImageUrl(server, user)
         settings.jellyfinAccessToken = token
     }
+
+    /**
+     * Refreshes the signed-in user's name and picture, as upstream refreshes the Google account on start. The picture
+     * URL carries the image tag, so a changed picture gets a new URL and image caches don't keep the old one.
+     */
+    suspend fun refreshCurrentUser() {
+        if (!isLoggedIn) return
+        val server = serverUrl
+        val user =
+            try {
+                get<JellyfinUser>("Users/Me")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                // Offline or unreachable: keep the stored name and picture, as upstream keeps the stored Google account.
+                Logger.w("JellyfinApi", "Refreshing the signed-in user failed", e)
+                return
+            }
+        // The session may have changed while the request ran.
+        if (!isLoggedIn || server != serverUrl || !user.id.equals(userId, ignoreCase = true)) return
+        settings.jellyfinUserName = user.name.orEmpty()
+        settings.jellyfinUserImageUrl = userImageUrl(server, user)
+    }
+
+    private fun userImageUrl(
+        server: String,
+        user: JellyfinUser,
+    ): String =
+        user.primaryImageTag
+            ?.takeIf(String::isNotBlank)
+            ?.let { tag -> url("UserImage", server, mapOf("userId" to user.id, "tag" to tag)) }
+            .orEmpty()
 
     suspend fun logout() {
         if (isLoggedIn) runCatching { send { http.post(url("Sessions/Logout")) { authorize() } } }
         settings.jellyfinAccessToken = ""
         settings.jellyfinUserId = ""
         settings.jellyfinUserName = ""
+        settings.jellyfinUserImageUrl = ""
     }
 
     // Authenticated calls

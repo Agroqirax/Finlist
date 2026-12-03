@@ -135,7 +135,7 @@ class JellyfinBackend(
                     name = it.userName,
                     email = null,
                     channelHandle = null,
-                    thumbnailUrl = it.url("Users/${it.userId}/Images/Primary"),
+                    thumbnailUrl = it.userImageUrl.takeIf(String::isNotBlank),
                 )
             }.also { lastAccountInfo = it }
 

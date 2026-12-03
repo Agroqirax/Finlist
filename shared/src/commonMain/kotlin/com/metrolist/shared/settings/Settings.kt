@@ -761,6 +761,7 @@ class Settings(
     var jellyfinServerName by preference("")
     var jellyfinUserId by preference("")
     var jellyfinUserName by preference("")
+    var jellyfinUserImageUrl by preference("")
     var jellyfinAccessToken by preference("")
     var jellyfinDeviceId by preference("")
     // /jellyfin-fork

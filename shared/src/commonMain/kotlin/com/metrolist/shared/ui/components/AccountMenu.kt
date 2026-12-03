@@ -78,11 +78,12 @@ import com.metrolist.shared.generated.resources.account_user_icon
 import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.integrations
+import com.metrolist.shared.generated.resources.jellyfin_account
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
-import com.metrolist.shared.generated.resources.switch_youtube_channel
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -263,6 +264,8 @@ internal fun AccountMenuContent(
                 initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
             )
+            // jellyfin-fork: token login signs in to YouTube
+            if (!JellyfinFork.youTubeFeatures) return@AccountMenuGroup
             val tokenInteraction = remember { MutableInteractionSource() }
             val tokenPressed by tokenInteraction.collectIsPressedAsState()
             val tokenShape = segmentedGroupShape(isFirst = false, isLast = true, pressed = tokenPressed)
@@ -466,7 +469,8 @@ private fun AccountMenuHero(
     focusModifier: @Composable (Shape) -> Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val heroShape = segmentedGroupShape(isFirst = true, isLast = false, pressed = false)
+    // jellyfin-fork: the hero ends the group when the token row is hidden
+    val heroShape = segmentedGroupShape(isFirst = true, isLast = !JellyfinFork.youTubeFeatures, pressed = false)
     val avatarShape = MaterialShapes.Cookie9Sided.toPolygonShape()
     val reveal = remember { Animatable(0f) }
     val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
@@ -485,7 +489,8 @@ private fun AccountMenuHero(
             stringResource(Res.string.account_sign_in)
         }
     val subtitle = accountSubtitle?.takeIf { isSignedIn && it.isNotBlank() }
-    val avatarAction = stringResource(if (isSignedIn) Res.string.switch_youtube_channel else Res.string.account_sign_in)
+    // jellyfin-fork: the avatar opens the Jellyfin account instead of the YouTube channel switcher
+    val avatarAction = stringResource(if (isSignedIn) Res.string.jellyfin_account else Res.string.account_sign_in)
     val avatarDescription = stringResource(Res.string.account_user_icon)
 
     Row(

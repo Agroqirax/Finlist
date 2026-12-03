@@ -169,6 +169,7 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.jellyfin.rememberLocalNetworkPermission // jellyfin-fork
+import com.metrolist.android.jellyfin.signOutOfJellyfinAndRestart // jellyfin-fork
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidPlaybackController
@@ -242,7 +243,6 @@ import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
 import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.android.utils.isAndroidTv
-import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
 import com.metrolist.android.widget.PlaylistWidgetReceiver
@@ -294,7 +294,10 @@ import com.metrolist.shared.generated.resources.updates_pending_parenthetical
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
 import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinAccountScreen // jellyfin-fork
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
@@ -437,6 +440,7 @@ fun MetrolistApp(
     LaunchedEffect(authManager) {
         authManager.restorePersistedSession()
         // jellyfin-fork: restoreSession() fetches YouTube visitor data; there is no YouTube session in this fork.
+        Jellyfin.api.refreshCurrentUser()
     }
 
     LaunchedEffect(Unit) {
@@ -1000,8 +1004,8 @@ fun MetrolistApp(
             LocalPlaylistAdder provides addToPlaylist,
         ) {
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-                val accountName = authManager.accountName
-                val accountThumbnail = authManager.accountThumbnail
+                val accountName = JellyfinAccount.name // jellyfin-fork
+                val accountThumbnail = JellyfinAccount.imageUrl // jellyfin-fork
                 var showAccountMenu by remember { mutableStateOf(false) }
                 val updatePending = stringResource(Res.string.update_pending)
                 Box {
@@ -1033,23 +1037,14 @@ fun MetrolistApp(
                             onNavigateToLogin = { navigator.navigate(Screen.Login) },
                             onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
                             onNavigateToSwitchChannel = {
-                                navigator.navigate(Screen.SwitchChannel)
+                                // jellyfin-fork: the avatar opens the Jellyfin account
+                                navigator.navigate(Screen.Login)
                             },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
-                                coroutineScope.launch {
-                                    authManager.clearAllCredentials()
-                                    context.packageManager
-                                        .getLaunchIntentForPackage(context.packageName)
-                                        ?.apply {
-                                            addFlags(
-                                                Intent.FLAG_ACTIVITY_NEW_TASK or
-                                                    Intent.FLAG_ACTIVITY_CLEAR_TASK,
-                                            )
-                                        }?.let(context::startActivitySafely)
-                                }
+                                coroutineScope.launch { context.signOutOfJellyfinAndRestart() } // jellyfin-fork
                             },
                         )
                     }
@@ -2682,12 +2677,13 @@ fun getEntryProvider(
         }
 
         entry<Screen.Login>(metadata = navTabMetadata) {
-            // jellyfin-fork: every sign-in entry point opens the Jellyfin account page instead of YouTube login.
-            SettingsScreen(
-                initialPage = SettingsPageId.JELLYFIN,
+            // jellyfin-fork: every sign-in entry point opens the Jellyfin account screen instead of YouTube login.
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            JellyfinAccountScreen(
                 onNavigateBack = { navigator.goBack() },
-                onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
-                onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
+                onSignOut = { scope.launch { context.signOutOfJellyfinAndRestart() } },
+                bottomContentPadding = LocalMiniPlayerBottomInset.current,
             )
         }
 

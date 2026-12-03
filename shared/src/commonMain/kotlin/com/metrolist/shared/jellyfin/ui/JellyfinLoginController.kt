@@ -1,7 +1,6 @@
 package com.metrolist.shared.jellyfin.ui
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,8 +69,8 @@ class JellyfinLoginController(
         val name = username.text.toString().trim()
         if (name.isBlank() || busy) return
         run(JellyfinLoginError.SIGN_IN) {
+            // The field is left alone on success: clearing it read as a rejected password, and the screen closes anyway.
             api.saveSession(serverUrl, info, api.authenticateByName(serverUrl, name, password.text.toString()))
-            password.clearText()
         }
     }
 
