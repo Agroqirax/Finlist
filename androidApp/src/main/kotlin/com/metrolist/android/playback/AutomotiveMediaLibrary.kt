@@ -10,6 +10,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import com.metrolist.android.R
 import com.metrolist.android.constants.MediaSessionConstants
+import com.metrolist.android.jellyfin.withoutYouTubeOnlyAutomotiveFolders
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
@@ -501,7 +502,11 @@ internal class AutomotiveMediaLibrary(
             folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library))
     }
 
-    private fun allRootChildren(browsableOnly: Boolean): List<MediaItem> {
+    // jellyfin-fork: drops the YouTube-only folders
+    private fun allRootChildren(browsableOnly: Boolean): List<MediaItem> =
+        upstreamRootChildren(browsableOnly).withoutYouTubeOnlyAutomotiveFolders()
+
+    private fun upstreamRootChildren(browsableOnly: Boolean): List<MediaItem> {
         val pins = Settings.shared.getAutomotivePinnedPlaylists()
         val pinnedItems =
             if (pins.isEmpty()) {

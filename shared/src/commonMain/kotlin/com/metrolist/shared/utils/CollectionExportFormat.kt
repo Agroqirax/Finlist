@@ -1,5 +1,6 @@
 package com.metrolist.shared.utils
 
+import com.metrolist.shared.jellyfin.jellyfinWebUrl
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.M3U_ARTIST_LENGTH_COMMENT_PREFIX
 import com.metrolist.shared.playlistimport.M3U_ARTIST_TITLE_SEPARATOR
@@ -63,5 +64,6 @@ enum class CollectionExportFormat(
 
 private val m3uLineBreaks = Regex("[\\r\\n]+")
 
+// jellyfin-fork
 private val SongItem.exportUri: String
-    get() = if (isLocal) id else "https://music.youtube.com/watch?v=$id"
+    get() = if (isLocal) id else jellyfinWebUrl(id) ?: "https://music.youtube.com/watch?v=$id"

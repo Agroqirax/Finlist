@@ -868,7 +868,8 @@ private fun rememberDiscordPresenceStrings(): DiscordPresenceStrings =
     DiscordPresenceStrings(
         unknownArtist = stringResource(Res.string.unknown_artist),
         unknownAlbum = stringResource(Res.string.discord_unknown_album),
-        button1Default = stringResource(Res.string.discord_button1_text_default),
+        // jellyfin-fork
+        button1Default = stringResource(Res.string.jellyfin_discord_button1_text_default),
         button2Default = stringResource(Res.string.discord_button2_text_default),
         refreshQueued = stringResource(Res.string.discord_refresh_queued),
         refreshRateLimited = stringResource(Res.string.discord_refresh_rate_limited),

@@ -763,7 +763,6 @@ class Settings(
     var jellyfinUserName by preference("")
     var jellyfinAccessToken by preference("")
     var jellyfinDeviceId by preference("")
-    var jellyfinOnly by preference(false)
     // /jellyfin-fork
 
     var swipeThumbnail by preference(true)

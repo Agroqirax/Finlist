@@ -1,5 +1,6 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.jellyfin.jellyfinWebUrl
 import com.metrolist.shared.model.SongItem
 
 object DiscordActivityBuilder {
@@ -124,7 +125,8 @@ object DiscordActivityBuilder {
             state = artistName
             details = songTitle
             renderedBtn1Label = basicBtn1Label
-            renderedBtn1Url = "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
+            // jellyfin-fork
+            renderedBtn1Url = jellyfinWebUrl(song.id) ?: "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
             renderedBtn2Label = basicBtn2Label
             renderedBtn2Url = DiscordDefaults.BUTTON2_URL
         }

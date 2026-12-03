@@ -104,7 +104,6 @@ import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_cannot_be_undone
-import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.delete
@@ -112,6 +111,7 @@ import com.metrolist.shared.generated.resources.delete_playlist_question
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
+import com.metrolist.shared.generated.resources.jellyfin_server_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_playlist
@@ -873,9 +873,10 @@ fun LibraryScreen(
                     }
                 }
                 if (!remoteCreationAvailable || !createLocally) {
+                    // jellyfin-fork
                     Text(
                         stringResource(
-                            if (createLocally) Res.string.local_playlist else Res.string.android_auto_youtube_playlist,
+                            if (createLocally) Res.string.local_playlist else Res.string.jellyfin_server_playlist,
                         ),
                     )
                 }

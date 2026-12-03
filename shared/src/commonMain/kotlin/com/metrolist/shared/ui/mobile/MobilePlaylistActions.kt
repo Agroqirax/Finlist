@@ -46,10 +46,10 @@ import com.metrolist.shared.db.selectablePlaylistDetails
 import com.metrolist.shared.db.syncRemotePlaylists
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_anyway
-import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.duplicates
+import com.metrolist.shared.generated.resources.jellyfin_server_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_update_failed
@@ -237,9 +237,10 @@ internal fun MobilePlaylistActions(
                         }
                     }
                     if (!workflow.remoteCreationAvailable || !workflow.createLocally) {
+                        // jellyfin-fork
                         Text(
                             stringResource(
-                                if (workflow.createLocally) Res.string.local_playlist else Res.string.android_auto_youtube_playlist,
+                                if (workflow.createLocally) Res.string.local_playlist else Res.string.jellyfin_server_playlist,
                             ),
                         )
                     }

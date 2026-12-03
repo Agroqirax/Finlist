@@ -2,7 +2,7 @@
 <!-- jellyfin-fork: strings added by the Jellyfin fork. Kept apart from strings.xml so upstream merges don't conflict. English only. -->
 <resources>
     <string name="jellyfin_settings_title">Jellyfin</string>
-    <string name="jellyfin_settings_description">Server, account and privacy</string>
+    <string name="jellyfin_settings_description">Server and account</string>
     <string name="jellyfin_server">Server</string>
     <string name="jellyfin_server_address">Server address</string>
     <string name="jellyfin_server_address_hint">https://jellyfin.example.com</string>
@@ -26,8 +26,7 @@
     <string name="jellyfin_appears_on">Appears on</string>
     <string name="jellyfin_all_albums">All albums</string>
     <string name="jellyfin_all_artists">All artists</string>
-    <string name="jellyfin_privacy">Privacy</string>
-    <string name="jellyfin_only">Jellyfin only</string>
-    <string name="jellyfin_only_description">Only contact your Jellyfin server. Turns off external lyrics, scrobbling, Discord, artwork services and other online integrations.</string>
     <string name="lyrics_provider_jellyfin_description">Lyrics stored with your music on your Jellyfin server</string>
+    <string name="jellyfin_discord_button1_text_default">Open in Jellyfin</string>
+    <string name="jellyfin_server_playlist">Jellyfin playlist</string>
 </resources>

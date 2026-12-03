@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.jellyfin.withoutYouTubeOnlyAutomotivePins
 import com.metrolist.android.playback.MusicService
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -57,11 +58,11 @@ import com.metrolist.shared.generated.resources.android_auto_quick_add_playlist
 import com.metrolist.shared.generated.resources.android_auto_song_playback_mode
 import com.metrolist.shared.generated.resources.android_auto_song_playback_mode_desc
 import com.metrolist.shared.generated.resources.android_auto_title
-import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.hidden_item_type_auto
+import com.metrolist.shared.generated.resources.jellyfin_server_playlist
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.my_top_100
 import com.metrolist.shared.generated.resources.none
@@ -161,7 +162,9 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                 stringResource(Res.string.podcasts),
             ),
         )
-    val availablePlaylists = (automaticChoices + localChoices + youtubeChoices).distinctBy { it.source to it.id }
+    // jellyfin-fork
+    val availablePlaylists =
+        (automaticChoices.withoutYouTubeOnlyAutomotivePins() + localChoices + youtubeChoices).distinctBy { it.source to it.id }
     val pinnedDescription =
         "${stringResource(Res.string.android_auto_pinned_playlists_desc)} ${
             stringResource(
@@ -335,9 +338,10 @@ private fun PinnedPlaylistDialog(
                                                         stringResource(Res.string.android_auto_local_playlist)
                                                     }
 
+                                                    // jellyfin-fork
                                                     AutomotivePlaylistSource.YOUTUBE -> {
                                                         stringResource(
-                                                            Res.string.android_auto_youtube_playlist,
+                                                            Res.string.jellyfin_server_playlist,
                                                         )
                                                     }
 

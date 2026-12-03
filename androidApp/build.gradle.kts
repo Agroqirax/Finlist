@@ -71,7 +71,16 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
                 .sortedBy { it.name }
                 .mapNotNull { directory ->
                     File(directory, "strings.xml").takeIf(File::isFile)?.let { file ->
-                        directory.name to builder.parse(file).documentElement
+                        directory.name to
+                            builder.parse(file).documentElement.also { root ->
+                                // jellyfin-fork: the fork's English-only strings_jellyfin.xml joins the base catalog
+                                File(directory, "strings_jellyfin.xml").takeIf(File::isFile)?.let { fork ->
+                                    val forkRoot = builder.parse(fork).documentElement
+                                    (0 until forkRoot.childNodes.length).forEach {
+                                        root.appendChild(root.ownerDocument.importNode(forkRoot.childNodes.item(it), true))
+                                    }
+                                }
+                            }
                     }
                 }
 

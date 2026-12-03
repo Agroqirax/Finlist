@@ -4021,11 +4021,12 @@ class MusicService :
                 detailsTemplate = settings.discordDetailsTemplate,
                 albumTemplate = settings.discordAlbumTemplate,
                 btn1Enabled = settings.discordButton1Enabled,
+                // jellyfin-fork: button 1 opens the song in Jellyfin's web client
                 btn1Label =
                     resolveDiscordButtonLabel(
                         settings.discordButton1Text,
                         DiscordDefaults.BUTTON1_LABEL,
-                        getString(R.string.discord_button1_text_default),
+                        getString(R.string.jellyfin_discord_button1_text_default),
                     ),
                 btn1Url = settings.discordButton1Url,
                 btn2Enabled = settings.discordButton2Enabled,
@@ -4036,7 +4037,8 @@ class MusicService :
                         getString(R.string.discord_button2_text_default),
                     ),
                 btn2Url = settings.discordButton2Url,
-                basicBtn1Label = getString(R.string.discord_button1_text_default),
+                // jellyfin-fork
+                basicBtn1Label = getString(R.string.jellyfin_discord_button1_text_default),
                 basicBtn2Label = getString(R.string.discord_button2_text_default),
                 unknownAlbum = getString(R.string.discord_unknown_album),
             )

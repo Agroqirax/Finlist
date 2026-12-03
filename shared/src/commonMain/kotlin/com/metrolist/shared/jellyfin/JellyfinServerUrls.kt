@@ -35,3 +35,12 @@ fun sizedJellyfinImageUrl(
     if ("/Images/" !in url || !isJellyfinServerUrl(url)) return null
     return URLBuilder(url).apply { parameters["maxWidth"] = sizePx.toString() }.buildString()
 }
+
+/** The item's page in Jellyfin's web client, used for share links and Discord. Null for other ids or when signed out. */
+fun jellyfinWebUrl(itemId: String): String? {
+    if (!isJellyfinItemId(itemId)) return null
+    val server = Settings.shared.jellyfinServerUrl.trimEnd('/')
+    if (server.isBlank()) return null
+    val serverId = Settings.shared.jellyfinServerId
+    return "$server/web/#/details?id=$itemId" + if (serverId.isBlank()) "" else "&serverId=$serverId"
+}

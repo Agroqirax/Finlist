@@ -25,6 +25,7 @@ private val youTubeOnlySettingIds =
         "youtubeCanvasMode",
         // Playback
         "sponsorBlockEnabled",
+        "songShareLink",
     )
 
 internal fun SettingsUiRegistry.withoutYouTubeOnlySettings(): SettingsUiRegistry {

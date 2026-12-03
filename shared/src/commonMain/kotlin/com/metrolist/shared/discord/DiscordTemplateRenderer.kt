@@ -1,6 +1,7 @@
 package com.metrolist.shared.discord
 
 import com.metrolist.shared.api.isAlbumBrowseId
+import com.metrolist.shared.jellyfin.jellyfinWebUrl
 import com.metrolist.shared.utils.ShareUrls
 
 object DiscordTemplateRenderer {
@@ -14,10 +15,11 @@ object DiscordTemplateRenderer {
         albumId: String = "",
         unknownAlbum: String = "",
     ): String {
-        val artistUrl = if (artistId.isNotEmpty()) "https://music.youtube.com/channel/$artistId" else ""
-        val songUrl = if (songId.isNotEmpty()) "${DiscordDefaults.YOUTUBE_WATCH_URL}$songId" else ""
+        // jellyfin-fork: Jellyfin ids link to the server's web client
+        val artistUrl = if (artistId.isNotEmpty()) jellyfinWebUrl(artistId) ?: "https://music.youtube.com/channel/$artistId" else ""
+        val songUrl = if (songId.isNotEmpty()) jellyfinWebUrl(songId) ?: "${DiscordDefaults.YOUTUBE_WATCH_URL}$songId" else ""
         val albumUrl =
-            when {
+            jellyfinWebUrl(albumId) ?: when {
                 albumId.isAlbumBrowseId() -> ShareUrls.album(albumId)
                 albumId.isNotEmpty() -> "https://music.youtube.com/playlist?list=$albumId"
                 else -> songUrl

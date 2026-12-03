@@ -14,9 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.jellyfin_logout_confirm
-import com.metrolist.shared.generated.resources.jellyfin_only
-import com.metrolist.shared.generated.resources.jellyfin_only_description
-import com.metrolist.shared.generated.resources.jellyfin_privacy
 import com.metrolist.shared.generated.resources.jellyfin_server
 import com.metrolist.shared.generated.resources.jellyfin_settings_description
 import com.metrolist.shared.generated.resources.jellyfin_settings_title
@@ -79,14 +76,6 @@ internal fun SettingsUiRegistryBuilder.registerJellyfinSettings() {
                     JellyfinLoginContent(controller)
                 }
             }
-        }
-        group("jellyfinPrivacy", stringResource(Res.string.jellyfin_privacy)) {
-            switch(
-                id = "jellyfinOnly",
-                title = stringResource(Res.string.jellyfin_only),
-                description = stringResource(Res.string.jellyfin_only_description),
-                checked = settings.jellyfinOnly,
-            ) { settings.jellyfinOnly = it }
         }
     }
 }
