@@ -1,6 +1,7 @@
 package com.metrolist.shared.model
 
 import com.metrolist.shared.api.PlaylistPage
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
 import kotlinx.serialization.Serializable
@@ -451,7 +452,8 @@ val SongItem.canSwitchToMusicVideo: Boolean
             !isUploadedType(musicVideoType) &&
             !isLocal &&
             !id.startsWith("local_") &&
-            !isPodcast
+            !isPodcast &&
+            JellyfinFork.youTubeFeatures // jellyfin-fork
 
 val SongItem.canSwitchToAudioTrack: Boolean
     get() =

@@ -1,6 +1,7 @@
 package com.metrolist.shared.jellyfin
 
 import com.metrolist.shared.settings.Settings
+import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 
 /**
@@ -25,3 +26,12 @@ fun isJellyfinServerUrl(value: String): Boolean {
 }
 
 fun isJellyfinServerHost(host: String): Boolean = jellyfinServer()?.host?.equals(host.removeSuffix("."), ignoreCase = true) == true
+
+/** Applies upstream's requested artwork size to a Jellyfin image URL, as upstream does for Google artwork. Null for other URLs. */
+fun sizedJellyfinImageUrl(
+    url: String,
+    sizePx: Int,
+): String? {
+    if ("/Images/" !in url || !isJellyfinServerUrl(url)) return null
+    return URLBuilder(url).apply { parameters["maxWidth"] = sizePx.toString() }.buildString()
+}

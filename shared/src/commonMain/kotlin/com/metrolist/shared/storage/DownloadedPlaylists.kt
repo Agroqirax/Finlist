@@ -7,6 +7,7 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.loadAndCachePlaylistPage
 import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.BlockedContent
@@ -35,7 +36,7 @@ fun trackedDownloadPlaylistId(id: String): String? =
     when (val normalized = id.removePrefix("VL")) {
         "auto:liked", PlaylistEntity.LIKED_PLAYLIST_ID, "LM" -> "LM"
         PlaylistEntity.DOWNLOADED_PLAYLIST_ID, PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID, PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID -> null
-        else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") }
+        else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") || isJellyfinItemId(it) } // jellyfin-fork
     }
 
 object DownloadedPlaylists {

@@ -8,6 +8,7 @@ package com.metrolist.shared.db.entities
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -28,7 +29,9 @@ data class ArtistEntity(
     val isPodcastChannel: Boolean = false,
 ) {
     val isYouTubeArtist: Boolean
-        get() = id.startsWith("UC") || id.startsWith("FEmusic_library_privately_owned_artist")
+        get() =
+            id.startsWith("UC") || id.startsWith("FEmusic_library_privately_owned_artist") ||
+                isJellyfinItemId(id) // jellyfin-fork: Jellyfin artists are remote artists too
 
     companion object {
         fun generateArtistId(): String {

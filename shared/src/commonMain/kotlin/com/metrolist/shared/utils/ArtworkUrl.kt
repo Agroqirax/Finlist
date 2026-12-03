@@ -6,6 +6,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
+import com.metrolist.shared.jellyfin.sizedJellyfinImageUrl // jellyfin-fork
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
@@ -202,6 +203,9 @@ private fun sizedArtworkUrlUncached(
             .lowercase()
     val isGoogleArtworkHost = host.endsWith(".googleusercontent.com") || host.endsWith(".ggpht.com")
     val isYouTubeArtworkHost = host == "i.ytimg.com" || host.endsWith(".ytimg.com")
+    sizedJellyfinImageUrl(url, (requestedSizePx ?: DEFAULT_ARTWORK_SIZE_PX).coerceIn(1, MAX_ARTWORK_SIZE_PX))?.let {
+        return it
+    } // jellyfin-fork
     if (!isGoogleArtworkHost && !isYouTubeArtworkHost) return url
 
     val sourcePath = url.substringBefore('#').substringBefore('?')

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.jellyfin.ui.registerJellyfinSettings // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.withoutYouTubeOnlySettings // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
@@ -282,5 +283,5 @@ fun rememberMetrolistSettingsRegistry(
         ).filter { it in host.availablePages }
             .toTypedArray(),
     )
-    return organizeSettingsRegistry(builder.build())
+    return organizeSettingsRegistry(builder.build()).withoutYouTubeOnlySettings() // jellyfin-fork
 }

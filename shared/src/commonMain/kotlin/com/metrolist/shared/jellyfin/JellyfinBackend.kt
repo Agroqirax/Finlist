@@ -20,6 +20,7 @@ import com.metrolist.shared.db.storeAlbumPage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
+import com.metrolist.shared.generated.resources.genres
 import com.metrolist.shared.generated.resources.jellyfin_all_albums
 import com.metrolist.shared.generated.resources.jellyfin_all_artists
 import com.metrolist.shared.generated.resources.jellyfin_appears_on
@@ -35,6 +36,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistPageResult
+import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.HomePageData
@@ -190,14 +192,16 @@ class JellyfinBackend(
                             .items
                             .map(mapper::toArtist)
                     }
+                val genres = async { genres(mapOf("sortBy" to "Random", "limit" to SHELF_SIZE)) }
                 HomePageData(
                     sections =
                         listOfNotNull(
                             section(getString(Res.string.recently_played), recentlyPlayed.await(), listStyle = true),
-                            section(getString(Res.string.jellyfin_recently_added), recentlyAdded.await()),
+                            section(getString(Res.string.jellyfin_recently_added), recentlyAdded.await(), browseId = BROWSE_RECENT_ALBUMS),
                             section(getString(Res.string.jellyfin_most_played), mostPlayed.await(), listStyle = true),
-                            section(getString(Res.string.jellyfin_rediscover), rediscover.await()),
-                            section(getString(Res.string.artists), artists.await()),
+                            section(getString(Res.string.jellyfin_rediscover), rediscover.await(), browseId = BROWSE_ALL_ALBUMS),
+                            section(getString(Res.string.artists), artists.await(), browseId = BROWSE_ALL_ARTISTS),
+                            section(getString(Res.string.genres), genres.await(), browseId = BROWSE_GENRES),
                         ),
                 )
             }
@@ -241,6 +245,12 @@ class JellyfinBackend(
                     BrowsePageData(name, listOfNotNull(section(name, albums(mapOf("sortBy" to "SortName")))))
                 }
 
+                BROWSE_RECENT_ALBUMS -> {
+                    val name = getString(Res.string.jellyfin_recently_added)
+                    val albums = albums(mapOf("sortBy" to "DateCreated", "sortOrder" to "Descending", "limit" to RECENT_PAGE_SIZE))
+                    BrowsePageData(name, listOfNotNull(section(name, albums)))
+                }
+
                 BROWSE_ALL_ARTISTS -> {
                     val name = getString(Res.string.jellyfin_all_artists)
                     val artists =
@@ -250,10 +260,53 @@ class JellyfinBackend(
                     BrowsePageData(name, listOfNotNull(section(name, artists)))
                 }
 
+                BROWSE_GENRES -> {
+                    val name = getString(Res.string.genres)
+                    BrowsePageData(name, listOfNotNull(section(name, genres(mapOf("sortBy" to "SortName")))))
+                }
+
                 else -> {
-                    BrowsePageData(title = title)
+                    browseId.removePrefix(GENRE_PREFIX).takeIf { it != browseId }?.let { genrePage(it, title) }
+                        ?: BrowsePageData(title = title)
                 }
             }
+        }
+
+    private suspend fun genres(params: Map<String, Any?>): List<BrowseItem> =
+        api
+            .get<JellyfinItemsResult>(
+                "Genres",
+                mapOf("userId" to api.userId, "includeItemTypes" to JellyfinTypes.ALBUM, "enableTotalRecordCount" to false) + params,
+            ).items
+            .map { BrowseItem(id = GENRE_PREFIX + it.id, title = it.name.orEmpty(), thumbnail = mapper.primaryImage(it)) }
+
+    private suspend fun genrePage(
+        genreId: String,
+        title: String?,
+    ): BrowsePageData =
+        coroutineScope {
+            val genre = mapOf("genreIds" to genreId)
+            val topSongs =
+                async { songs(genre + mapOf("sortBy" to "PlayCount,SortName", "sortOrder" to "Descending", "limit" to SHELF_SIZE)) }
+            val albums = async { albums(genre + mapOf("sortBy" to "SortName")) }
+            val artists =
+                async {
+                    api
+                        .get<JellyfinItemsResult>(
+                            "Artists",
+                            mapOf("userId" to api.userId, "fields" to JELLYFIN_ITEM_FIELDS, "sortBy" to "SortName") + genre,
+                        ).items
+                        .map(mapper::toArtist)
+                }
+            BrowsePageData(
+                title = title,
+                sections =
+                    listOfNotNull(
+                        section(getString(Res.string.jellyfin_top_songs), topSongs.await(), listStyle = true),
+                        section(getString(Res.string.albums), albums.await()),
+                        section(getString(Res.string.artists), artists.await()),
+                    ),
+            )
         }
 
     override suspend fun getBrowseShelfContinuation(
@@ -859,6 +912,12 @@ class JellyfinBackend(
         private const val HOME_BROWSE_ID = "FEmusic_home"
         const val BROWSE_ALL_ALBUMS = "jellyfin:albums"
         const val BROWSE_ALL_ARTISTS = "jellyfin:artists"
+        const val BROWSE_RECENT_ALBUMS = "jellyfin:recent"
+
+        /** Upstream renders a home section with this browse id as its genre shelf, so genres reuse it. */
+        const val BROWSE_GENRES = "FEmusic_moods_and_genres"
+        private const val GENRE_PREFIX = "jellyfin:genre:"
+        private const val RECENT_PAGE_SIZE = 100
         private const val TRACKS_SECTION = "Tracks"
         private const val LIKED_PLAYLIST_ID = "LM"
         private const val MIX_PREFIX = "RDAMVM"

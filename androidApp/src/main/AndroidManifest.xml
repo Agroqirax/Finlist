@@ -169,6 +169,7 @@
                 <data android:scheme="metrolist" android:host="listen-together" />
             </intent-filter>
 
+            <!-- jellyfin-fork: this fork does not open YouTube links; the filters below stay commented out so upstream merges apply.
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
@@ -210,6 +211,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vnd.youtube" />
                 <data android:scheme="vnd.youtube.launch" />
+                <data android:scheme="metrolist" />
+            </intent-filter>
+            -->
+            <!-- jellyfin-fork: the metrolist: scheme from the filter above -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="metrolist" />
             </intent-filter>
 

@@ -14,6 +14,7 @@ import com.metrolist.shared.db.syncRemoteLibraryItems
 import com.metrolist.shared.db.syncRemotePlaylists
 import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -1114,7 +1115,7 @@ internal fun libraryAccountKey(
     dataSyncId: String,
     accountEmail: String,
     authUser: String,
-): String = "${dataSyncId.ifBlank { accountEmail.ifBlank { "signed-out" } }}|$authUser"
+): String = JellyfinFork.libraryAccountKey() ?: "${dataSyncId.ifBlank { accountEmail.ifBlank { "signed-out" } }}|$authUser" // jellyfin-fork
 
 internal fun currentLibraryAccountKey(): String =
     libraryAccountKey(
