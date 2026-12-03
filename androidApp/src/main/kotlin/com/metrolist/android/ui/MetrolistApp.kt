@@ -436,7 +436,7 @@ fun MetrolistApp(
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(authManager) {
         authManager.restorePersistedSession()
-        authManager.restoreSession()
+        // jellyfin-fork: restoreSession() fetches YouTube visitor data; there is no YouTube session in this fork.
     }
 
     LaunchedEffect(Unit) {

@@ -16,6 +16,11 @@ internal object JellyfinTypes {
     const val PLAYLIST = "Playlist"
 }
 
+private val JELLYFIN_ITEM_ID = Regex("^[0-9a-f]{32}$")
+
+/** Jellyfin item ids are 32 lowercase hex characters, which no YouTube id prefix matches. */
+fun isJellyfinItemId(id: String): Boolean = JELLYFIN_ITEM_ID.matches(id)
+
 /** Fields requested on every item query; Jellyfin omits them unless asked. */
 internal const val JELLYFIN_ITEM_FIELDS = "Genres,DateCreated,Overview,ChildCount,ParentId,CanDelete"
 

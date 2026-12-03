@@ -99,6 +99,7 @@ import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
+import com.metrolist.shared.jellyfin.JellyfinPlaybackReporter // jellyfin-fork
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
@@ -1356,6 +1357,10 @@ class MusicService :
             observeAndroidScrobbles(player) { song, playing, newPlayback ->
                 scrobbleManager.onPlayerStateChanged(playing, song, newPlayback)
             }
+        }
+        serviceScope.launch {
+            // jellyfin-fork
+            JellyfinPlaybackReporter().observe(player.currentSong, player.isPlaying, player.currentPosition, player.playbackInstanceId)
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->

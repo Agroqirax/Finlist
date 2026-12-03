@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.api
 
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.state.GlobalYouTube
 import io.ktor.client.plugins.timeout
@@ -32,6 +33,7 @@ object ReturnYouTubeDislike {
     private val cache = LinkedHashMap<String, VideoVotes>()
 
     suspend fun votes(videoId: String): VideoVotes? {
+        if (isJellyfinItemId(videoId)) return null // jellyfin-fork: never send Jellyfin ids to a YouTube service
         mutex.withLock { cache[videoId] }?.let { return it }
         val votes =
             try {

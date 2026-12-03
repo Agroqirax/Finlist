@@ -688,7 +688,7 @@ class JellyfinBackend(
 
     override suspend fun createPlaylist(title: String): Result<String> =
         try {
-            Result.success(api.postForResult<CreatedPlaylist>("Playlists", body = CreatePlaylist(title, api.userId)).id)
+            Result.success(api.postJsonForResult<CreatePlaylist, CreatedPlaylist>("Playlists", CreatePlaylist(title, api.userId)).id)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -699,7 +699,7 @@ class JellyfinBackend(
     override suspend fun renamePlaylist(
         playlistId: String,
         title: String,
-    ): Result<Unit> = result { api.post("Playlists/${playlistId.jellyfinId()}", body = UpdatePlaylist(title)) }
+    ): Result<Unit> = result { api.postJson("Playlists/${playlistId.jellyfinId()}", UpdatePlaylist(title)) }
 
     override suspend fun setPlaylistDescription(
         playlistId: String,

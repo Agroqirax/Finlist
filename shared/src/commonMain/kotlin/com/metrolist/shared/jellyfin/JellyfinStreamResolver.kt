@@ -9,6 +9,7 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
+import kotlin.uuid.Uuid
 
 /**
  * Plays Jellyfin items: the original file when the player can decode it, otherwise a progressive Opus transcode.
@@ -23,7 +24,13 @@ class JellyfinStreamResolver(
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
-    ): PlaybackResource = localAudioSource?.resolve(videoId, sourceSong) ?: resolveRemote(videoId, hints, audioQuality, sourceSong)
+    ): PlaybackResource =
+        localAudioSource
+            ?.resolve(
+                videoId,
+                sourceSong,
+            )?.also { JellyfinPlaybacks.record(videoId, JellyfinPlayback(JellyfinPlayMethod.DIRECT_PLAY)) }
+            ?: resolveRemote(videoId, hints, audioQuality, sourceSong)
 
     override suspend fun refresh(
         videoId: String,
@@ -65,6 +72,7 @@ class JellyfinStreamResolver(
         // Jellyfin stores the gain towards -18 LUFS; the player wants the measured loudness.
         val measuredLufs = item.normalizationGain?.let { JELLYFIN_REFERENCE_LUFS - it.toDouble() }
         return if (direct) {
+            JellyfinPlaybacks.record(videoId, JellyfinPlayback(JellyfinPlayMethod.DIRECT_PLAY, mediaSourceId = source?.id))
             PlaybackResource(
                 videoId = videoId,
                 url = api.url("Audio/$videoId/stream", params = mapOf("static" to true, "mediaSourceId" to source?.id)),
@@ -83,6 +91,8 @@ class JellyfinStreamResolver(
             )
         } else {
             val bitrate = if (audioQuality == AudioQuality.LOW) LOW_BITRATE else HIGH_BITRATE
+            val playSessionId = Uuid.random().toHexString()
+            JellyfinPlaybacks.record(videoId, JellyfinPlayback(JellyfinPlayMethod.TRANSCODE, source?.id, playSessionId))
             PlaybackResource(
                 videoId = videoId,
                 url =
@@ -95,6 +105,7 @@ class JellyfinStreamResolver(
                                 "audioBitRate" to bitrate,
                                 "mediaSourceId" to source?.id,
                                 "deviceId" to api.deviceId,
+                                "playSessionId" to playSessionId,
                             ),
                     ),
                 headers = api.authHeaders(),

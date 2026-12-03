@@ -151,31 +151,35 @@ class JellyfinApi(
     suspend fun post(
         path: String,
         params: Map<String, Any?> = emptyMap(),
-        body: Any? = null,
+    ) {
+        send { http.post(url(path, params = params)) { authorize() } }
+    }
+
+    // Reified so Ktor serializes the body's declared type instead of guessing from Any.
+    suspend inline fun <reified B : Any> postJson(
+        path: String,
+        body: B,
+        params: Map<String, Any?> = emptyMap(),
     ) {
         send {
             httpClient.post(url(path, params = params)) {
                 authorize()
-                if (body != null) {
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
+                contentType(ContentType.Application.Json)
+                setBody(body)
             }
         }
     }
 
-    suspend inline fun <reified T> postForResult(
+    suspend inline fun <reified B : Any, reified T> postJsonForResult(
         path: String,
+        body: B,
         params: Map<String, Any?> = emptyMap(),
-        body: Any? = null,
     ): T =
         request {
             httpClient.post(url(path, params = params)) {
                 authorize()
-                if (body != null) {
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
+                contentType(ContentType.Application.Json)
+                setBody(body)
             }
         }
 
