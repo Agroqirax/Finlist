@@ -1,5 +1,6 @@
 package com.metrolist.shared.cast
 
+import com.metrolist.shared.jellyfin.isJellyfinServerUrl // jellyfin-fork
 import com.metrolist.shared.network.PublicArtworkDns
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
@@ -429,6 +430,7 @@ private const val PROXY_BACKLOG = 8
 private const val ACCEPT_THREAD_JOIN_TIMEOUT_MS = 2_000L
 
 internal fun validatedGoogleVideoUrl(value: String): String {
+    if (isJellyfinServerUrl(value)) return value // jellyfin-fork: the signed-in server's streams, which may be plain http on the LAN
     val uri = URI(value)
     val host = uri.host?.lowercase() ?: error("Missing media host")
     require(uri.scheme.equals("https", true))
