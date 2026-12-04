@@ -99,6 +99,7 @@ import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.input.DesktopShortcutLayer
 import com.metrolist.desktop.input.desktopScrollConfig
 import com.metrolist.desktop.input.initializeLinuxX11Threading
+import com.metrolist.desktop.jellyfin.JellyfinAccountOverlay // jellyfin-fork
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -204,6 +205,8 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinSessionExpiredDialog // jellyfin-fork
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
@@ -470,7 +473,15 @@ private fun DesktopWindowScope.AppContent(
                     },
                 )
             }
-            if (UiState.showSignIn || UiState.showSwitchChannel) {
+            // jellyfin-fork: the sign-in opens the Jellyfin account instead of the YouTube login
+            if (!JellyfinFork.youTubeFeatures && (UiState.showSignIn || UiState.showSwitchChannel)) {
+                JellyfinAccountOverlay(colorScheme) {
+                    UiState.showSignIn = false
+                    UiState.showSwitchChannel = false
+                }
+            }
+            JellyfinSessionExpiredDialog(onSignIn = { UiState.showSignIn = true }) // jellyfin-fork
+            if (JellyfinFork.youTubeFeatures && (UiState.showSignIn || UiState.showSwitchChannel)) { // jellyfin-fork
                 val isSwitchingChannel = UiState.showSwitchChannel
                 LoginDialog(
                     onDismissRequest = {
@@ -1186,7 +1197,10 @@ private fun runDesktopApp(args: Array<String>) {
 
         fun fetchAnonymousVisitorData() {
             applicationScope.launchVisitorDataFetch(
-                shouldFetch = !settings.credentialsPending && settings.innerTubeCookie.isBlank() && settings.visitorData.isBlank(),
+                // jellyfin-fork: no anonymous YouTube session to set up
+                shouldFetch =
+                    JellyfinFork.youTubeFeatures && !settings.credentialsPending && settings.innerTubeCookie.isBlank() &&
+                        settings.visitorData.isBlank(),
                 fetch = {
                     AppLogger.info("Main", "Fetching visitor data for unauthenticated user...")
                     GlobalInnerTube.instance.fetchFreshVisitorData()
@@ -1481,7 +1495,7 @@ private fun runDesktopApp(args: Array<String>) {
             }
         }
 
-        val appTitle = if (BuildConfig.DEBUG) "Metrolist Debug" else "Metrolist"
+        val appTitle = if (BuildConfig.DEBUG) "Metrolist Jellyfin Debug" else "Metrolist Jellyfin" // jellyfin-fork
         val windowTitle =
             PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
                 val artists = track.artists.joinToString { it.displayName }

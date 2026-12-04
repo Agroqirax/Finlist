@@ -16,6 +16,8 @@ import com.metrolist.innertubex.models.AccountInfo
 import com.metrolist.innertubex.utils.sanitizeCookieString
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSyncState
+import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
 import com.metrolist.shared.model.HomePageData
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -36,7 +38,7 @@ object AuthState {
     private var accountInfoGeneration = 0L
 
     val isSignedIn: Boolean
-        get() = AuthManager().isLoggedIn
+        get() = JellyfinAccount.isSignedIn // jellyfin-fork: was the YouTube account
     var profilePicUrl by mutableStateOf<String?>(null)
 
     init {
@@ -124,6 +126,7 @@ object AuthState {
         accountInfoJob =
             scope.launch {
                 try {
+                    Jellyfin.api.refreshCurrentUser() // jellyfin-fork
                     val info = GlobalYouTubeRepository.instance.getAccountInfo()
                     if (info != null && info.name != "Unknown" && generation == accountInfoGeneration && isSignedIn) {
                         profilePicUrl = info.thumbnailUrl
@@ -148,6 +151,7 @@ object AuthState {
     }
 
     suspend fun signOut(): Throwable? {
+        Jellyfin.api.logout() // jellyfin-fork
         accountInfoGeneration++
         accountInfoJob?.cancel()
         accountInfoJob = null

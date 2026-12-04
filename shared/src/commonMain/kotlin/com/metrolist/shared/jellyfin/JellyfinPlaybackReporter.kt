@@ -6,10 +6,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -17,6 +19,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Clock
+
+/** A song and the player's id for this playback of it; a new id for the same song is a new play. */
+data class JellyfinPlaybackInstance(
+    val song: SongItem?,
+    val instanceId: Long,
+)
 
 /** How the stream resolver served an item, so the reporter can tell the server. */
 internal enum class JellyfinPlayMethod(
@@ -81,27 +89,40 @@ class JellyfinPlaybackReporter(
         isPlaying: StateFlow<Boolean>,
         positionMs: StateFlow<Long>,
         playbackInstanceId: StateFlow<Long>,
+    ) = observe(
+        combine(currentSong, playbackInstanceId) { song, instance -> JellyfinPlaybackInstance(song, instance) },
+        currentSong,
+        isPlaying,
+        positionMs,
+    )
+
+    /**
+     * As above, for players whose song and playback instance change separately: [playbacks] carries both together, and a
+     * new instance of the same song (repeat, replay) starts a new session.
+     */
+    suspend fun observe(
+        playbacks: Flow<JellyfinPlaybackInstance>,
+        currentSong: StateFlow<SongItem?>,
+        isPlaying: StateFlow<Boolean>,
+        positionMs: StateFlow<Long>,
     ) {
         var active: Session? = null
         try {
-            combine(currentSong, playbackInstanceId) { song, instance -> song?.takeIf(::isReportable)?.id to instance }
-                .distinctUntilChanged()
-                .collectLatest { (itemId, _) ->
+            playbacks
+                .map { (song, instance) -> song?.takeIf(::isReportable) to instance }
+                .distinctUntilChanged { old, new -> old.first?.id == new.first?.id && old.second == new.second }
+                .collectLatest { (song, _) ->
                     active?.let { previous -> withContext(NonCancellable) { stop(previous) } }
                     active = null
-                    if (itemId == null) return@collectLatest
+                    if (song == null) return@collectLatest
+                    val itemId = song.id
                     // A queue restored after a restart was never loaded through the mapper, so the share text comes from here.
-                    currentSong.value?.takeIf { it.id == itemId }?.let { song ->
-                        JellyfinShareText.remember(song.id, song.title, song.artists.map { it.name })
-                    }
+                    JellyfinShareText.remember(song.id, song.title, song.artists.map { it.name })
                     val session =
                         Session(
                             itemId,
                             JellyfinPlaybacks.get(itemId) ?: JellyfinPlayback(JellyfinPlayMethod.DIRECT_PLAY),
-                            currentSong.value
-                                ?.takeIf { it.id == itemId }
-                                ?.duration
-                                ?.let { it * 1_000 },
+                            song.duration?.let { it * 1_000 },
                         )
                     active = session
                     coroutineScope {

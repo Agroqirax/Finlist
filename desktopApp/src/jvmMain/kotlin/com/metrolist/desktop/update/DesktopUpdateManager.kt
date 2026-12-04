@@ -8,6 +8,7 @@ package com.metrolist.desktop.update
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.update_not_published_stable
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.NIGHTLY_TAG
@@ -75,6 +76,7 @@ object DesktopUpdateManager {
 
     suspend fun check(): Result<List<GitHubDesktopRelease>> =
         withContext(Dispatchers.IO) {
+            if (!JellyfinFork.upstreamUpdater) return@withContext Result.success(emptyList()) // jellyfin-fork
             runCatching {
                 Settings.shared.lastUpdateCheckAttemptTimestamp = System.currentTimeMillis()
                 val releases = parseReleases(getReleaseJson(RELEASES_URL))
@@ -87,6 +89,7 @@ object DesktopUpdateManager {
 
     suspend fun cachedReleases(): List<GitHubDesktopRelease> =
         withContext(Dispatchers.IO) {
+            if (!JellyfinFork.upstreamUpdater) return@withContext emptyList() // jellyfin-fork
             runCatching {
                 if (Settings.shared.updateCacheSource != "desktop-github-releases-metrolist-v1") {
                     Settings.shared.cachedUpdateReleasesJson = ""

@@ -46,8 +46,8 @@ import com.metrolist.shared.generated.resources.account_nightly_update_available
 import com.metrolist.shared.generated.resources.account_retry_cleanup
 import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_webview_remove_failed
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.launch
@@ -76,17 +76,12 @@ fun AccountMenu(onDismiss: () -> Unit) {
         }
     }
 
+    // jellyfin-fork: shows the Jellyfin account instead of the Google one
     SharedAccountMenu(
-        isSignedIn = AuthState.isSignedIn,
-        accountName =
-            GlobalYouTubeRepository.instance.lastAccountInfo?.name
-                ?: Settings.shared.accountName.takeIf { it.isNotBlank() },
-        accountSubtitle =
-            GlobalYouTubeRepository.instance.lastAccountInfo?.channelHandle
-                ?: Settings.shared.accountChannelHandle.takeIf { it.isNotBlank() }
-                ?: GlobalYouTubeRepository.instance.lastAccountInfo?.email
-                ?: Settings.shared.accountEmail.takeIf { it.isNotBlank() },
-        accountImageUrl = AuthState.profilePicUrl,
+        isSignedIn = JellyfinAccount.isSignedIn,
+        accountName = JellyfinAccount.name.takeIf { it.isNotBlank() },
+        accountSubtitle = JellyfinAccount.serverName.takeIf { it.isNotBlank() },
+        accountImageUrl = JellyfinAccount.imageUrl.takeIf { it.isNotBlank() },
         onDismiss = onDismiss,
         onSignIn = {
             UiState.showSignIn = true
