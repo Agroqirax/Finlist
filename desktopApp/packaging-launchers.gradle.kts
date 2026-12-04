@@ -253,14 +253,14 @@ fi
 # Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
 # jellyfin-fork: the fork's folders, as in JellyfinFork.DESKTOP_DATA_DIR, so upstream Metrolist keeps its own
 case "$XDG_CACHE_HOME" in
-    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/finlist/metrolist" ;;
-    *) METROLIST_CDS_CACHE="$HOME/.cache/finlist/metrolist" ;;
+    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/finlist" ;;
+    *) METROLIST_CDS_CACHE="$HOME/.cache/finlist" ;;
 esac
 export METROLIST_CDS_CACHE
 
 case "$XDG_STATE_HOME" in
-    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/finlist/metrolist/logs" ;;
-    *) METROLIST_LOG_DIR="$HOME/.local/state/finlist/metrolist/logs" ;;
+    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/finlist/logs" ;;
+    *) METROLIST_LOG_DIR="$HOME/.local/state/finlist/logs" ;;
 esac
 METROLIST_JVM_ERROR_FILE="$(printf '%s' "$METROLIST_LOG_DIR" | sed 's/%/%%/g')/hs_err_pid%p.log"
 export METROLIST_JVM_ERROR_FILE
