@@ -14,7 +14,7 @@ object JellyfinFork {
      * The desktop app's folder inside each XDG home. Upstream Metrolist desktop uses the same "metrolist" folders, so
      * the fork nests them one level down to keep its settings, library and single-instance lock apart.
      */
-    const val DESKTOP_DATA_DIR = "metrolist-jellyfin"
+    const val DESKTOP_DATA_DIR = "finlist"
 
     /** Scopes the synced library to the signed-in Jellyfin user, as upstream scopes it to the YouTube account. */
     fun libraryAccountKey(settings: Settings = Settings.shared): String? =

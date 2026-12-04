@@ -5,7 +5,7 @@ pkgver=14.0.0
 pkgrel=1
 pkgdesc='Jellyfin music desktop client'
 arch=('x86_64')
-url='https://github.com/Agroqirax/Metrolist-Jellyfin'
+url='https://github.com/Agroqirax/Finlist'
 license=('GPL-3.0-only')
 depends=('alsa-lib' 'dbus' 'fontconfig' 'gtk3' 'hicolor-icon-theme' 'libglvnd' 'libsecret' 'libxi' 'libxrender' 'libxtst' 'webkit2gtk-4.1')
 makedepends=('git' 'jdk21-openjdk>=21.0.13.1' 'jdk25-temurin>=25.0.5.1')
@@ -17,7 +17,7 @@ if [[ -f "$_project_dir/settings.gradle.kts" && -x "$_project_dir/gradlew" ]]; t
   source=('finlist.desktop')
   sha256sums=('950e26585046bc2ca599390c4e259be5ac57a09ef3cf5decd162d6ad8ff67a72')
 else
-  source=("finlist::git+https://github.com/Agroqirax/Metrolist-Jellyfin.git#branch=main"
+  source=("finlist::git+https://github.com/Agroqirax/Finlist.git#branch=main"
           'finlist.desktop')
   sha256sums=('SKIP'
               '950e26585046bc2ca599390c4e259be5ac57a09ef3cf5decd162d6ad8ff67a72')

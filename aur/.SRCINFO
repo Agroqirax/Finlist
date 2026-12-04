@@ -2,7 +2,7 @@ pkgbase = finlist-git
 	pkgdesc = Jellyfin music desktop client
 	pkgver = 14.0.0
 	pkgrel = 1
-	url = https://github.com/Agroqirax/Metrolist-Jellyfin
+	url = https://github.com/Agroqirax/Finlist
 	arch = x86_64
 	license = GPL-3.0-only
 	makedepends = git
@@ -23,7 +23,7 @@ pkgbase = finlist-git
 	conflicts = finlist
 	options = !strip
 	options = !debug
-	source = finlist::git+https://github.com/Agroqirax/Metrolist-Jellyfin.git#branch=main
+	source = finlist::git+https://github.com/Agroqirax/Finlist.git#branch=main
 	source = finlist.desktop
 	sha256sums = SKIP
 	sha256sums = 950e26585046bc2ca599390c4e259be5ac57a09ef3cf5decd162d6ad8ff67a72

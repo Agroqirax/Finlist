@@ -6,6 +6,6 @@ package com.metrolist.shared.jellyfin
  */
 object Finlist {
     const val NAME = "Finlist"
-    const val REPOSITORY_URL = "https://github.com/Agroqirax/Metrolist-Jellyfin"
+    const val REPOSITORY_URL = "https://github.com/Agroqirax/Finlist"
     const val ISSUES_URL = "$REPOSITORY_URL/issues"
 }
