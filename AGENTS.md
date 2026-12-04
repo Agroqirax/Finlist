@@ -5,6 +5,7 @@
 > - The "Other streaming services as music-playback backends" rejected feature does not apply. Jellyfin is the backend. The YouTube Music code stays in the tree, dormant, so upstream merges stay small. Do not delete it.
 > - Put fork code in new files under `shared/src/commonMain/kotlin/com/metrolist/shared/jellyfin/`. Keep each edit to an upstream file to a small hook and mark it with a `// jellyfin-fork` comment (`git grep jellyfin-fork` lists every touch point).
 > - Target Android. Desktop must keep compiling; iOS is unsupported.
+> - The app is branded Finlist. The string catalogs keep upstream's "Metrolist"; `shared/jellyfin-rebrand.gradle.kts` renames a build-time copy. Do not edit catalogs to say Finlist. Add keys that must keep crediting upstream to its `upstreamKeys`.
 > - The PR, AI-disclosure and issue-reference rules below concern upstream contributions and do not apply here. The code-quality, strings, locale and test rules still do; never edit `values-*/strings.xml`, because upstream's Weblate owns those files.
 <!-- /jellyfin-fork -->
 

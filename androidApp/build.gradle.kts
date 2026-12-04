@@ -311,7 +311,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist Jellyfin" // jellyfin-fork
+            manifestPlaceholders["appLabel"] = "Finlist" // jellyfin-fork
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -334,7 +334,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist Jellyfin Debug" // jellyfin-fork
+            manifestPlaceholders["appLabel"] = "Finlist Debug" // jellyfin-fork
         }
     }
 
@@ -425,6 +425,12 @@ androidComponents {
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
     }
+}
+
+// jellyfin-fork: Android strings use the renamed catalogs from shared/jellyfin-rebrand.gradle.kts
+generateAndroidStrings.configure {
+    dependsOn(":shared:rebrandComposeResources")
+    catalogDirectory.set(rootProject.layout.projectDirectory.dir("shared/build/generated/rebrandedComposeResources"))
 }
 
 val composeStringsResource =

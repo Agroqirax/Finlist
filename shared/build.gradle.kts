@@ -531,9 +531,12 @@ tasks.named<Test>("desktopTest") {
     )
 }
 
+apply(from = "jellyfin-rebrand.gradle.kts") // jellyfin-fork
+
 val prepareComposeResourceAliases =
     tasks.register<Sync>("prepareComposeResourceAliases") {
-        val catalog = layout.projectDirectory.dir("src/commonMain/composeResources")
+        val catalog = layout.buildDirectory.dir("generated/rebrandedComposeResources").get() // jellyfin-fork
+        dependsOn("rebrandComposeResources") // jellyfin-fork
         from(catalog)
         mapOf("in" to "id", "iw" to "he").forEach { (legacy, modern) ->
             from(catalog.dir("values-$legacy")) { into("values-$modern") }
