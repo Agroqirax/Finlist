@@ -17,6 +17,7 @@ import com.metrolist.desktop.window.DesktopApplicationScope
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_name // jellyfin-fork
 import com.metrolist.shared.generated.resources.tray_by
 import com.metrolist.shared.generated.resources.tray_hide_miniplayer
 import com.metrolist.shared.generated.resources.tray_hide_window
@@ -197,7 +198,7 @@ object ComposeTrayManager {
                 } else {
                     stringResource(Res.string.tray_tooltip_paused, title, artistStr)
                 }
-            } ?: "Metrolist"
+            } ?: stringResource(Res.string.app_name) // jellyfin-fork
 
         val currentArtistLabel =
             currentTrack?.let { track ->

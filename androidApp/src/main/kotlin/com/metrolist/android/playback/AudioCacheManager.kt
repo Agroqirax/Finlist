@@ -32,6 +32,7 @@ import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.unknown_artist
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
@@ -1777,7 +1778,7 @@ class AudioCacheManager(
                 }
             }.getOrDefault(uriString)
 
-        private const val SHARED_DOWNLOAD_RELATIVE_DIR = "Metrolist/Downloads"
+        private const val SHARED_DOWNLOAD_RELATIVE_DIR = "${Finlist.NAME}/Downloads" // jellyfin-fork
         private const val DOWNLOAD_BUFFER_BYTES = 64 * 1024
         private const val MIN_RANGE_CHUNK_BYTES = 1024 * 1024L
         private const val PARALLEL_RANGE_DOWNLOADS = 4

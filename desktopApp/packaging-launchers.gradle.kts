@@ -13,9 +13,9 @@ tasks.register("createAppImageLocal") {
 
     val toolsDir = rootProject.file("tools")
     val appImageTool = rootProject.file("tools/appimagetool.AppImage")
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
-    val appDir = file("${layout.buildDirectory.get()}/appimage/Metrolist.AppDir")
-    val outFile = rootProject.file("dist/Metrolist.AppImage")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Finlist") // jellyfin-fork
+    val appDir = file("${layout.buildDirectory.get()}/appimage/Finlist.AppDir") // jellyfin-fork
+    val outFile = rootProject.file("dist/Finlist.AppImage") // jellyfin-fork
 
     doFirst {
         toolsDir.mkdirs()
@@ -39,17 +39,18 @@ tasks.register("createAppImageLocal") {
             .forEach { source -> File(appDir, source.relativeTo(packageAppDir).path).setExecutable(true, false) }
 
         // Compose desktop files can omit the AudioVideo category.
-        val desktopFile = file("${appDir.absolutePath}/Metrolist.desktop")
+        val desktopFile = file("${appDir.absolutePath}/Finlist.desktop") // jellyfin-fork
         desktopFile.parentFile.mkdirs()
+        // jellyfin-fork: the entry names Finlist
         desktopFile.writeText(
             """
 [Desktop Entry]
 Type=Application
-Name=Metrolist
-Exec=Metrolist %u
-Icon=Metrolist
-StartupWMClass=Metrolist
-Comment=Metrolist music client
+Name=Finlist
+Exec=Finlist %u
+Icon=Finlist
+StartupWMClass=Finlist
+Comment=Finlist music client
 Categories=AudioVideo;Player;
 Terminal=false
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
@@ -60,7 +61,7 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
         rootProject.file("scripts/linux-appimage-apprun.sh").copyTo(appRunFile, overwrite = true)
         appRunFile.setExecutable(true, false)
 
-        val appIconFile = file("${appDir.absolutePath}/Metrolist.png")
+        val appIconFile = file("${appDir.absolutePath}/Finlist.png") // jellyfin-fork
         val sourceIcon = file("src/desktopMain/resources/logo.png")
         if (!sourceIcon.exists()) {
             throw GradleException("Missing AppImage icon source at ${sourceIcon.absolutePath}")
@@ -100,17 +101,17 @@ tasks.register("patchLinuxLauncher") {
     notCompatibleWithConfigurationCache("File operations are not cached.")
     mustRunAfter(tasks.matching { it.name == "createReleaseDistributable" || it.name == "packageReleaseAppImage" })
 
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Finlist") // jellyfin-fork
     val linkedRuntimeDirectory = layout.buildDirectory.dir("compose/tmp/main-release/runtime")
     dependsOn("createReleaseRuntimeImage")
 
     doLast {
         val binDir = packageAppDir.resolve("bin")
-        val launcher = binDir.resolve("Metrolist")
-        val realBinary = binDir.resolve("Metrolist.bin")
+        val launcher = binDir.resolve("Finlist") // jellyfin-fork
+        val realBinary = binDir.resolve("Finlist.bin") // jellyfin-fork
         val libAppDir = packageAppDir.resolve("lib/app")
-        val cfgFile = libAppDir.resolve("Metrolist.cfg")
-        val newCfgFile = binDir.resolve("Metrolist.bin.cfg")
+        val cfgFile = libAppDir.resolve("Finlist.cfg") // jellyfin-fork
+        val newCfgFile = binDir.resolve("Finlist.bin.cfg") // jellyfin-fork
 
         fun patchCfgFile(file: File) {
             if (!file.exists()) return
@@ -155,10 +156,10 @@ tasks.register("patchLinuxLauncher") {
         if (cfgFile.exists()) {
             patchCfgFile(cfgFile)
             cfgFile.copyTo(newCfgFile, overwrite = true)
-            cfgFile.copyTo(libAppDir.resolve("Metrolist.bin.cfg"), overwrite = true)
+            cfgFile.copyTo(libAppDir.resolve("Finlist.bin.cfg"), overwrite = true) // jellyfin-fork
         } else {
             patchCfgFile(newCfgFile)
-            patchCfgFile(libAppDir.resolve("Metrolist.bin.cfg"))
+            patchCfgFile(libAppDir.resolve("Finlist.bin.cfg")) // jellyfin-fork
         }
 
         // Write the wrapper script
@@ -250,22 +251,23 @@ if [ -n "$XCURSOR_SIZE" ]; then
 fi
 
 # Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
+# jellyfin-fork: the fork's folders, as in JellyfinFork.DESKTOP_DATA_DIR, so upstream Metrolist keeps its own
 case "$XDG_CACHE_HOME" in
-    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/metrolist" ;;
-    *) METROLIST_CDS_CACHE="$HOME/.cache/metrolist" ;;
+    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/metrolist-jellyfin/metrolist" ;;
+    *) METROLIST_CDS_CACHE="$HOME/.cache/metrolist-jellyfin/metrolist" ;;
 esac
 export METROLIST_CDS_CACHE
 
 case "$XDG_STATE_HOME" in
-    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/metrolist/logs" ;;
-    *) METROLIST_LOG_DIR="$HOME/.local/state/metrolist/logs" ;;
+    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/metrolist-jellyfin/metrolist/logs" ;;
+    *) METROLIST_LOG_DIR="$HOME/.local/state/metrolist-jellyfin/metrolist/logs" ;;
 esac
 METROLIST_JVM_ERROR_FILE="$(printf '%s' "$METROLIST_LOG_DIR" | sed 's/%/%%/g')/hs_err_pid%p.log"
 export METROLIST_JVM_ERROR_FILE
 
 # ── Launch ───────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-exec "$DIR/Metrolist.bin" "$@"
+exec "$DIR/Finlist.bin" "$@" # jellyfin-fork
                 """.trimIndent(),
         )
         launcher.setExecutable(true, false)
@@ -300,12 +302,12 @@ fun registerWindowsPortableArchive(
                         "version" to manifestVersion,
                         "platform" to "windows",
                         "architecture" to "x86_64",
-                        "launcher" to "Metrolist.exe",
+                        "launcher" to "Finlist.exe", // jellyfin-fork
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
             }
         }
-    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Finlist") // jellyfin-fork
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
@@ -334,7 +336,7 @@ fun registerWindowsPortableArchive(
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile
-            if (!directory.isDirectory || !directory.resolve("Metrolist.exe").isFile) {
+            if (!directory.isDirectory || !directory.resolve("Finlist.exe").isFile) { // jellyfin-fork
                 throw GradleException("Windows application directory is incomplete at ${directory.absolutePath}")
             }
             val requiredLoginHelperResources =
@@ -363,7 +365,7 @@ registerWindowsPortableArchive(
     buildType = "Release",
     distributableTask = "createReleaseDistributable",
     appDirectory = "main-release",
-    archiveName = "Metrolist-Desktop-Windows.zip",
+    archiveName = "Finlist-Desktop-Windows.zip", // jellyfin-fork
 )
 
 registerWindowsPortableArchive(
@@ -371,5 +373,5 @@ registerWindowsPortableArchive(
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
-    archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+    archiveName = "Finlist-Desktop-Windows-Debug.zip", // jellyfin-fork
 )

@@ -205,6 +205,7 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.jellyfin.ui.JellyfinSessionExpiredDialog // jellyfin-fork
 import com.metrolist.shared.playlist.PendingPlaylistAdds
@@ -779,10 +780,10 @@ private fun startupRuntimeAvailable(): Boolean {
         if (error !is Exception && error !is LinkageError) throw error
         val location = System.getProperty("java.io.tmpdir")
         val message =
-            "Metrolist cannot initialize its native runtime or temporary storage.\n\n" +
+            "${Finlist.NAME} cannot initialize its native runtime or temporary storage.\n\n" + // jellyfin-fork
                 "Location: $location\n" +
                 "Error: ${error.message ?: error::class.simpleName}\n\n" +
-                "Free disk space or adjust the temporary directory, then restart Metrolist."
+                "Free disk space or adjust the temporary directory, then restart ${Finlist.NAME}." // jellyfin-fork
         System.err.println(message)
         error.printStackTrace(System.err)
         if (!GraphicsEnvironment.isHeadless()) {
@@ -790,7 +791,7 @@ private fun startupRuntimeAvailable(): Boolean {
                 JOptionPane.showMessageDialog(
                     null,
                     message,
-                    "Metrolist startup error",
+                    "${Finlist.NAME} startup error", // jellyfin-fork
                     JOptionPane.ERROR_MESSAGE,
                 )
             }
@@ -803,7 +804,7 @@ private fun startupRuntimeAvailable(): Boolean {
 
 private fun configureLinuxWindowIdentity() {
     if (!OsUtil.isLinux) return
-    System.setProperty("awt.app.id", "Metrolist")
+    System.setProperty("awt.app.id", Finlist.NAME) // jellyfin-fork
     if (WaylandScale.isNativeWaylandActive()) return
     runCatching {
         // XToolkit's constructor names the X11 class after the creating thread, so create it here and then rename it.
@@ -811,7 +812,7 @@ private fun configureLinuxWindowIdentity() {
         if (toolkit.javaClass.name != "sun.awt.X11.XToolkit") return@runCatching
         toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
             isAccessible = true
-            set(null, "Metrolist")
+            set(null, Finlist.NAME) // jellyfin-fork
         }
     }
 }
@@ -1495,7 +1496,7 @@ private fun runDesktopApp(args: Array<String>) {
             }
         }
 
-        val appTitle = if (BuildConfig.DEBUG) "Metrolist Jellyfin Debug" else "Metrolist Jellyfin" // jellyfin-fork
+        val appTitle = if (BuildConfig.DEBUG) "${Finlist.NAME} Debug" else Finlist.NAME // jellyfin-fork
         val windowTitle =
             PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
                 val artists = track.artists.joinToString { it.displayName }

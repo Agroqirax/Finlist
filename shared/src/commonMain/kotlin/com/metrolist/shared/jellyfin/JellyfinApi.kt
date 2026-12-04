@@ -262,7 +262,7 @@ class JellyfinApi(
     }
 
     companion object {
-        const val CLIENT_NAME = "Metrolist Jellyfin"
+        const val CLIENT_NAME = Finlist.NAME
         const val DEFAULT_IMAGE_WIDTH = 544
 
         /**

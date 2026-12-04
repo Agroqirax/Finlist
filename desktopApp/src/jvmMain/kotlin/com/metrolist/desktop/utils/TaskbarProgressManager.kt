@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.awt.ComposeWindow
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.windowsTaskbarExecutor
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.core.runtime.tools.LinuxDesktopFileDetector
@@ -57,7 +58,7 @@ internal object TaskbarProgressManager {
                     ?.takeIf(String::isNotEmpty)
                     ?.let { "$it.desktop" }
                     ?: LinuxDesktopFileDetector.desktopFilename
-                    ?: "Metrolist.desktop"
+                    ?: "${Finlist.NAME}.desktop" // jellyfin-fork
         } else if (OsUtil.isWindows) {
             windowsHwnd = (window as? ComposeWindow)?.takeIf { it.isDisplayable }?.windowHandle ?: 0L
             if (windowsHwnd == 0L) return

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.viewmodels.ArtistPhoto
 import com.metrolist.shared.viewmodels.downloadArtistPhoto
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 object ArtistPhotoSaver {
-    private const val RELATIVE_DIR = "Metrolist"
+    private const val RELATIVE_DIR = Finlist.NAME // jellyfin-fork
 
     val needsStoragePermission: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
 

@@ -2,6 +2,7 @@ package com.metrolist.desktop.auth
 
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.registerWindowsUriHandler
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.XdgUtils
 import com.sun.jna.platform.win32.Advapi32Util
@@ -77,8 +78,9 @@ internal fun linuxDiscordLauncher(
     ) {
         return null
     }
-    val wrapper = File(executable.parentFile, "Metrolist")
-    return if (preferredLauncher == null && executable.name == "Metrolist.bin" && wrapper.canExecute()) wrapper else executable
+    // jellyfin-fork: the Linux launcher wrapper and its binary are named Finlist
+    val wrapper = File(executable.parentFile, Finlist.NAME)
+    return if (preferredLauncher == null && executable.name == "${Finlist.NAME}.bin" && wrapper.canExecute()) wrapper else executable
 }
 
 internal fun linuxDiscordDesktopEntry(

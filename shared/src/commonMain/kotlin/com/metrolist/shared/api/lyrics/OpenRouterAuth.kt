@@ -6,6 +6,7 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -44,7 +45,7 @@ class OpenRouterAuth(
             .apply {
                 parameters.append("code_challenge", challenge)
                 parameters.append("code_challenge_method", "S256")
-                parameters.append("key_label", "Metrolist")
+                parameters.append("key_label", Finlist.NAME) // jellyfin-fork
             }.buildString()
     }
 

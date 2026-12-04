@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Metrolist
-Comment=YouTube Music desktop client
-Exec=/usr/bin/metrolist %u
-Icon=metrolist
+Name=Finlist
+Comment=Jellyfin music client
+Exec=/usr/bin/finlist %u
+Icon=finlist
 Terminal=false
-StartupWMClass=Metrolist
+StartupWMClass=Finlist
 Categories=AudioVideo;Player;
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;

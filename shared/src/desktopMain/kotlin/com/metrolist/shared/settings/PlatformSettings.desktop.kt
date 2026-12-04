@@ -10,6 +10,7 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
@@ -849,7 +850,8 @@ internal class LinuxSecretServiceStore(
                                     }.store(output, "Metrolist desktop secrets")
                                 output.toString(StandardCharsets.UTF_8)
                             }
-                        val result = runCommand(listOf(tool, "store", "--label=Metrolist Desktop Secrets") + attributes, payload)
+                        // jellyfin-fork: the keyring label names Finlist
+                        val result = runCommand(listOf(tool, "store", "--label=${Finlist.NAME} Desktop Secrets") + attributes, payload)
                         if (result.exit != 0) credentialWarning("Credential keyring save failed exit=${result.exit}")
                         check(result.exit == 0) { "Secret Service write failed (${result.exit})" }
                         operation = "verify"

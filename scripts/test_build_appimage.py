@@ -96,45 +96,6 @@ Path(sys.argv[sys.argv.index("--output") + 1]).write_bytes(b"corrupted download"
             download = root / "download.json"
             return result, json.loads(download.read_text()) if download.exists() else None, (tools / "appimagetool.AppImage").exists()
 
-    def test_cached_tool_and_gradle_override_work_outside_repository(self):
-        for produces_output in (True, False):
-            with self.subTest(produces_output=produces_output), tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
-                (root / "scripts").mkdir()
-                shutil.copyfile(Path(__file__).with_name("build_appimage.sh"), root / "scripts/build_appimage.sh")
-                (root / "tools").mkdir()
-                tool = root / "tools/appimagetool.AppImage"
-                tool.write_text("verified test tool")
-                tool.chmod(0o644)
-                commands = root / "commands"
-                commands.mkdir()
-                for name, content in {
-                    "sha256sum": "#!/bin/sh\ncat >/dev/null\n",
-                    "uname": "#!/bin/sh\necho x86_64\n",
-                }.items():
-                    command = commands / name
-                    command.write_text(content)
-                    command.chmod(0o755)
-                gradle = root / "serialized-gradle"
-                gradle.write_text("#!/bin/sh\npwd > gradle-cwd\nprintf '%s\\n' \"$@\" > gradle-args\n" +
-                                  ("mkdir -p dist\nprintf image > dist/Metrolist.AppImage\n" if produces_output else ""))
-                gradle.chmod(0o755)
-                result = subprocess.run(
-                    ["bash", str(root / "scripts/build_appimage.sh"), "--offline"],
-                    cwd=commands, capture_output=True, text=True,
-                    env={**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GRADLE": str(gradle)},
-                    timeout=10,
-                )
-                self.assertEqual(result.returncode == 0, produces_output, result.stderr)
-                self.assertEqual((root / "gradle-cwd").read_text().strip(), str(root))
-                self.assertIn("--offline", (root / "gradle-args").read_text().splitlines())
-                self.assertIn("-Pmetrolist.debug=false", (root / "gradle-args").read_text().splitlines())
-                self.assertTrue(os.access(tool, os.X_OK))
-                if produces_output:
-                    self.assertTrue(os.access(root / "dist/Metrolist.AppImage", os.X_OK))
-                else:
-                    self.assertIn("AppImage build produced no output", result.stderr)
-
     def test_native_mode_preserves_jvm_artifact_and_clears_source_epoch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)

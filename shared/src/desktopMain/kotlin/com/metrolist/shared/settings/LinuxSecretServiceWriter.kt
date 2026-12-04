@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.sun.jna.Callback
 import com.sun.jna.Library
 import com.sun.jna.Native
@@ -424,7 +425,7 @@ private object LinuxSecretServiceWriter {
                         null,
                         table,
                         null,
-                        "Metrolist Desktop Secrets",
+                        "${Finlist.NAME} Desktop Secrets", // jellyfin-fork
                         replacement,
                         cancellable,
                         error,
@@ -547,7 +548,7 @@ private object LinuxSecretServiceWriter {
                     null,
                     attributes,
                     null,
-                    "Metrolist Desktop Secrets",
+                    "${Finlist.NAME} Desktop Secrets", // jellyfin-fork
                     encodeLinuxCredentialPayload(payload),
                     cancellable,
                     error,

@@ -2,6 +2,7 @@ package com.metrolist.android.playback
 
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import okio.ByteString.Companion.toByteString
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -111,7 +112,7 @@ internal fun exportWebmOpus(
     }.getOrDefault(false)
 
 internal fun opusTagsPacket(metadata: AudioExportMetadata): ByteArray {
-    val vendor = "Metrolist".encodeToByteArray()
+    val vendor = Finlist.NAME.encodeToByteArray() // jellyfin-fork
     val comments =
         buildList {
             add("TITLE=${metadata.title}")
