@@ -23,6 +23,7 @@ import com.metrolist.android.ui.screens.CrashActivity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.updates_notification_text
 import com.metrolist.shared.generated.resources.updates_notification_title
+import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.NIGHTLY_TAG
@@ -130,8 +131,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "${Finlist.REPOSITORY_API_URL}/releases?per_page=50" // jellyfin-fork
+    private const val NIGHTLY_RELEASE_URL = "${Finlist.REPOSITORY_API_URL}/releases/tags/$NIGHTLY_TAG" // jellyfin-fork
     private const val NOTIFICATION_ID = 1400
     private const val INSTALL_RESULT_NOTIFICATION_ID = 1401
     private const val INSTALL_PROMPT_NOTIFICATION_ID = 1402

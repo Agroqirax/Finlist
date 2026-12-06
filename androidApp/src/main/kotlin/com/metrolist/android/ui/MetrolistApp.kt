@@ -298,6 +298,7 @@ import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
 import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission // jellyfin-fork
 import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
 import com.metrolist.shared.jellyfin.ui.JellyfinAccountScreen // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog // jellyfin-fork
 import com.metrolist.shared.jellyfin.ui.JellyfinSessionExpiredDialog // jellyfin-fork
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
@@ -538,6 +539,7 @@ fun MetrolistApp(
             }
         }
         JellyfinSessionExpiredDialog(onSignIn = { navigator.navigate(Screen.Login) }) // jellyfin-fork
+        JellyfinPlaylistSharingDialog() // jellyfin-fork
         PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
             AlertDialog(
                 onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,

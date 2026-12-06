@@ -40,6 +40,7 @@ import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.jellyfin_menu_show_in_jellyfin // jellyfin-fork
 import com.metrolist.shared.generated.resources.menu_about_metrolist
 import com.metrolist.shared.generated.resources.menu_account
 import com.metrolist.shared.generated.resources.menu_add_to_playlist
@@ -115,6 +116,9 @@ import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.tray_quit_metrolist
 import com.metrolist.shared.generated.resources.user
 import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
+import com.metrolist.shared.jellyfin.jellyfinWebUrl // jellyfin-fork
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
@@ -380,17 +384,33 @@ fun FrameWindowScope.DesktopMenuBar(
                 enabled = currentTrack?.album?.id != null,
             )
             Item(
-                text = stringResource(Res.string.menu_show_in_youtube_music),
+                // jellyfin-fork
+                text =
+                    stringResource(
+                        if (JellyfinFork.youTubeFeatures) {
+                            Res.string.menu_show_in_youtube_music
+                        } else {
+                            Res.string.jellyfin_menu_show_in_jellyfin
+                        },
+                    ),
                 icon = menuIcon(musicNotePainter),
                 onClick = {
                     currentTrack?.let {
                         try {
-                            Desktop.getDesktop().browse(URI(ShareUrls.youtubeMusicSong(it.id)))
+                            val url =
+                                if (JellyfinFork.youTubeFeatures) {
+                                    ShareUrls.youtubeMusicSong(it.id)
+                                } else {
+                                    jellyfinWebUrl(it.id)
+                                        ?: return@let // jellyfin-fork
+                                }
+                            Desktop.getDesktop().browse(URI(url))
                         } catch (_: Exception) {
                         }
                     }
                 },
-                enabled = isTrackActive,
+                // jellyfin-fork: only Jellyfin songs have a page on the server
+                enabled = isTrackActive && (JellyfinFork.youTubeFeatures || currentTrack?.id?.let(::isJellyfinItemId) == true),
             )
             Separator()
             Item(

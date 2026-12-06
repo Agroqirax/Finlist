@@ -85,7 +85,6 @@ import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
 import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_name
-import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.playlist_rename_action
 import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.playlist_update_failed
@@ -95,6 +94,9 @@ import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.song_already_in_playlist
+import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
@@ -477,7 +479,9 @@ fun PlaylistScreen(
                         Text(
                             stringResource(
                                 when (error) {
-                                    is PlaylistNotFoundException -> Res.string.playlist_removed_from_youtube
+                                    // jellyfin-fork
+                                    is PlaylistNotFoundException -> JellyfinMessages.playlistRemoved
+
                                     else -> Res.string.playlist_unavailable
                                 },
                             ),
@@ -787,11 +791,12 @@ fun PlaylistScreen(
                             singleLine = true,
                         )
                         OutlinedTextField(
-                            enabled = !editSaving,
+                            enabled = !editSaving && canEditPlaylistDescription(isLocal), // jellyfin-fork
                             value = editDescription,
                             onValueChange = { editDescription = it },
                             label = { Text(stringResource(Res.string.description)) },
                             singleLine = false,
+                            supportingText = playlistDescriptionNote(isLocal), // jellyfin-fork
                         )
                     }
                 }

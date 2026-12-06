@@ -400,7 +400,8 @@ fun List<SearchFilter>.filterAvailableSearchFilters(
     hidePodcasts: Boolean,
 ): List<SearchFilter> =
     filterNot {
-        (hideVideoSongs && it == SearchFilter.VIDEO) ||
+        (!JellyfinFork.youTubeFeatures && it !in JellyfinFork.searchFilters) || // jellyfin-fork
+            (hideVideoSongs && it == SearchFilter.VIDEO) ||
             (hidePodcasts && (it == SearchFilter.PODCAST || it == SearchFilter.EPISODE))
     }
 

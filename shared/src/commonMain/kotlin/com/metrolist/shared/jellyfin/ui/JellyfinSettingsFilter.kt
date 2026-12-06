@@ -15,6 +15,10 @@ private val youTubeOnlySettingIds =
         "hidePodcasts",
         "hidePlaylistRecommendations",
         "showUploaded",
+        // Jellyfin marks nothing explicit, and the AI list names YouTube channels; Settings pins these off
+        "hideExplicit",
+        "explicitOnly",
+        "blockAiArtists",
         // Appearance
         "showPlayerVideoButton",
         "playVideosInMiniPlayer",
@@ -26,6 +30,9 @@ private val youTubeOnlySettingIds =
         // Playback
         "sponsorBlockEnabled",
         "songShareLink",
+        "classicRecommendations",
+        // Privacy
+        "queueOfflineHistory",
     )
 
 internal fun SettingsUiRegistry.withoutYouTubeOnlySettings(): SettingsUiRegistry {

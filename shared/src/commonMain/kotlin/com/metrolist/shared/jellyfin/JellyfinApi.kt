@@ -19,6 +19,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
+import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.isSuccess
@@ -30,6 +31,9 @@ class JellyfinException(
     message: String,
     val status: Int? = null,
 ) : Exception(message)
+
+/** The server only lets administrators make this change; the UI tells other users instead of trying. */
+class JellyfinAdminRequiredException : Exception("This change needs a Jellyfin server administrator")
 
 class JellyfinApi(
     private val http: HttpClient,
@@ -43,6 +47,9 @@ class JellyfinApi(
 
     /** The signed-in user's profile picture, or blank when they have none. */
     val userImageUrl: String get() = settings.jellyfinUserImageUrl
+
+    /** Only administrators may change item metadata and artwork, including playlist descriptions and covers. */
+    val isAdministrator: Boolean get() = isLoggedIn && settings.jellyfinUserIsAdmin
 
     val isLoggedIn: Boolean
         get() = settings.jellyfinServerUrl.isNotBlank() && settings.jellyfinUserId.isNotBlank() && settings.jellyfinAccessToken.isNotBlank()
@@ -138,6 +145,7 @@ class JellyfinApi(
         settings.jellyfinUserId = user.id
         settings.jellyfinUserName = user.name.orEmpty()
         settings.jellyfinUserImageUrl = userImageUrl(server, user)
+        settings.jellyfinUserIsAdmin = user.policy?.isAdministrator == true
         settings.jellyfinAccessToken = token
         JellyfinSession.dismissExpiredNotice()
     }
@@ -163,6 +171,7 @@ class JellyfinApi(
         if (!isLoggedIn || server != serverUrl || !user.id.equals(userId, ignoreCase = true)) return
         settings.jellyfinUserName = user.name.orEmpty()
         settings.jellyfinUserImageUrl = userImageUrl(server, user)
+        settings.jellyfinUserIsAdmin = user.policy?.isAdministrator == true
     }
 
     private fun userImageUrl(
@@ -180,6 +189,7 @@ class JellyfinApi(
         settings.jellyfinUserId = ""
         settings.jellyfinUserName = ""
         settings.jellyfinUserImageUrl = ""
+        settings.jellyfinUserIsAdmin = false
     }
 
     // Authenticated calls
@@ -223,6 +233,20 @@ class JellyfinApi(
                 setBody(body)
             }
         }
+
+    /** Posts [body] as-is with [type], for endpoints that take raw content such as Jellyfin's base64 image uploads. */
+    suspend fun postText(
+        path: String,
+        body: String,
+        type: ContentType,
+    ) {
+        send {
+            http.post(url(path)) {
+                authorize()
+                setBody(TextContent(body, type))
+            }
+        }
+    }
 
     suspend fun delete(
         path: String,

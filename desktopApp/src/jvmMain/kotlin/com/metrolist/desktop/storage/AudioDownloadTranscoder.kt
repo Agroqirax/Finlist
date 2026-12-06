@@ -1,5 +1,6 @@
 package com.metrolist.desktop.storage
 
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
 import com.metrolist.shared.playback.ffmpeg.FFmpegLogCallback
@@ -259,9 +260,12 @@ internal object AudioDownloadTranscoder {
             song.trackNumber?.let { track ->
                 put("track", song.totalTrackCount?.let { "$track/$it" } ?: track.toString())
             }
-            val origin = "https://music.youtube.com/watch?v=${song.id}"
-            put("comment", origin)
-            put("purl", origin)
+            // jellyfin-fork: a Jellyfin link would write the private server address into the file
+            if (!isJellyfinItemId(song.id)) {
+                val origin = "https://music.youtube.com/watch?v=${song.id}"
+                put("comment", origin)
+                put("purl", origin)
+            }
         }
 
     private class AacM4aEncoder(

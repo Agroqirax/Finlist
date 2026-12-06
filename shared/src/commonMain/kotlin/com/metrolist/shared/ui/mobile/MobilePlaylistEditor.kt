@@ -41,6 +41,8 @@ import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.remove_custom_image
 import com.metrolist.shared.generated.resources.rename_playlist
 import com.metrolist.shared.generated.resources.save
+import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
@@ -275,7 +277,8 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                             OutlinedTextField(
                                 state = editor.description,
                                 label = { Text(stringResource(Res.string.description)) },
-                                enabled = !editor.busy,
+                                enabled = !editor.busy && canEditPlaylistDescription(isLocal = false), // jellyfin-fork
+                                supportingText = playlistDescriptionNote(isLocal = false), // jellyfin-fork
                             )
                         }
                     }

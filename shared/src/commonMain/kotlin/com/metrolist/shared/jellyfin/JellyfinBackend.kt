@@ -21,6 +21,7 @@ import com.metrolist.shared.db.loadOfflineAlbum
 import com.metrolist.shared.db.loadOfflineArtist
 import com.metrolist.shared.db.loadOfflinePlaylist
 import com.metrolist.shared.db.storeAlbumPage
+import com.metrolist.shared.deviceconnect.toBase64
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
@@ -33,12 +34,15 @@ import com.metrolist.shared.generated.resources.jellyfin_recently_added
 import com.metrolist.shared.generated.resources.jellyfin_rediscover
 import com.metrolist.shared.generated.resources.jellyfin_similar_artists
 import com.metrolist.shared.generated.resources.jellyfin_top_songs
+import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.playlists
 import com.metrolist.shared.generated.resources.recently_played
+import com.metrolist.shared.generated.resources.similar_to
 import com.metrolist.shared.generated.resources.songs
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.AlbumTiny
+import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.BrowsePageData
@@ -58,11 +62,14 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import io.ktor.http.ContentType
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -70,6 +77,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.getString
 import org.koin.mp.KoinPlatform
 
@@ -205,6 +214,17 @@ class JellyfinBackend(
                             .map(mapper::toArtist)
                     }
                 val genres = async { genres(mapOf("sortBy" to "Random", "limit" to SHELF_SIZE)) }
+                val newReleases = async { items(BrowseList.NEW_RELEASES.params + ("limit" to SHELF_SIZE)).items.map(mapper::toAlbum) }
+                val similar =
+                    recentlyPlayed
+                        .await()
+                        .asSequence()
+                        .flatMap { it.artists }
+                        .mapNotNull { it.id?.takeIf(::isJellyfinItemId) }
+                        .distinct()
+                        .take(SIMILAR_SHELVES)
+                        .map { async { similarSection(it) } }
+                        .toList()
                 HomePageData(
                     sections =
                         listOfNotNull(
@@ -214,11 +234,42 @@ class JellyfinBackend(
                             section(getString(Res.string.jellyfin_rediscover), rediscover.await(), browseId = BROWSE_ALL_ALBUMS),
                             section(getString(Res.string.artists), artists.await(), browseId = BROWSE_ALL_ARTISTS),
                             section(getString(Res.string.genres), genres.await(), browseId = BROWSE_GENRES),
-                        ),
+                            section(getString(Res.string.new_releases), newReleases.await(), browseId = BROWSE_NEW_RELEASES),
+                        ) + similar.awaitAll().filterNotNull(),
                 )
             }
         }
     }
+
+    /**
+     * Artists similar to one the user played recently. Upstream turns a home section whose browse id starts with
+     * "FEmusic_similar" into a "Similar to <title>" shelf, so the section carries the artist's name as its title.
+     */
+    private suspend fun similarSection(artistId: String): HomeSection? =
+        orDefault(null) {
+            coroutineScope {
+                val artist = async { mapper.toArtist(item(artistId)) }
+                val similar = similarArtists(artistId, SHELF_SIZE)
+                if (similar.isEmpty()) return@coroutineScope null
+                val source = artist.await()
+                HomeSection(
+                    title = source.title,
+                    items = similar,
+                    browseId = BROWSE_SIMILAR_PREFIX + artistId,
+                    headerBrowseId = artistId,
+                    thumbnail = source.thumbnail,
+                )
+            }
+        }
+
+    private suspend fun similarArtists(
+        artistId: String,
+        limit: Int,
+    ): List<ArtistItem> =
+        api
+            .get<JellyfinItemsResult>("Artists/$artistId/Similar", mapOf("userId" to api.userId, "limit" to limit))
+            .items
+            .map(mapper::toArtist)
 
     private fun section(
         title: String,
@@ -264,6 +315,10 @@ class JellyfinBackend(
                     pagedBrowsePage(getString(Res.string.jellyfin_all_artists), BrowseList.ARTISTS)
                 }
 
+                BROWSE_NEW_RELEASES -> {
+                    pagedBrowsePage(getString(Res.string.new_releases), BrowseList.NEW_RELEASES)
+                }
+
                 BROWSE_GENRES -> {
                     val name = getString(Res.string.genres)
                     BrowsePageData(name, listOfNotNull(section(name, genres(mapOf("sortBy" to "SortName")))))
@@ -271,10 +326,19 @@ class JellyfinBackend(
 
                 else -> {
                     browseId.removePrefix(GENRE_PREFIX).takeIf { it != browseId }?.let { genrePage(it, title) }
+                        ?: browseId.removePrefix(BROWSE_SIMILAR_PREFIX).takeIf { it != browseId }?.let { similarPage(it, title) }
                         ?: BrowsePageData(title = title)
                 }
             }
         }
+
+    private suspend fun similarPage(
+        artistId: String,
+        title: String?,
+    ): BrowsePageData {
+        val name = title ?: getString(Res.string.similar_to)
+        return BrowsePageData(name, listOfNotNull(section(name, similarArtists(artistId, BROWSE_PAGE_SIZE))))
+    }
 
     private suspend fun genres(params: Map<String, Any?>): List<BrowseItem> =
         api
@@ -319,6 +383,13 @@ class JellyfinBackend(
     ) {
         ALBUMS(mapOf("includeItemTypes" to JellyfinTypes.ALBUM, "sortBy" to "SortName")),
         RECENT_ALBUMS(mapOf("includeItemTypes" to JellyfinTypes.ALBUM, "sortBy" to "DateCreated", "sortOrder" to "Descending")),
+        NEW_RELEASES(
+            mapOf(
+                "includeItemTypes" to JellyfinTypes.ALBUM,
+                "sortBy" to "PremiereDate,ProductionYear,SortName",
+                "sortOrder" to "Descending",
+            ),
+        ),
         ARTISTS(mapOf("includeItemTypes" to JellyfinTypes.ARTIST, "sortBy" to "SortName")),
     }
 
@@ -403,7 +474,7 @@ class JellyfinBackend(
             throw e
         } catch (e: Exception) {
             Logger.w(TAG, "Jellyfin search failed", e)
-            SearchSummaryPage(emptyList(), onlineSearchFailed = true)
+            SearchSummaryPage(emptyList(), onlineSearchFailed = true, onlineSearchError = e.toYouTubeRequestError())
         }
 
     override suspend fun searchFiltered(
@@ -426,7 +497,7 @@ class JellyfinBackend(
             throw e
         } catch (e: Exception) {
             Logger.w(TAG, "Jellyfin search failed", e)
-            SearchResultPage(emptyList(), onlineSearchFailed = true)
+            SearchResultPage(emptyList(), onlineSearchFailed = true, onlineSearchError = e.toYouTubeRequestError())
         }
     }
 
@@ -458,7 +529,9 @@ class JellyfinBackend(
 
     // Songs
 
-    override suspend fun getSongMetadata(videoId: String): SongItem? = orDefault(null) { mapper.toSong(item(videoId)) }
+    // Imported CSV files can carry YouTube video ids; those fall back to a search without asking the server.
+    override suspend fun getSongMetadata(videoId: String): SongItem? =
+        if (!isJellyfinItemId(videoId)) null else orDefault(null) { mapper.toSong(item(videoId)) }
 
     override suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> =
         orDefault(emptyList()) {
@@ -613,12 +686,7 @@ class JellyfinBackend(
                 async { albums(mapOf("contributingArtistIds" to id, "sortBy" to "ProductionYear,SortName", "sortOrder" to "Descending")) }
             val similar =
                 async {
-                    orDefault(emptyList()) {
-                        api
-                            .get<JellyfinItemsResult>("Artists/$id/Similar", mapOf("userId" to api.userId, "limit" to SHELF_SIZE))
-                            .items
-                            .map(mapper::toArtist)
-                    }
+                    orDefault(emptyList()) { similarArtists(id, SHELF_SIZE) }
                 }
             val ownAlbums = albums.await()
             val ownAlbumIds = ownAlbums.mapTo(mutableSetOf()) { it.id }
@@ -934,18 +1002,63 @@ class JellyfinBackend(
         title: String,
     ): Result<Unit> = result { api.postJson("Playlists/${playlistId.jellyfinId()}", UpdatePlaylist(title)) }
 
+    // Jellyfin keeps the description as the item's Overview. Only the metadata editor can change it, and that endpoint
+    // replaces every field, so the whole item goes back with only the Overview changed.
     override suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
-    ): Result<Unit> = Result.failure(UnsupportedOperationException("Jellyfin playlists have no description"))
+    ): Result<Unit> =
+        result {
+            if (!api.isAdministrator) throw JellyfinAdminRequiredException()
+            val path = "Items/${playlistId.jellyfinId()}"
+            val item = api.get<JsonObject>(path, mapOf("userId" to api.userId))
+            api.postJson(path, JsonObject(item + ("Overview" to JsonPrimitive(description.ifEmpty { null }))))
+        }
 
     override suspend fun setPlaylistThumbnail(
         playlistId: String,
         image: ByteArray,
-    ): Result<String?> = Result.failure(UnsupportedOperationException("Jellyfin playlist artwork needs an administrator"))
+    ): Result<String?> =
+        imageResult(playlistId) { path ->
+            val type = imageContentType(image) ?: throw IllegalArgumentException("Unsupported playlist cover image format")
+            api.postText(path, image.toBase64(), type)
+        }
 
-    override suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> =
-        Result.failure(UnsupportedOperationException("Jellyfin playlist artwork needs an administrator"))
+    override suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> = imageResult(playlistId) { api.delete(it) }
+
+    /** Changes the playlist's primary image and returns the cover the server shows now, so the page refreshes. */
+    private suspend fun imageResult(
+        playlistId: String,
+        change: suspend (path: String) -> Unit,
+    ): Result<String?> =
+        try {
+            if (!api.isAdministrator) throw JellyfinAdminRequiredException()
+            change("Items/${playlistId.jellyfinId()}/Images/Primary")
+            Result.success(mapper.primaryImage(item(playlistId)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Jellyfin playlist cover update failed", e)
+            Result.failure(e)
+        }
+
+    private fun imageContentType(image: ByteArray): ContentType? {
+        fun startsWith(vararg bytes: Int) = image.size >= bytes.size && bytes.indices.all { image[it] == bytes[it].toByte() }
+        return when {
+            startsWith(0xFF, 0xD8, 0xFF) -> ContentType.Image.JPEG
+
+            startsWith(0x89, 0x50, 0x4E, 0x47) -> ContentType.Image.PNG
+
+            startsWith(0x47, 0x49, 0x46, 0x38) -> ContentType.Image.GIF
+
+            image.size >= 12 && image.decodeToString(
+                0,
+                4,
+            ) == "RIFF" && image.decodeToString(8, 12) == "WEBP" -> ContentType("image", "webp")
+
+            else -> null
+        }
+    }
 
     override suspend fun deletePlaylist(playlistId: String): Result<Unit> = result { api.delete("Items/${playlistId.jellyfinId()}") }
 
@@ -1116,6 +1229,11 @@ class JellyfinBackend(
 
         /** Upstream renders a home section with this browse id as its genre shelf, so genres reuse it. */
         const val BROWSE_GENRES = "FEmusic_moods_and_genres"
+
+        /** Albums by release date. Upstream fills its "New releases" shelf from the section with this browse id. */
+        const val BROWSE_NEW_RELEASES = "FEmusic_new_releases"
+        private const val BROWSE_SIMILAR_PREFIX = "FEmusic_similar:jellyfin:"
+        private const val SIMILAR_SHELVES = 2
         private const val GENRE_PREFIX = "jellyfin:genre:"
         private const val BROWSE_PAGE_SIZE = 200
         private const val BROWSE_PAGE_PREFIX = "jellyfin:page:"

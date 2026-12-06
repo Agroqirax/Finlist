@@ -19,6 +19,12 @@ data class JellyfinUser(
     @SerialName("Name") val name: String? = null,
     @SerialName("ServerId") val serverId: String? = null,
     @SerialName("PrimaryImageTag") val primaryImageTag: String? = null,
+    @SerialName("Policy") val policy: JellyfinUserPolicy? = null,
+)
+
+@Serializable
+data class JellyfinUserPolicy(
+    @SerialName("IsAdministrator") val isAdministrator: Boolean = false,
 )
 
 @Serializable
@@ -68,6 +74,7 @@ data class JellyfinMediaStream(
     @SerialName("BitRate") val bitRate: Int? = null,
     @SerialName("SampleRate") val sampleRate: Int? = null,
     @SerialName("Channels") val channels: Int? = null,
+    @SerialName("BitDepth") val bitDepth: Int? = null,
 )
 
 @Serializable
@@ -150,6 +157,29 @@ data class JellyfinLyricMetadata(
 data class JellyfinLyrics(
     @SerialName("Metadata") val metadata: JellyfinLyricMetadata? = null,
     @SerialName("Lyrics") val lyrics: List<JellyfinLyricLine> = emptyList(),
+)
+
+/** `GET Playlists/{id}`, Jellyfin 10.9 and later. */
+@Serializable
+data class JellyfinPlaylistDto(
+    @SerialName("OpenAccess") val openAccess: Boolean = false,
+    @SerialName("Shares") val shares: List<JellyfinPlaylistShare> = emptyList(),
+)
+
+@Serializable
+data class JellyfinPlaylistShare(
+    @SerialName("UserId") val userId: String,
+    @SerialName("CanEdit") val canEdit: Boolean = false,
+)
+
+@Serializable
+data class JellyfinPlaylistVisibilityUpdate(
+    @SerialName("IsPublic") val isPublic: Boolean,
+)
+
+@Serializable
+data class JellyfinPlaylistUserUpdate(
+    @SerialName("CanEdit") val canEdit: Boolean,
 )
 
 const val JELLYFIN_TICKS_PER_MS = 10_000L

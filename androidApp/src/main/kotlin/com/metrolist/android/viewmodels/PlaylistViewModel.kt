@@ -35,12 +35,12 @@ import com.metrolist.shared.generated.resources.error_playlist_name_empty
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.playlist_metadata_unavailable
-import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.removed_songs_from_playlist
 import com.metrolist.shared.generated.resources.skipped_duplicate
 import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistPresentation
 import com.metrolist.shared.model.PlaylistPresentationOptions
@@ -516,7 +516,7 @@ class PlaylistViewModel(
             _playlistTrackCount.intValue = 0
             _isFavorite.value = false
         }
-        val message = getString(Res.string.playlist_removed_from_youtube)
+        val message = getString(JellyfinMessages.playlistRemoved) // jellyfin-fork
         _errorMessage.value = message
         _operationState.value = PlaylistOperationState(message = message)
         return true

@@ -126,6 +126,8 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.share_playlist
 import com.metrolist.shared.generated.resources.suggestions
+import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote // jellyfin-fork
 import com.metrolist.shared.model.PlaylistPresentationOptions
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
@@ -1202,6 +1204,8 @@ fun PlaylistScreen(
                                 state = draftDescription,
                                 label = { Text(stringResource(Res.string.description)) },
                                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
+                                enabled = canEditPlaylistDescription(isLocalPlaylist), // jellyfin-fork
+                                supportingText = playlistDescriptionNote(isLocalPlaylist), // jellyfin-fork
                             )
                         }
                     }

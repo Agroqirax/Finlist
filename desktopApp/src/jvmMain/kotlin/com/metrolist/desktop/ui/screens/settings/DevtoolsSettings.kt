@@ -49,6 +49,7 @@ import com.metrolist.shared.generated.resources.devtools_render_backend_software
 import com.metrolist.shared.generated.resources.devtools_switch_description
 import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.settings_crash_reports_summary
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.settings.CapabilityStatusKey
@@ -148,6 +149,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
         item {
             PlaybackEventLogSection()
         }
+        if (!JellyfinFork.youTubeFeatures) return@DragScrollableColumn // jellyfin-fork: the rest tunes YouTube playback clients
         item {
             Material3SettingsGroup(
                 title = stringResource(Res.string.devtools_playback_client),

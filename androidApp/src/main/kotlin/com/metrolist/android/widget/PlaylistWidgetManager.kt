@@ -32,6 +32,7 @@ import coil3.toBitmap
 import com.metrolist.android.App
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
+import com.metrolist.android.jellyfin.isYouTubeOnlyBuiltin // jellyfin-fork
 import com.metrolist.android.playback.mediaArtworkUri
 import com.metrolist.android.ui.theme.extractThemeColor
 import com.metrolist.shared.db.MusicDatabase
@@ -504,7 +505,8 @@ class PlaylistWidgetManager(
                 .takeWhile { result.size < 8 }
                 .forEach { item ->
                     val builtin = BuiltinPlaylist.fromId(item.id)
-                    if (builtin != null) {
+                    // jellyfin-fork: a restored upstream backup can pin YouTube-only playlists to Speed Dial
+                    if (builtin != null && !isYouTubeOnlyBuiltin(builtin)) {
                         val target = widgetPlaylistTarget(item.id, item.type == "LOCAL_PLAYLIST")
                         add(
                             QuickPick(

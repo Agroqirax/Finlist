@@ -70,6 +70,7 @@ import com.metrolist.shared.generated.resources.unsubscribe
 import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.generated.resources.view_artists
 import com.metrolist.shared.generated.resources.you
+import com.metrolist.shared.jellyfin.ui.rememberJellyfinPlaylistSharingAction // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -579,6 +580,7 @@ fun playlistMediaMenuModel(
 ): MediaMenuModel {
     val exportPlaylistLabel = stringResource(Res.string.export_playlist)
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
+    val jellyfinSharingAction = rememberJellyfinPlaylistSharingAction(playlist, onDismiss) // jellyfin-fork
     val selectSongsLabel = stringResource(Res.string.select_songs)
     val renameLabel = stringResource(Res.string.rename)
     val renameDesc = stringResource(Res.string.rename_playlist_description)
@@ -614,6 +616,7 @@ fun playlistMediaMenuModel(
                         action(MetrolistIcons.Outlined.Share, exportPlaylistLabel, onDismiss, it)
                     },
                     syncPlaylistAction,
+                    jellyfinSharingAction, // jellyfin-fork
                 ),
                 listOfNotNull(
                     onSelect?.let {

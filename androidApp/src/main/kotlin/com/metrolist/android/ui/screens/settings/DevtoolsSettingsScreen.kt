@@ -62,6 +62,7 @@ import com.metrolist.shared.generated.resources.devtools_switch_description
 import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.disable
 import com.metrolist.shared.generated.resources.settings_crash_reports_summary
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -142,28 +143,30 @@ fun DevtoolsSettingsScreen(
             onTurnOff = { showDisableConfirmation = true },
         )
         PlaybackEventLogSection()
-        PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
-        ClientCapabilityLegend()
-        ClientRadioGroup(
-            title = stringResource(Res.string.devtools_playback_direct_clients),
-            description = stringResource(Res.string.devtools_playback_direct_clients_description),
-            options = directOptions,
-            selectedClientId = selectedClientId,
-            onSelect = { clientId ->
-                selectedClientId = clientId
-                Settings.shared.devtoolsPlaybackClient = clientId
-            },
-        )
-        ClientRadioGroup(
-            title = stringResource(Res.string.devtools_playback_sabr_clients),
-            description = stringResource(Res.string.devtools_playback_sabr_clients_description),
-            options = sabrOptions,
-            selectedClientId = selectedClientId,
-            onSelect = { clientId ->
-                selectedClientId = clientId
-                Settings.shared.devtoolsPlaybackClient = clientId
-            },
-        )
+        if (JellyfinFork.youTubeFeatures) { // jellyfin-fork: the rest tunes YouTube playback clients
+            PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
+            ClientCapabilityLegend()
+            ClientRadioGroup(
+                title = stringResource(Res.string.devtools_playback_direct_clients),
+                description = stringResource(Res.string.devtools_playback_direct_clients_description),
+                options = directOptions,
+                selectedClientId = selectedClientId,
+                onSelect = { clientId ->
+                    selectedClientId = clientId
+                    Settings.shared.devtoolsPlaybackClient = clientId
+                },
+            )
+            ClientRadioGroup(
+                title = stringResource(Res.string.devtools_playback_sabr_clients),
+                description = stringResource(Res.string.devtools_playback_sabr_clients_description),
+                options = sabrOptions,
+                selectedClientId = selectedClientId,
+                onSelect = { clientId ->
+                    selectedClientId = clientId
+                    Settings.shared.devtoolsPlaybackClient = clientId
+                },
+            )
+        }
         PopupVisibility(visible = showDisableConfirmation) {
             AlertDialog(
                 onDismissRequest = { showDisableConfirmation = false },

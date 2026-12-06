@@ -132,6 +132,7 @@ import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.copy_logs
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.invalid_room_code
+import com.metrolist.shared.generated.resources.jellyfin_listen_together_other_server // jellyfin-fork
 import com.metrolist.shared.generated.resources.join_room
 import com.metrolist.shared.generated.resources.kick_user
 import com.metrolist.shared.generated.resources.listen_together
@@ -239,6 +240,7 @@ import com.metrolist.shared.generated.resources.suggest
 import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
+import com.metrolist.shared.jellyfin.JellyfinListenTogether // jellyfin-fork
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
 import com.metrolist.shared.listentogether.ListenTogetherEvent
 import com.metrolist.shared.listentogether.ListenTogetherJoinRequest
@@ -2490,6 +2492,8 @@ private fun ListenTogetherEvents(
     val roomCreatedMessage = roomCode?.let { stringResource(Res.string.listen_together_room_created, it) }
     val blockedByHostMessage = stringResource(Res.string.listen_together_blocked_by_host)
     val userIsBlockedMessage = stringResource(Res.string.listen_together_you_are_blocked)
+    // jellyfin-fork
+    val otherJellyfinServerMessage by rememberUpdatedState(stringResource(Res.string.jellyfin_listen_together_other_server))
     val currentMessages by rememberUpdatedState(messages)
     val currentRoomCreatedMessage by rememberUpdatedState(roomCreatedMessage)
     val currentBlockedByHostMessage by rememberUpdatedState(blockedByHostMessage)
@@ -2515,7 +2519,12 @@ private fun ListenTogetherEvents(
                     val message =
                         when (event.reason) {
                             RejectionReasons.BLOCKED_BY_HOST -> currentBlockedByHostMessage
+
                             RejectionReasons.USER_IS_BLOCKED -> currentUserIsBlockedMessage
+
+                            // jellyfin-fork
+                            JellyfinListenTogether.OTHER_SERVER -> otherJellyfinServerMessage
+
                             else -> currentMessages.getValue(event.key)
                         }
                     currentOnMessage(message, true)

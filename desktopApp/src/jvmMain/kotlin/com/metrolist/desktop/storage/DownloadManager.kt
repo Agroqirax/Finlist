@@ -10,6 +10,8 @@ import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
+import com.metrolist.shared.jellyfin.jellyfinWebUrl // jellyfin-fork
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.LyricsProvider
@@ -160,7 +162,11 @@ data class DownloadedFile(
             id = songId,
             title = title,
             artists = artist.takeIf(String::isNotBlank)?.let { listOf(ArtistTiny(id = null, name = it)) }.orEmpty(),
-            thumbnail = localThumb ?: thumbnailUrl ?: "https://i.ytimg.com/vi/$songId/hqdefault.jpg",
+            // jellyfin-fork
+            thumbnail =
+                localThumb ?: thumbnailUrl ?: "https://i.ytimg.com/vi/$songId/hqdefault.jpg".takeUnless {
+                    isJellyfinItemId(songId)
+                },
             duration = duration,
             album = album?.let { AlbumTiny(id = null, name = it) },
             year = year,
@@ -992,7 +998,7 @@ object DownloadManager {
                                 downloadDate = System.currentTimeMillis(),
                                 album = song.album?.name,
                                 year = song.year,
-                                sourceUrl = "https://music.youtube.com/watch?v=${song.id}",
+                                sourceUrl = jellyfinWebUrl(song.id) ?: "https://music.youtube.com/watch?v=${song.id}", // jellyfin-fork
                                 mimeType = storedMimeType,
                                 explicitness = song.artworkExplicitness,
                                 loudnessDb = downloadedResource?.loudnessDb,

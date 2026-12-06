@@ -8,6 +8,7 @@ package com.metrolist.desktop.utils
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.jellyfin_menu_show_in_jellyfin // jellyfin-fork
 import com.metrolist.shared.generated.resources.menu_about_metrolist
 import com.metrolist.shared.generated.resources.menu_add_to_playlist
 import com.metrolist.shared.generated.resources.menu_add_to_queue
@@ -234,6 +235,7 @@ object MacMenuBarTemplateHelper {
             Res.string.menu_show_artist_in_library to "person",
             Res.string.menu_show_album_in_library to "opticaldisc",
             Res.string.menu_show_in_youtube_music to "music.note",
+            Res.string.jellyfin_menu_show_in_jellyfin to "music.note", // jellyfin-fork
             Res.string.menu_love_song to "heart",
             Res.string.menu_unlove_song to "heart.fill",
             Res.string.menu_download to "arrow.down.circle",

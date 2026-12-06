@@ -104,6 +104,7 @@ import com.metrolist.shared.generated.resources.shortcuts_music_video
 import com.metrolist.shared.generated.resources.shortcuts_navigation_interface
 import com.metrolist.shared.generated.resources.shortcuts_playback
 import com.metrolist.shared.generated.resources.shortcuts_volume
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -431,8 +432,12 @@ private fun shortcutCategories(
         ShortcutCategory(
             title = stringResource(Res.string.shortcuts_music_video),
             shortcuts =
-                listOf(
-                    ShortcutItem(stringResource(Res.string.shortcut_toggle_video), listOf(listOf("V"))),
+                listOfNotNull(
+                    // jellyfin-fork: V only switches to YouTube music videos
+                    ShortcutItem(
+                        stringResource(Res.string.shortcut_toggle_video),
+                        listOf(listOf("V")),
+                    ).takeIf { JellyfinFork.youTubeFeatures },
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_fullscreen_video), listOf(listOf("F"))),
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_captions), listOf(listOf("C"))),
                 ),

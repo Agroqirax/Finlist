@@ -1,11 +1,16 @@
 package com.metrolist.shared.jellyfin
 
+import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.settings.Settings
 
 /** Switches for upstream features that only work with YouTube Music. Upstream hooks check these instead of deleting code. */
 object JellyfinFork {
     /** Podcasts, uploads, music videos, YouTube canvas, SponsorBlock and YouTube content settings. */
     val youTubeFeatures: Boolean = false
+
+    /** The search chips Jellyfin can answer: one per item type the backend searches, and a single playlist chip. */
+    val searchFilters: Set<SearchFilter> =
+        setOf(SearchFilter.SONG, SearchFilter.ALBUM, SearchFilter.ARTIST, SearchFilter.FEATURED_PLAYLIST)
 
     /** Upstream's desktop updater offers and installs upstream Metrolist releases, which would replace this fork. */
     val upstreamUpdater: Boolean = false

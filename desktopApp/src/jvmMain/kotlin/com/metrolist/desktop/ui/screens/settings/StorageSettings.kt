@@ -69,6 +69,7 @@ import com.metrolist.shared.generated.resources.settings_download_folder_summary
 import com.metrolist.shared.generated.resources.settings_reset_download_folder_summary
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.unlimited
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.storage.ResizableImageDiskCache
@@ -375,6 +376,7 @@ fun StorageSettingsScreen(
                     animatedTitle,
                     sizeLabel(usage?.animatedArtwork),
                     storageUsageFraction(usage?.animatedArtwork ?: 0L, maxAnimatedMb * 1024L * 1024),
+                    isLast = !JellyfinFork.youTubeFeatures, // jellyfin-fork: the music video cache row is hidden
                     onClick = {
                         if (!busy) {
                             confirmation =
@@ -387,24 +389,26 @@ fun StorageSettingsScreen(
                 )
                 val clearVideo = stringResource(Res.string.clear_music_video_cache)
                 val clearVideoMessage = stringResource(Res.string.clear_music_video_cache_dialog)
-                StorageSettingRow(
-                    stringResource(Res.string.music_video_cache),
-                    usage?.let { stringResource(Res.string.cached_resolutions, it.videoEntries) } ?: calculating,
-                    isLast = true,
-                    enabled = !busy,
-                    onClick = {
-                        confirmation =
-                            StorageConfirmation(clearVideo, clearVideoMessage) {
-                                withContext(Dispatchers.IO) { resolver.clearCache() }
-                            }
-                    },
-                    trailingContent = {
-                        Icon(
-                            MetrolistIcons.Outlined.Delete,
-                            contentDescription = clearVideo,
-                        )
-                    },
-                )
+                if (JellyfinFork.youTubeFeatures) { // jellyfin-fork
+                    StorageSettingRow(
+                        stringResource(Res.string.music_video_cache),
+                        usage?.let { stringResource(Res.string.cached_resolutions, it.videoEntries) } ?: calculating,
+                        isLast = true,
+                        enabled = !busy,
+                        onClick = {
+                            confirmation =
+                                StorageConfirmation(clearVideo, clearVideoMessage) {
+                                    withContext(Dispatchers.IO) { resolver.clearCache() }
+                                }
+                        },
+                        trailingContent = {
+                            Icon(
+                                MetrolistIcons.Outlined.Delete,
+                                contentDescription = clearVideo,
+                            )
+                        },
+                    )
+                }
             }
             DesktopStorageSection(downloadsTitle, listOf("download", "storage", "directory", "folder", "path")) {
                 StorageSettingRow(

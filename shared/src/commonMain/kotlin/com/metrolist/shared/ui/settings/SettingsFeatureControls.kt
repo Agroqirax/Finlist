@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
@@ -113,6 +114,7 @@ internal fun CanvasContentOrderSetting(
     val contentOrder = CanvasContentSource.parseOrder(settings.canvasContentOrder)
     val availableSources =
         contentOrder.filter {
+            if (!JellyfinFork.youTubeFeatures && it == CanvasContentSource.YOUTUBE_MUSIC_VIDEO) return@filter false // jellyfin-fork
             when (platform) {
                 SettingsPlatform.ANDROID -> true
                 SettingsPlatform.DESKTOP -> it != CanvasContentSource.YOUTUBE_MUSIC_VIDEO
@@ -269,6 +271,7 @@ internal fun LyricsProviderOrderSetting() {
                 }
             }
         }
+        if (!JellyfinFork.youTubeFeatures) return@Column // jellyfin-fork: Jellyfin songs have no YouTube captions
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         val captionsLabel = stringResource(Res.string.lyrics_youtube_captions)
         Row(

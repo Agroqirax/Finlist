@@ -207,6 +207,7 @@ import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog // jellyfin-fork
 import com.metrolist.shared.jellyfin.ui.JellyfinSessionExpiredDialog // jellyfin-fork
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -482,6 +483,7 @@ private fun DesktopWindowScope.AppContent(
                 }
             }
             JellyfinSessionExpiredDialog(onSignIn = { UiState.showSignIn = true }) // jellyfin-fork
+            JellyfinPlaylistSharingDialog() // jellyfin-fork
             if (JellyfinFork.youTubeFeatures && (UiState.showSignIn || UiState.showSwitchChannel)) { // jellyfin-fork
                 val isSwitchingChannel = UiState.showSwitchChannel
                 LoginDialog(

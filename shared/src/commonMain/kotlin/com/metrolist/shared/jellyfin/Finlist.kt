@@ -6,6 +6,10 @@ package com.metrolist.shared.jellyfin
  */
 object Finlist {
     const val NAME = "Finlist"
-    const val REPOSITORY_URL = "https://github.com/Agroqirax/Finlist"
+    private const val REPOSITORY = "Agroqirax/Finlist"
+    const val REPOSITORY_URL = "https://github.com/$REPOSITORY"
+
+    /** GitHub's API for this repository; the updaters read its releases. They stay off until it publishes releases. */
+    const val REPOSITORY_API_URL = "https://api.github.com/repos/$REPOSITORY"
     const val ISSUES_URL = "$REPOSITORY_URL/issues"
 }

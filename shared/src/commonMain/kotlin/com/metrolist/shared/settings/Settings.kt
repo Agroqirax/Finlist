@@ -231,6 +231,7 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
@@ -355,15 +356,15 @@ class Settings(
     var contentCountry by preference("SYSTEM")
     var lastResolvedContentCountry by preference("")
     var lastResolvedContentLanguage by preference("")
-    var hideExplicit by preference(false)
-    var explicitOnly by preference(ExplicitOnlyKey, false)
+    var hideExplicit by preference(false).pinnedWithoutYouTube(false) // jellyfin-fork: Jellyfin marks nothing explicit
+    var explicitOnly by preference(ExplicitOnlyKey, false).pinnedWithoutYouTube(false) // jellyfin-fork
     var hideVideoSongs by preference(false)
     var hideNonMusicalVideos by preference(HideNonMusicalVideosKey, false)
     var hidePodcasts by preference(true) // jellyfin-fork: was false; Jellyfin has no podcasts
     var hidePlaylistRecommendations by preference(HidePlaylistRecommendationsKey, false)
     var hideShortSongs by preference(HideShortSongsKey, false)
     var minimumSongDurationSeconds by preference(MinimumSongDurationSecondsKey, 30)
-    var blockAiSlopArtists by preference(BlockAiSlopArtistsKey, true)
+    var blockAiSlopArtists by preference(BlockAiSlopArtistsKey, true).pinnedWithoutYouTube(false) // jellyfin-fork: lists YouTube channels
     var aiSlopBlocklistCache by blobPreference(AiSlopBlocklistCacheKey)
     var aiSlopBlocklistUpdatedAt by preference(AiSlopBlocklistUpdatedAtKey, 0L)
     var knownUploadIdsJson by preference(KnownUploadIdsJsonKey, "")
@@ -763,6 +764,7 @@ class Settings(
     var jellyfinUserId by preference("")
     var jellyfinUserName by preference("")
     var jellyfinUserImageUrl by preference("")
+    var jellyfinUserIsAdmin by preference(false)
     var jellyfinAccessToken by preference("")
     var jellyfinDeviceId by preference("")
     var jellyfinCertificatePin by preference("")
@@ -819,7 +821,7 @@ class Settings(
     var animatedArtworkCacheSize by preference(AnimatedArtworkCacheSizeKey, 2048)
 
     var musicVideoCacheJson by preference(MusicVideoCacheJsonKey, "{}")
-    var musicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true)
+    var musicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true).pinnedWithoutYouTube(false) // jellyfin-fork
     var musicVideoQuality by preference(MusicVideoQualityKey, MusicVideoQuality.AUTO)
     var youtubeCanvasQuality by preference(YouTubeCanvasQualityKey, MusicVideoQuality.P480)
     var youtubeCanvasMode by preference(YouTubeCanvasModeKey, YouTubeCanvasMode.SHORT_CLIPS)
@@ -1178,6 +1180,25 @@ class Settings(
         }
     }
 
+    // jellyfin-fork: pins a YouTube-only filter whose row is hidden; the stored value, even one restored from a backup,
+    // is kept but has no effect
+    private fun <T> PropertyDelegateProvider<Settings, Preference<T>>.pinnedWithoutYouTube(pinned: T) =
+        PropertyDelegateProvider<Settings, ReadWriteProperty<Settings, T>> { settings, property ->
+            val stored = provideDelegate(settings, property)
+            object : ReadWriteProperty<Settings, T> {
+                override fun getValue(
+                    thisRef: Settings,
+                    property: KProperty<*>,
+                ): T = if (JellyfinFork.youTubeFeatures) stored.getValue(thisRef, property) else pinned
+
+                override fun setValue(
+                    thisRef: Settings,
+                    property: KProperty<*>,
+                    value: T,
+                ) = stored.setValue(thisRef, property, value)
+            }
+        }
+
     fun exportBackupSettings(): PortableSettings = exportSettings(backupExcludedKeys)
 
     fun flush() {
@@ -1468,6 +1489,7 @@ class Settings(
             secureSettingsKeys +
                 setOf(
                     "lastFmSessionExpired",
+                    "hidePodcasts", // jellyfin-fork: its row is hidden, so a backup must not turn podcasts back on
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
                     SpeedDialArtworkRefreshTimesKey,

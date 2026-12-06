@@ -21,6 +21,8 @@ import com.metrolist.shared.generated.resources.playlist_cover_local_description
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
 import com.metrolist.shared.generated.resources.playlist_cover_youtube
 import com.metrolist.shared.generated.resources.remove_custom_image
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistCoverMethodContent // jellyfin-fork
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -35,15 +37,19 @@ fun PlaylistCoverMethodDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.edit_playlist_cover)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
-                TextButton(onClick = { onSelect(false) }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.playlist_cover_local))
+            if (!JellyfinFork.youTubeFeatures) {
+                JellyfinPlaylistCoverMethodContent(onSelect) // jellyfin-fork
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
+                    TextButton(onClick = { onSelect(false) }, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(Res.string.playlist_cover_local))
+                    }
+                    Text(stringResource(Res.string.playlist_cover_local_description))
+                    TextButton(onClick = { onSelect(true) }, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(Res.string.playlist_cover_youtube))
+                    }
+                    Text(stringResource(Res.string.edit_playlist_cover_note))
                 }
-                Text(stringResource(Res.string.playlist_cover_local_description))
-                TextButton(onClick = { onSelect(true) }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.playlist_cover_youtube))
-                }
-                Text(stringResource(Res.string.edit_playlist_cover_note))
             }
         },
         confirmButton = {},

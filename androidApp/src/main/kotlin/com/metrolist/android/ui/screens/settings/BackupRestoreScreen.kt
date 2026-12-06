@@ -191,6 +191,7 @@ import com.metrolist.shared.generated.resources.restore_stage_verifying_database
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportErrorKey
@@ -1969,7 +1970,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         SettingsSubScreenGroup(
             title = stringResource(Res.string.playlist_imports_title),
             items =
-                listOf(
+                listOfNotNull( // jellyfin-fork
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_spotify),
                         description = stringResource(Res.string.import_provider_spotify_desc),
@@ -2001,7 +2002,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 onSubmit = ::handleLinkOrTextSubmitted,
                             )
                         },
-                    ),
+                    ).takeIf { JellyfinFork.youTubeFeatures }, // jellyfin-fork: YouTube playlists need the YouTube backend
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_deezer),
                         description = stringResource(Res.string.import_provider_deezer_desc),

@@ -251,6 +251,7 @@ sentry {
     }
     ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy"))
     tracingInstrumentation.enabled.set(false)
+    telemetry.set(false) // jellyfin-fork: the plugin reports build telemetry to Sentry by default
     org.set("metrolistgroup")
     projectName.set("metrolist-kmp")
     authToken.set(sentryAuthToken)

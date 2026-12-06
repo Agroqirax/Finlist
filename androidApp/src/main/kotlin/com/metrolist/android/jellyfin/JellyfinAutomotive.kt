@@ -3,6 +3,7 @@ package com.metrolist.android.jellyfin
 import androidx.media3.common.MediaItem
 import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylist
 import com.metrolist.shared.settings.AutomotivePlaylistSource
@@ -25,3 +26,8 @@ internal fun List<AutomotivePinnedPlaylist>.withoutYouTubeOnlyAutomotivePins(): 
     } else {
         filterNot { it.source == AutomotivePlaylistSource.AUTO && it.id in youTubeOnlyAutoPlaylists }
     }
+
+/** Built-in playlists that only YouTube Music fills: uploads and podcast episodes. */
+internal fun isYouTubeOnlyBuiltin(builtin: BuiltinPlaylist): Boolean =
+    !JellyfinFork.youTubeFeatures &&
+        builtin in setOf(BuiltinPlaylist.UPLOADED, BuiltinPlaylist.NEW_EPISODES, BuiltinPlaylist.SAVED_EPISODES)

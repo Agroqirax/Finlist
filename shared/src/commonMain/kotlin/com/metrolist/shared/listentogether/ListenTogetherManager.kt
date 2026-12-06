@@ -5,6 +5,7 @@ import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.listen_together_location_custom
 import com.metrolist.shared.generated.resources.listen_together_location_poland
+import com.metrolist.shared.jellyfin.JellyfinListenTogether // jellyfin-fork
 import com.metrolist.shared.listentogether.network.ApproveJoinPayload
 import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
 import com.metrolist.shared.listentogether.network.BufferCompletePayload
@@ -1170,7 +1171,9 @@ class ListenTogetherManager(
         if (_role.value != ListenTogetherRoomRole.GUEST || !_isInRoom.value || state == null) return ping
         val withCanary =
             if (ProtocolFeatures.DESYNC_CANARY in serverFeatures) {
-                ping.copy(hasStateHash = true, stateHash = roomStateHash(playback.currentSong.value?.id, currentUpcomingTrackInfo()))
+                // jellyfin-fork: the relay hashes the ids it stores, which are wire ids
+                val (current, upcoming) = JellyfinListenTogether.wireIds(playback.currentSong.value?.id, currentUpcomingTrackInfo())
+                ping.copy(hasStateHash = true, stateHash = roomStateHash(current, upcoming))
             } else {
                 ping
             }
@@ -1308,7 +1311,7 @@ class ListenTogetherManager(
             }
         if (generation != connectionGeneration) return
         val type = decoded.type
-        val payload =
+        val wirePayload = // jellyfin-fork
             try {
                 withContext(codecDispatcher) { codec.decodePayload(type, decoded.payload) }
             } catch (error: CancellationException) {
@@ -1318,6 +1321,7 @@ class ListenTogetherManager(
                 return
             }
         if (generation != connectionGeneration || !Settings.shared.listenTogetherEnabled) return
+        val payload = JellyfinListenTogether.incoming(wirePayload) ?: return onOtherJellyfinServer() // jellyfin-fork
         val requestType = takeRequestType(decoded.requestId)
         val suggestedTrackId = synchronized(participationLock) { suggestionRequests.remove(decoded.requestId) }
         val decidedSuggestionId = synchronized(participationLock) { suggestionDecisionRequests.remove(decoded.requestId) }
@@ -2494,7 +2498,10 @@ class ListenTogetherManager(
         compressionEnabled: Boolean = codec.compressionEnabled,
     ): ByteArray =
         withContext(codecDispatcher) {
-            createListenTogetherMessageCodec().apply { this.compressionEnabled = compressionEnabled }.encode(type, payload, requestId)
+            createListenTogetherMessageCodec()
+                .apply {
+                    this.compressionEnabled = compressionEnabled
+                }.encode(type, JellyfinListenTogether.outgoing(payload), requestId) // jellyfin-fork
         }
 
     private suspend fun send(
@@ -2613,6 +2620,13 @@ class ListenTogetherManager(
         if (_username.value.isBlank()) _username.value = fields[2]
         sessionStartedAt = fields[4].toLongOrNull() ?: 0L
         _serverUrl.value = restoredUrl
+    }
+
+    // jellyfin-fork: a guest can't play tracks from another Jellyfin server, so it leaves; a host ignores such suggestions
+    private fun onOtherJellyfinServer() {
+        if (_role.value == ListenTogetherRoomRole.HOST) return
+        emitFailure(ListenTogetherText.JOIN_REJECTED, JellyfinListenTogether.OTHER_SERVER)
+        leaveRoom()
     }
 
     private fun emitNotice(key: ListenTogetherText) {

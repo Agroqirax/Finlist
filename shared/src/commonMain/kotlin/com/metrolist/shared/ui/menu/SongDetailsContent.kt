@@ -91,6 +91,9 @@ import com.metrolist.shared.generated.resources.views
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.jellyfinSongInformation // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.jellyfinStreamSource // jellyfin-fork
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -136,12 +139,13 @@ fun SongDetailsContent(
         val listeningStats by remember(database, song.id) { database.dao().songListeningTotals(song.id) }.collectAsState(initial = null)
         var playerInformation by remember { mutableStateOf<SongPlayerInformation?>(null) }
         var watchInformation by remember { mutableStateOf<SongWatchInformation?>(null) }
-        var playerInformationLoading by remember { mutableStateOf(!song.isLocal) }
-        var watchInformationLoading by remember { mutableStateOf(!song.isLocal) }
+        val youTubeSong = !song.isLocal && !isJellyfinItemId(song.id) // jellyfin-fork
+        var playerInformationLoading by remember { mutableStateOf(youTubeSong) }
+        var watchInformationLoading by remember { mutableStateOf(youTubeSong) }
         var votes by remember { mutableStateOf<VideoVotes?>(null) }
-        var votesLoading by remember { mutableStateOf(!song.isLocal) }
+        var votesLoading by remember { mutableStateOf(youTubeSong) }
         LaunchedEffect(song.id) {
-            if (!song.isLocal) {
+            if (youTubeSong) {
                 try {
                     playerInformation = GlobalYouTubeRepository.instance.getSongPlayerInformation(song.id)
                 } finally {
@@ -150,7 +154,7 @@ fun SongDetailsContent(
             }
         }
         LaunchedEffect(song.id) {
-            if (!song.isLocal) {
+            if (youTubeSong) {
                 try {
                     votes = ReturnYouTubeDislike.votes(song.id)
                 } finally {
@@ -159,7 +163,7 @@ fun SongDetailsContent(
             }
         }
         LaunchedEffect(song.id, languageTag) {
-            if (!song.isLocal) {
+            if (youTubeSong) {
                 watchInformationLoading = true
                 try {
                     watchInformation = GlobalYouTubeRepository.instance.getSongWatchInformation(song.id, languageTag)
@@ -185,6 +189,7 @@ fun SongDetailsContent(
         val isExplicit = storedSong?.explicit ?: song.isExplicit
         val fileSize = runtimeResource?.contentLengthBytes ?: storedFormat?.contentLength?.takeIf { it > 0L }
         val loudnessDb = runtimeResource?.loudnessDb ?: storedFormat?.loudnessDb
+        val jellyfinSource = jellyfinStreamSource(song.id) // jellyfin-fork
         val details =
             buildList {
                 title.takeIf { it.isNotBlank() }?.let { add(stringResource(Res.string.title) to it) }
@@ -192,13 +197,16 @@ fun SongDetailsContent(
                 albumText?.takeIf { it.isNotBlank() }?.let { add(stringResource(Res.string.album) to it) }
                 durationText?.let { add(stringResource(Res.string.duration) to it) }
                 add(stringResource(Res.string.media_id) to song.id)
-                add(stringResource(Res.string.explicit) to stringResource(if (isExplicit) Res.string.yes else Res.string.no))
+                if (!isJellyfinItemId(song.id)) { // jellyfin-fork: Jellyfin has no explicit flag
+                    add(stringResource(Res.string.explicit) to stringResource(if (isExplicit) Res.string.yes else Res.string.no))
+                }
                 add(
                     stringResource(Res.string.source) to
                         if (song.isLocal) {
                             stringResource(Res.string.local_file)
                         } else {
-                            runtimeResource?.let { streamSource(it) }
+                            runtimeResource?.let { streamSource(it, jellyfinSource) }
+                                ?: jellyfinSource // jellyfin-fork
                                 ?: stringResource(Res.string.youtube_music)
                         },
                 )
@@ -311,11 +319,12 @@ fun SongDetailsContent(
                 )
                 addValue(stringResource(Res.string.description), watchInformation?.description, watchInformationLoading)
             }
+        val jellyfinInformation = jellyfinSongInformation(song.id, numbers) // jellyfin-fork
         val sections =
             listOf(
                 Triple(stringResource(Res.string.statistics), MetrolistIcons.Outlined.BarChart, statistics),
                 Triple(stringResource(Res.string.details), MetrolistIcons.Outlined.Info, details),
-                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, information),
+                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, jellyfinInformation ?: information), // jellyfin-fork
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {
@@ -434,9 +443,12 @@ private fun SongDetailsSection(
 }
 
 @Composable
-private fun streamSource(resource: PlaybackResource): String =
+private fun streamSource(
+    resource: PlaybackResource,
+    jellyfinSource: String?, // jellyfin-fork
+): String =
     when {
         resource.profileId == "cached-audio" -> stringResource(Res.string.cached_audio)
         resource.url.startsWith("file:") -> stringResource(Res.string.local_file)
-        else -> stringResource(Res.string.youtube_music)
+        else -> jellyfinSource ?: stringResource(Res.string.youtube_music) // jellyfin-fork
     }

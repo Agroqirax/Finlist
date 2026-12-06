@@ -13,10 +13,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.album_save_to_account
-import com.metrolist.shared.generated.resources.album_saved_to_account
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.saveBookmarkedAlbum
@@ -37,12 +36,12 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
     val scope = rememberCoroutineScope()
     var saving by remember(albumId) { mutableStateOf(false) }
     var succeeded by remember(albumId) { mutableStateOf<Boolean?>(null) }
-    val label = stringResource(Res.string.album_save_to_account)
+    val label = stringResource(JellyfinMessages.albumSaveToAccount) // jellyfin-fork
     PopupContent(succeeded) { success ->
         AlertDialog(
             onDismissRequest = { succeeded = null },
             title = { Text(label) },
-            text = { Text(stringResource(if (success) Res.string.album_saved_to_account else Res.string.error_occurred)) },
+            text = { Text(stringResource(if (success) JellyfinMessages.albumSavedToAccount else Res.string.error_occurred)) },
             confirmButton = {
                 TextButton(onClick = { succeeded = null }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.ok))

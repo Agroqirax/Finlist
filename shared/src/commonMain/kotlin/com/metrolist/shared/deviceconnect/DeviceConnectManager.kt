@@ -12,6 +12,8 @@
 package com.metrolist.shared.deviceconnect
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.jellyfin.JellyfinDeviceConnect // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -89,7 +91,7 @@ class DeviceConnectManager
             localDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
         ) : this(
             Settings.shared,
-            AccountIdentity::snapshot,
+            if (JellyfinFork.youTubeFeatures) AccountIdentity::snapshot else JellyfinDeviceConnect::snapshot, // jellyfin-fork
             { buildLocalDeviceInfo(localDeviceType) },
             requestedServerPort = serverPort,
         )

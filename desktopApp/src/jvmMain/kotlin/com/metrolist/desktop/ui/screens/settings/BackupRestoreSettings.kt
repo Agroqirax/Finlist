@@ -157,6 +157,7 @@ import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -672,7 +673,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 colorScheme = colorScheme,
                 searchKeywords = listOf("playlist", "import", "spotify", "apple music", "youtube", "deezer", "tidal", "amazon", "csv"),
                 items =
-                    listOf(
+                    listOfNotNull( // jellyfin-fork
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_spotify)) },
                             description = { Text(stringResource(Res.string.import_provider_spotify_desc)) },
@@ -699,7 +700,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                     hintRes = Res.string.import_paste_youtube_hint,
                                 ) { url -> handleLinkOrTextSubmitted(url) }
                             },
-                        ),
+                        ).takeIf { JellyfinFork.youTubeFeatures }, // jellyfin-fork: YouTube playlists need the YouTube backend
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_deezer)) },
                             description = { Text(stringResource(Res.string.import_provider_deezer_desc)) },
