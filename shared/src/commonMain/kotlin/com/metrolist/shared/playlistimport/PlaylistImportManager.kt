@@ -477,7 +477,8 @@ class PlaylistImportManager(
                 isLocal = true,
             )
         }
-        val searchQueries = resolutionSearchQueries(track, provider)
+        val jellyfin = repository as? JellyfinBackend // jellyfin-fork
+        val searchQueries = jellyfin?.importSearchQueries(track) ?: resolutionSearchQueries(track, provider) // jellyfin-fork
         if (searchQueries.isEmpty()) return null
         repeat(RESOLVE_RETRIES) { attempt ->
             try {
@@ -489,7 +490,7 @@ class PlaylistImportManager(
                         val match =
                             bestTrackMatch(
                                 track,
-                                repository
+                                jellyfin?.importCandidates(searchQuery) ?: repository // jellyfin-fork
                                     .searchFiltered(
                                         searchQuery,
                                         SearchFilter.SONG,

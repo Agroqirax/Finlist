@@ -60,6 +60,8 @@ import com.metrolist.shared.model.SearchSummary
 import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.toYouTubeRequestError
@@ -500,6 +502,21 @@ class JellyfinBackend(
             SearchResultPage(emptyList(), onlineSearchFailed = true, onlineSearchError = e.toYouTubeRequestError())
         }
     }
+
+    /**
+     * Jellyfin's searchTerm matches item names only, so upstream's "title artist album" import query finds nothing.
+     * Imports search the title alone and leave the artist to `bestTrackMatch`; the second query drops a trailing
+     * "(feat. …)", "[Remastered]" or "feat. …" that the server's copy may not carry.
+     */
+    internal fun importSearchQueries(track: CsvTrack): List<String> {
+        if (PlaylistImportManager.resolutionSearchQuery(track) == null) return emptyList()
+        val title = track.title.trim()
+        return listOf(title, title.replace(IMPORT_TITLE_SUFFIX, "").trim()).filter(String::isNotBlank).distinct()
+    }
+
+    /** Unlike [searchFiltered], this throws on server errors so the import retries instead of reporting no match. */
+    internal suspend fun importCandidates(query: String): List<SongItem> =
+        songs(mapOf("searchTerm" to query, "limit" to IMPORT_CANDIDATE_LIMIT))
 
     override suspend fun getSearchSuggestions(query: String): SearchSuggestions? =
         orDefault(null) {
@@ -1247,6 +1264,10 @@ class JellyfinBackend(
         private const val SUMMARY_SIZE = 6
         private const val SUGGESTION_SIZE = 5
         private const val SEARCH_PAGE_SIZE = 50
+
+        // A title-only search for a common name ("Intro", "Home") can match many songs before the right artist's.
+        private const val IMPORT_CANDIDATE_LIMIT = 200
+        private val IMPORT_TITLE_SUFFIX = Regex("""\s*[(\[].*$|\s+(?:feat\.?|ft\.?|featuring)\s.*$""", RegexOption.IGNORE_CASE)
         private const val RADIO_SIZE = 50
         private const val ADD_BATCH = 100
 

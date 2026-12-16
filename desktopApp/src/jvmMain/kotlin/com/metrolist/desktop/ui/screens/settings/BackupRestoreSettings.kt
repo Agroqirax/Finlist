@@ -140,6 +140,7 @@ import com.metrolist.shared.generated.resources.import_provider_tidal_desc
 import com.metrolist.shared.generated.resources.import_provider_youtube
 import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_tracks_found
+import com.metrolist.shared.generated.resources.jellyfin_server_playlist // jellyfin-fork
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
 import com.metrolist.shared.generated.resources.n_song
@@ -156,7 +157,6 @@ import com.metrolist.shared.generated.resources.restore_failed
 import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
-import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
@@ -1193,7 +1193,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                     selectedDestinationPlaylist = null
                                     destinationType = DesktopDestinationType.SYNCED
                                 },
-                                label = { Text(stringResource(Res.string.youtube_music)) },
+                                label = { Text(stringResource(Res.string.jellyfin_server_playlist)) }, // jellyfin-fork
                             )
                         }
                     }
