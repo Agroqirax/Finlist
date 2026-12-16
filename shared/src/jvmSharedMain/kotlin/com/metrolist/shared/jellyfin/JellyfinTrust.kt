@@ -1,5 +1,6 @@
 package com.metrolist.shared.jellyfin
 
+import com.metrolist.shared.network.platformTrustManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -31,8 +32,9 @@ import javax.net.ssl.X509TrustManager
  * stays with the platform trust manager, which on Android also applies the network security config and user CAs.
  */
 object JellyfinTrust {
-    private val platformTrustManager: X509TrustManager by lazy {
-        TrustManagerFactory
+    // Upstream's platform store (Windows roots on desktop) when there is one, else the JDK or Android default.
+    private val baseTrustManager: X509TrustManager by lazy {
+        platformTrustManager() ?: TrustManagerFactory
             .getInstance(TrustManagerFactory.getDefaultAlgorithm())
             .apply { init(null as KeyStore?) }
             .trustManagers
@@ -40,7 +42,7 @@ object JellyfinTrust {
             .first()
     }
 
-    val trustManager: X509TrustManager by lazy { PinnedTrustManager(platformTrustManager) }
+    val trustManager: X509TrustManager by lazy { PinnedTrustManager(baseTrustManager) }
 
     val sslSocketFactory: SSLSocketFactory by lazy {
         SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), null) }.socketFactory

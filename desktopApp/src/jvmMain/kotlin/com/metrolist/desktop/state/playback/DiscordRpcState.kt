@@ -116,7 +116,8 @@ object DiscordRpcState {
 
     internal fun updateDiscordRpc() {
         if (!Settings.shared.enableDiscordIntegration) return
-        if (!PlayerState.externalReportingEnabled) {
+        val remote = PlayerState.confirmedControllerPlayback
+        if (!PlayerState.externalReportingEnabled && remote == null) {
             DiscordRpcManager.clear()
             return
         }
@@ -126,7 +127,8 @@ object DiscordRpcState {
                 DiscordRpcManager.clear()
                 return
             }
-        val isPlaying = PlayerState.isPlaying
+        val isLoading = remote?.let { !it.ready && it.playbackError == null } ?: PlayerState.isPlaybackLoading
+        val isPlaying = remote?.let { it.playing && it.ready } ?: (!isLoading && PlayerState.isPlaying)
         val labels = labels()
 
         val timestamps =
@@ -140,6 +142,13 @@ object DiscordRpcState {
 
         val artistName = song.artists.joinToString { it.displayName }.ifEmpty { labels.unknownArtist }
         val songTitle = song.title
+        val artist = song.artists.firstOrNull()
+        val artistIcon =
+            if (remote != null) {
+                artist?.let { artistIconCache[it.id ?: it.name] }
+            } else {
+                cachedArtistIcon
+            }
 
         val settings = Settings.shared
         val activity =
@@ -147,7 +156,7 @@ object DiscordRpcState {
                 song = song,
                 artistName = artistName,
                 albumName = song.album?.name,
-                artistThumbnail = (cachedArtistIcon ?: song.artists.firstOrNull()?.thumbnail).takeIf { settings.discordRpcShowArtistIcon },
+                artistThumbnail = (artistIcon ?: artist?.thumbnail).takeIf { settings.discordRpcShowArtistIcon },
                 songTitle = songTitle,
                 startTimestamp = timestamps.start,
                 endTimestamp = timestamps.end,
@@ -183,6 +192,7 @@ object DiscordRpcState {
             songId = song.id,
             isPlaying = isPlaying,
             status = PresenceStatus.Online,
+            isLoading = isLoading,
         )
     }
 }

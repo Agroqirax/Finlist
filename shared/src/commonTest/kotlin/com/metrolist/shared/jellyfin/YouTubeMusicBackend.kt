@@ -85,7 +85,8 @@ class YouTubeMusicBackend(
         token: String,
         isPersonal: Boolean,
         loadAllPages: Boolean,
-    ): Pair<List<HomeSection>, String?> = repository.getHomeSectionsContinuation(token, isPersonal, loadAllPages)
+        visitorData: String?,
+    ): Pair<List<HomeSection>, String?> = repository.getHomeSectionsContinuation(token, isPersonal, loadAllPages, visitorData)
 
     override fun browseUsesLogin(browseId: String?): Boolean = repository.browseUsesLogin(browseId)
 
@@ -99,7 +100,8 @@ class YouTubeMusicBackend(
     override suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean,
-    ): YouTubeDataPage<YTItem> = repository.getBrowseShelfContinuation(token, setLogin)
+        visitorData: String?,
+    ): YouTubeDataPage<YTItem> = repository.getBrowseShelfContinuation(token, setLogin, visitorData)
 
     override suspend fun search(
         query: String,
@@ -117,7 +119,9 @@ class YouTubeMusicBackend(
         continuation: String?,
         recordSearchHistory: Boolean,
         allowOfflineFallback: Boolean,
-    ): SearchResultPage = repository.searchFiltered(query, filter, continuation, recordSearchHistory, allowOfflineFallback)
+        applyContentFilters: Boolean,
+    ): SearchResultPage =
+        repository.searchFiltered(query, filter, continuation, recordSearchHistory, allowOfflineFallback, applyContentFilters)
 
     override suspend fun getSearchSuggestions(query: String): SearchSuggestions? = repository.getSearchSuggestions(query)
 
@@ -133,7 +137,10 @@ class YouTubeMusicBackend(
         session: InnerTube.SessionSnapshot,
     ) = repository.removeSearchHistoryItems(feedbackTokens, session)
 
-    override suspend fun clearSearchHistory(initialFeedbackTokens: List<String>) = repository.clearSearchHistory(initialFeedbackTokens)
+    override suspend fun clearSearchHistory(
+        initialFeedbackTokens: List<String>,
+        onProgress: (Int) -> Unit,
+    ) = repository.clearSearchHistory(initialFeedbackTokens, onProgress)
 
     override suspend fun getSongMetadata(videoId: String): SongItem? = repository.getSongMetadata(videoId)
 
@@ -152,6 +159,10 @@ class YouTubeMusicBackend(
         videoId: String,
         params: String?,
     ): MusicVideoCounterpart? = repository.getMusicVideoCounterpart(videoId, params)
+
+    override fun clearCounterpartCache() = repository.clearCounterpartCache()
+
+    override fun evictCounterpartCache(videoId: String) = repository.evictCounterpartCache(videoId)
 
     override suspend fun likeVideo(videoId: String): Boolean = repository.likeVideo(videoId)
 
@@ -311,7 +322,34 @@ class YouTubeMusicBackend(
     override suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
-    ): Result<Unit> = repository.addPlaylistToPlaylist(playlistId, sourcePlaylistId)
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> = repository.addPlaylistToPlaylist(playlistId, sourcePlaylistId, session)
+
+    override fun cachedPlaylistMembership(
+        playlistId: String,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): CachedPlaylistMembership? =
+        repository.cachedPlaylistMembership(playlistId, session)?.let { CachedPlaylistMembership(it.ids, it.complete) }
+
+    override fun checkPlaylistSession(session: YouTubeRepository.PlaybackTrackingSession) = repository.checkPlaylistSession(session)
+
+    override suspend fun playlistSongCounts(playlistId: String): Map<String, Int> = repository.playlistSongCounts(playlistId)
+
+    override suspend fun addToPlaylistLocked(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> = repository.addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
+
+    override suspend fun addPlaylistBatchLocked(
+        playlistId: String,
+        videoIds: List<String>,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> = repository.addPlaylistBatchLocked(playlistId, videoIds, allowDuplicate, notifyChange, session)
 
     override suspend fun removePlaylistSongs(
         playlistId: String,

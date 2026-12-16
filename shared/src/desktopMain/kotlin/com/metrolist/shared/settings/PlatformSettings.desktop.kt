@@ -10,6 +10,8 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.SonosphereTokenKey
+import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
@@ -44,7 +46,7 @@ import java.util.prefs.Preferences
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 private const val APP_DIR_NAME = "metrolist"
 private const val SETTINGS_FILE_NAME = "settings.properties"
@@ -58,7 +60,7 @@ private const val MAC_GCM_NONCE_BYTES = 12
 private val MAC_ENCRYPTED_FILE_MAGIC = byteArrayOf(0x4d, 0x4c, 0x53, 0x4b, 0x31)
 private const val LEGACY_PREFERENCES_MIGRATED = "desktopLegacyPreferencesMigrated"
 private const val LEGACY_SECRET_CLEANUP_V2 = "desktopLegacySecretCleanupV2"
-private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultDisabledV1"
+private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultEnabledV1"
 
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
@@ -76,6 +78,8 @@ private val secretKeys =
         "lastFmSession",
         "spotifySession",
         "listenBrainzToken",
+        SonosphereTokenKey,
+        TealAppPasswordKey,
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,
@@ -105,7 +109,7 @@ fun flushDesktopSettings() {
     desktopSettings?.flush()
 }
 
-internal actual fun defaultKmpSettings(): KmpSettings {
+internal actual fun defaultMultiplatformSettings(): MultiplatformSettings {
     val configDir =
         File(XdgUtils.getXdgConfigHome(), APP_DIR_NAME).apply {
             mkdirs()
@@ -239,7 +243,7 @@ internal class DesktopFileSettings(
     private val settingsFile: File,
     private val publicProperties: Properties,
     private var secretStore: SecretStore,
-) : KmpSettings,
+) : MultiplatformSettings,
     BatchSettings,
     FlushableSettings,
     DeferredSecretMigrationSettings {
@@ -607,7 +611,7 @@ private fun migrateLegacyPreferences(
 
         for (node in legacyNodes) {
             for (alias in legacySecretAliases.values.flatten()) {
-                runCatching { node.remove(alias) }
+                val _ = runCatching { node.remove(alias) }
             }
             run { node.flush() }
         }
@@ -625,7 +629,7 @@ private fun migrateLegacyPreferences(
     }
 
     if (!publicProperties.getProperty(AUTO_CACHE_DEFAULT_MIGRATION).toBoolean()) {
-        publicProperties.setProperty("songCacheEnabled", false.toString())
+        publicProperties.setProperty("songCacheEnabled", true.toString())
         publicProperties.setProperty(AUTO_CACHE_DEFAULT_MIGRATION, true.toString())
     }
 

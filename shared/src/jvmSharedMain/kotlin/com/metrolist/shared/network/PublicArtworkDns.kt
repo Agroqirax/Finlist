@@ -19,14 +19,14 @@ internal fun artworkAddresses(
             isJellyfinServerHost(host) // jellyfin-fork: the user's own server may live on the LAN
     // VPN DNS can map official CDN hosts to private addresses. HTTPS still verifies their certificates.
     if (addresses.isEmpty() ||
-        (!isYouTubeArtworkHost && addresses.any { !it.isPublicArtworkAddress() })
+        (!isYouTubeArtworkHost && addresses.any { !it.isPublicAddress() })
     ) {
         throw UnknownHostException("Artwork host does not resolve exclusively to public addresses")
     }
     return addresses
 }
 
-internal fun InetAddress.isPublicArtworkAddress(): Boolean {
+internal fun InetAddress.isPublicAddress(): Boolean {
     if (isAnyLocalAddress || isLoopbackAddress || isLinkLocalAddress || isSiteLocalAddress || isMulticastAddress) {
         return false
     }

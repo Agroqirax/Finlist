@@ -60,6 +60,7 @@ import com.metrolist.shared.model.SearchSummary
 import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.state.GlobalYouTube
@@ -293,6 +294,7 @@ class JellyfinBackend(
         token: String,
         isPersonal: Boolean,
         loadAllPages: Boolean,
+        visitorData: String?,
     ): Pair<List<HomeSection>, String?> = emptyList<HomeSection>() to null
 
     override fun browseUsesLogin(browseId: String?): Boolean = false
@@ -418,6 +420,7 @@ class JellyfinBackend(
     override suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean,
+        visitorData: String?,
     ): YouTubeDataPage<YTItem> {
         val (list, start) =
             token
@@ -485,6 +488,7 @@ class JellyfinBackend(
         continuation: String?,
         recordSearchHistory: Boolean,
         allowOfflineFallback: Boolean,
+        applyContentFilters: Boolean,
     ): SearchResultPage {
         val type = filter.jellyfinType() ?: return SearchResultPage(emptyList())
         val start = continuation?.toIntOrNull() ?: 0
@@ -542,7 +546,10 @@ class JellyfinBackend(
         session: InnerTube.SessionSnapshot,
     ) = Unit
 
-    override suspend fun clearSearchHistory(initialFeedbackTokens: List<String>) = Unit
+    override suspend fun clearSearchHistory(
+        initialFeedbackTokens: List<String>,
+        onProgress: (Int) -> Unit,
+    ) = Unit
 
     // Songs
 
@@ -578,6 +585,10 @@ class JellyfinBackend(
         videoId: String,
         params: String?,
     ): MusicVideoCounterpart? = null
+
+    override fun clearCounterpartCache() = Unit
+
+    override fun evictCounterpartCache(videoId: String) = Unit
 
     private suspend fun setFavorite(
         id: String,
@@ -1102,12 +1113,51 @@ class JellyfinBackend(
     override suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
+        session: YouTubeRepository.PlaybackTrackingSession,
     ): Result<Unit> =
         result {
             val ids = loadPlaylistPage(sourcePlaylistId).songs.map { it.id }
             ids.chunked(ADD_BATCH).forEach { batch ->
                 api.post("Playlists/${playlistId.jellyfinId()}/Items", mapOf("ids" to batch.joinToString(","), "userId" to api.userId))
             }
+        }
+
+    // The server holds no cache to consult, so the background save reads membership from the database.
+    override fun cachedPlaylistMembership(
+        playlistId: String,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): CachedPlaylistMembership? = null
+
+    // A Jellyfin session never changes account in place: signing out restarts the app.
+    override fun checkPlaylistSession(session: YouTubeRepository.PlaybackTrackingSession) = Unit
+
+    override suspend fun playlistSongCounts(playlistId: String): Map<String, Int> =
+        playlistEntries(playlistId).filter { it.item.type == JellyfinTypes.AUDIO }.groupingBy { it.item.id }.eachCount()
+
+    override suspend fun addToPlaylistLocked(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> = addToPlaylist(playlistId, videoId, allowDuplicate, notifyChange, session)
+
+    override suspend fun addPlaylistBatchLocked(
+        playlistId: String,
+        videoIds: List<String>,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> =
+        result {
+            if (!allowDuplicate) {
+                val present = playlistSongCounts(playlistId)
+                if (videoIds.any { it in present }) throw PlaylistSongAlreadyPresentException()
+            }
+            videoIds.chunked(ADD_BATCH).forEach { batch ->
+                api.post("Playlists/${playlistId.jellyfinId()}/Items", mapOf("ids" to batch.joinToString(","), "userId" to api.userId))
+            }
+            if (notifyChange) PlaylistChanges.notifyChanged(playlistId)
         }
 
     // Pairs are (song id, entry key). Jellyfin's remove drops every copy of an entry and its move takes the first, so a

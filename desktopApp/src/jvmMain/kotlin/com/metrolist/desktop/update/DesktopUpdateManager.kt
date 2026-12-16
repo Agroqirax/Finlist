@@ -309,7 +309,7 @@ data class GitHubDesktopRelease(
                 asset.state == "uploaded" &&
                     when {
                         OsUtil.isWindows -> asset.name.endsWith("-windows.zip")
-                        OsUtil.isMac -> asset.name.contains("-macos", ignoreCase = true)
+                        OsUtil.isMac -> asset.name.endsWith("-macos-${desktopArchitecture()}.dmg", ignoreCase = true)
                         else -> asset.name.endsWith("-linux-${desktopArchitecture()}.AppImage")
                     }
             }

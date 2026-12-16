@@ -15,6 +15,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.shared.api.PlaylistNotFoundException
+import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
@@ -790,6 +791,24 @@ object PlaylistAlbumState {
         }
     }
 
+    suspend fun getPlaylistSuggestions(): YouTubeRepository.PlaylistSuggestions? {
+        val id = selectedPlaylistId ?: return null
+        return withContext(Dispatchers.IO) {
+            val remoteId =
+                database.dao().findPlaylistEntity(id)?.browseId
+                    ?: id.takeUnless { it.startsWith("LP") }
+                    ?: return@withContext null
+            try {
+                GlobalYouTubeRepository.instance.getPlaylistSuggestions(remoteId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                YtLogger.e("PlaylistSuggestions", "Playlist suggestions failed type=${error::class.simpleName}")
+                null
+            }
+        }
+    }
+
     fun addSong(
         song: SongItem,
         allowDuplicate: Boolean,
@@ -822,13 +841,22 @@ object PlaylistAlbumState {
     }
 
     fun playAlbum(albumId: String) {
+        val generation = PlayerState.reserveExplicitPlaybackGeneration()
+        val replacementGeneration = PlayerState.playbackReplacementGeneration
         AppState.scope.launch(Dispatchers.IO) {
             try {
                 val albumPage = GlobalYouTubeRepository.instance.getAlbum(albumId)
                 val songs = albumPage?.songs ?: emptyList()
                 if (songs.isNotEmpty()) {
                     withContext(Dispatchers.Main) {
-                        PlayerState.playTrack(songs.first(), songs)
+                        if (generation == PlayerState.explicitPlaybackGeneration) {
+                            PlayerState.playTrack(
+                                songs.first(),
+                                songs,
+                                advanceGeneration = false,
+                                expectedReplacementGeneration = replacementGeneration,
+                            )
+                        }
                     }
                 }
             } catch (e: Exception) {

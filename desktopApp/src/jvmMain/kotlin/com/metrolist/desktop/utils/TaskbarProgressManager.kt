@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -80,7 +81,7 @@ internal object TaskbarProgressManager {
                                 snapshotFlow {
                                     Triple(PlayerState.currentTrack, PlayerState.isPlaying, PlayerState.isPlaybackLoading)
                                 },
-                                PlayerState.playbackPosition,
+                                PlayerState.playbackPosition.map { it / 1000L * 1000L }.distinctUntilChanged(),
                                 PlayerState.playbackDuration,
                                 refreshTrigger,
                             ) { (track, isPlaying, isLoading), posMs, durMs, refreshSeq ->
@@ -132,7 +133,11 @@ internal object TaskbarProgressManager {
         if (OsUtil.isWindows) {
             applyOnWindowsExecutor(hwnd, update, stateChanged)
         } else {
-            withContext(Dispatchers.IO) { applyNative(0L, update, stateChanged) }
+            withContext(Dispatchers.IO) {
+                applyNative(0L, update, stateChanged).also {
+                    if (OsUtil.isMac && update.state == State.NO_PROGRESS) MacDockIcon.restore()
+                }
+            }
         }
 
     private suspend fun applyOnWindowsExecutor(

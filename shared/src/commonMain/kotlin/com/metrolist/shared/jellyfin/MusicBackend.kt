@@ -41,6 +41,12 @@ data class LikeBatchResult(
     val succeededIds: List<String>,
 )
 
+/** Mirrors the parts of upstream's internal `PlaylistMembership` that PlaylistSave reads. */
+data class CachedPlaylistMembership(
+    val ids: Set<String>,
+    val complete: Boolean,
+)
+
 /**
  * The music source behind `GlobalYouTubeRepository.instance`: the members of [YouTubeRepository] that the app calls,
  * with the same signatures so call sites stay untouched. When upstream starts calling another repository member,
@@ -87,6 +93,7 @@ interface MusicBackend {
         token: String,
         isPersonal: Boolean = false,
         loadAllPages: Boolean = true,
+        visitorData: String? = null,
     ): Pair<List<HomeSection>, String?>
 
     fun browseUsesLogin(browseId: String?): Boolean
@@ -101,6 +108,7 @@ interface MusicBackend {
     suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean = true,
+        visitorData: String? = null,
     ): YouTubeDataPage<YTItem>
 
     // Search
@@ -121,6 +129,7 @@ interface MusicBackend {
         continuation: String? = null,
         recordSearchHistory: Boolean = false,
         allowOfflineFallback: Boolean = true,
+        applyContentFilters: Boolean = true,
     ): SearchResultPage
 
     suspend fun getSearchSuggestions(query: String): SearchSuggestions?
@@ -136,7 +145,10 @@ interface MusicBackend {
         session: InnerTube.SessionSnapshot,
     )
 
-    suspend fun clearSearchHistory(initialFeedbackTokens: List<String>)
+    suspend fun clearSearchHistory(
+        initialFeedbackTokens: List<String>,
+        onProgress: (Int) -> Unit = {},
+    )
 
     // Songs
 
@@ -157,6 +169,10 @@ interface MusicBackend {
         videoId: String,
         params: String? = null,
     ): MusicVideoCounterpart?
+
+    fun clearCounterpartCache()
+
+    fun evictCounterpartCache(videoId: String)
 
     suspend fun likeVideo(videoId: String): Boolean
 
@@ -324,6 +340,37 @@ interface MusicBackend {
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
+        session: YouTubeRepository.PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit>
+
+    /** Upstream's background playlist save: membership it already knows, or null to read the database instead. */
+    fun cachedPlaylistMembership(
+        playlistId: String,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): CachedPlaylistMembership?
+
+    /** Throws when [session] no longer belongs to the signed-in account, so a queued edit can't reach another one. */
+    fun checkPlaylistSession(session: YouTubeRepository.PlaybackTrackingSession)
+
+    /** How many times each song id appears in the remote playlist. */
+    suspend fun playlistSongCounts(playlistId: String): Map<String, Int>
+
+    /** [addToPlaylist] for callers already holding `playlistAddMutex`. */
+    suspend fun addToPlaylistLocked(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit>
+
+    /** Adds [videoIds] in order, for callers already holding `playlistAddMutex`. */
+    suspend fun addPlaylistBatchLocked(
+        playlistId: String,
+        videoIds: List<String>,
+        allowDuplicate: Boolean = true,
+        notifyChange: Boolean = false,
+        session: YouTubeRepository.PlaybackTrackingSession,
     ): Result<Unit>
 
     suspend fun removePlaylistSongs(
