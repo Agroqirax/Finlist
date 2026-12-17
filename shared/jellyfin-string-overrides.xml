@@ -40,6 +40,8 @@
     <!-- Import -->
     <string name="import_error_unsupported_playlist_entries">This playlist contains local files or direct URLs that Android cannot access. Import a CSV file or a song list instead.</string>
     <string name="import_error_youtube_dedicated_flow">YouTube Music playlists can't be imported from a link. Export the playlist as a CSV file, or paste its song list, and import that instead.</string>
+    <string name="csv_url_column">Jellyfin link or ID</string>
+    <string name="csv_mapping_hint">Choose a title or Jellyfin link column. Artist and album are optional. Use a different column for each field.</string>
 
     <!-- Other features -->
     <string name="player_canvas_desc">Play Spotify Canvas and Apple Music videos behind the expanded player when available. Uses more storage and mobile data.</string>

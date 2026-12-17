@@ -44,8 +44,6 @@ devtools_playback_sabr_clients_description Developer tools for YouTube streaming
 canvas_source_youtube_music_video The canvas source list hides this option.
 youtube_playlists Android Auto folder that JellyfinAutomotive hides.
 clearing_search_history_progress Counts YouTube removals; JellyfinBackend.clearSearchHistory reports none.
-csv_mapping_hint Phase 5: the CSV import rework decides what the URL column means.
-csv_url_column Phase 5: the CSV import rework decides what the URL column means.
 delete_upload YouTube uploads; the uploaded playlist is hidden.
 delete_upload_question YouTube uploads; the uploaded playlist is hidden.
 upload YouTube uploads; the uploaded playlist is hidden.

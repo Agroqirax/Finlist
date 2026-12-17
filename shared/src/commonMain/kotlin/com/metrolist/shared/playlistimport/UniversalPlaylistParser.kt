@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.jellyfin.jellyfinItemIdIn
 import io.ktor.http.Url
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -366,6 +367,7 @@ object UniversalPlaylistParser {
 
     internal fun extractVideoId(input: String): String? {
         if (input.isBlank()) return null
+        jellyfinItemIdIn(input)?.let { return it } // jellyfin-fork: Finlist's exports link items in Jellyfin's web client
         return extractYouTubeUrlVideoId(input) ?: input.takeIf { it.matches(bareYoutubeIdRegex) }
     }
 

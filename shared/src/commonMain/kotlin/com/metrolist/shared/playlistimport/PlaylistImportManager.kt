@@ -19,6 +19,7 @@ import com.metrolist.shared.generated.resources.imported_playlist
 import com.metrolist.shared.generated.resources.jellyfin_import_youtube_unsupported
 import com.metrolist.shared.jellyfin.JellyfinBackend
 import com.metrolist.shared.jellyfin.MusicBackend
+import com.metrolist.shared.jellyfin.versionlessImportMatch
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
@@ -750,6 +751,7 @@ class PlaylistImportManager(
                             track.durationSeconds?.let { duration -> song.duration?.let { abs(duration - it) } } ?: Long.MAX_VALUE
                         },
                 ).firstOrNull()
+                ?: versionlessImportMatch(track, candidates, ::bestTrackMatch) // jellyfin-fork: tags rarely carry "- 2011 Remaster"
         }
 
         internal fun resolutionSearchQuery(track: CsvTrack): String? {

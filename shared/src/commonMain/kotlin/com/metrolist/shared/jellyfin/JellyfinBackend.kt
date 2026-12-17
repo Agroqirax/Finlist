@@ -510,17 +510,21 @@ class JellyfinBackend(
     /**
      * Jellyfin's searchTerm matches item names only, so upstream's "title artist album" import query finds nothing.
      * Imports search the title alone and leave the artist to `bestTrackMatch`; the second query drops a trailing
-     * "(feat. …)", "[Remastered]" or "feat. …" that the server's copy may not carry.
+     * "(feat. …)", "[Remastered]", "feat. …" or " - 2011 Remaster" that the server's copy may not carry. A row with
+     * only an item link gets one blank query, so the import still looks the id up first and then finds nothing.
      */
     internal fun importSearchQueries(track: CsvTrack): List<String> {
         if (PlaylistImportManager.resolutionSearchQuery(track) == null) return emptyList()
         val title = track.title.trim()
-        return listOf(title, title.replace(IMPORT_TITLE_SUFFIX, "").trim()).filter(String::isNotBlank).distinct()
+        return listOf(title, title.replace(IMPORT_TITLE_SUFFIX, "").withoutVersionLabels())
+            .filter(String::isNotBlank)
+            .distinct()
+            .ifEmpty { listOfNotNull(track.videoId?.let { "" }) }
     }
 
     /** Unlike [searchFiltered], this throws on server errors so the import retries instead of reporting no match. */
     internal suspend fun importCandidates(query: String): List<SongItem> =
-        songs(mapOf("searchTerm" to query, "limit" to IMPORT_CANDIDATE_LIMIT))
+        if (query.isBlank()) emptyList() else songs(mapOf("searchTerm" to query, "limit" to IMPORT_CANDIDATE_LIMIT))
 
     override suspend fun getSearchSuggestions(query: String): SearchSuggestions? =
         orDefault(null) {

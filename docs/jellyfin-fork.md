@@ -6,8 +6,8 @@ small. This page covers the rules for fork code, the product decisions behind th
 
 ## Product decisions
 
-The cleanup plan in `FINLIST_SPEC.md` is still bringing the app in line with some of these, notably the import
-matching.
+The cleanup plan in `FINLIST_SPEC.md` is still bringing the app in line with some of these, notably the releases
+and the updater.
 
 - Jellyfin is the only music source. The UI never mentions YouTube. YouTube Music code stays in the tree, dormant.
 - Signing in is required: Jellyfin has no anonymous mode. Once signed in, the app works from cache and downloads
@@ -17,7 +17,14 @@ matching.
 - One server and user at a time.
 - Direct play. The server transcodes only when the device can't decode the file. No quality settings.
 - Search uses the server only, like upstream. Playlist import searches the server for the title, then for the title
-  without featuring credits and version suffixes, and matches each result set against the matching title.
+  without featuring credits and version labels. Upstream's matcher checks title, artist and duration; when it finds
+  nothing, it tries again with version labels (" - 2011 Remaster", "(Mono)", "Radio Edit") removed from both sides
+  (`JellyfinImportMatching`). Imports read Jellyfin item links and ids, which Finlist's exports write; YouTube links
+  aren't looked up.
+- Collabs: Finlist shows every artist the server lists and doesn't split artist strings. Picard writes a collab as
+  one display string in the standard artist tag ("Sia feat. David Guetta"), which Jellyfin makes one artist of, and
+  as separate values in `ARTISTS`. In m4a files Jellyfin reads only the first of those values, so its library option
+  to prefer `ARTISTS` drops the guest. A server-side fix depends on how the files are tagged, not on Finlist.
 - Listen Together uses upstream's relay. Item ids on the wire carry a hash of the server id
   (`JellyfinListenTogether`), so guests on another server leave the room.
 - Android is the main target. Desktop must keep compiling and working. iOS is unsupported.
