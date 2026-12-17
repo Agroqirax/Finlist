@@ -87,7 +87,9 @@ so the call sites stay untouched. When upstream starts calling a new member, the
 2. Merge (don't rebase): `git merge upstream/main`.
 3. Resolve conflicts. In each conflicted file, `git grep -n jellyfin-fork -- <file>` lists the hooks. Take upstream's
    version, then re-apply each hook. If upstream rewrote the code around a hook, find the new equivalent spot or a
-   better seam instead of forcing the old edit back in.
+   better seam instead of forcing the old edit back in. `README.md` and the English fastlane `title.txt`,
+   `short_description.txt` and `full_description.txt` are Finlist's own: keep ours (`git checkout --ours <file>`) and
+   carry over only facts that still apply, such as a new feature.
 4. If step 1 listed icon files, run `python3 scripts/jellyfin-icons/run.py` (about six minutes on one core) and check
    `build/jellyfin-icons/launchers.png`.
 5. Look for new code that bypasses the fork's guards:
@@ -97,10 +99,16 @@ so the call sites stay untouched. When upstream starts calling a new member, the
    - HTTP: `git grep -nE 'OkHttpClient\(\)|DefaultHttpDataSource\.Factory\(\)' -- '*.kt'` and check any new hit
      outside YouTube-only code.
    - Backup and restore: new preferences or Speed Dial data that could bring YouTube-only state back.
-6. Build Android (`./gradlew :androidApp:assembleStandardDebug`), then run ktlint and compile desktop
-   (`./gradlew :androidApp:ktlintCheck :shared:ktlintCheck :desktopApp:compileKotlinJvm`). Run them one after the
-   other: in one run, `:shared:ktlintCheck` makes Gradle compile `:shared` for Android and desktop at the same time,
-   which runs the 4 GB daemon out of memory.
+6. Build and check, one Gradle run at a time:
+
+   ```sh
+   ./gradlew :androidApp:assembleStandardDebug
+   ./gradlew :androidApp:ktlintCheck :shared:ktlintCheck
+   ./gradlew :desktopApp:compileKotlinJvm
+   ```
+
+   Don't combine them. `:shared:ktlintCheck` compiles `:shared` for desktop as well, and a desktop compile in the
+   same run then runs the 4 GB daemon out of memory and stalls for hours.
 7. Run the smoke test below on a device.
 
 ## Smoke test

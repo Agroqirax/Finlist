@@ -1,1 +1,1 @@
-A multi-platform Material Design YouTube Music client
+A Material Design music player for your Jellyfin server, based on Metrolist

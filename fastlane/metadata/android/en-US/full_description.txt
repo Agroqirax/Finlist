@@ -1,16 +1,15 @@
-- Blazingly fast interruption-free YouTube Music playback
-- YouTube Music login support, logged-out users can also enjoy the app
-- Material 3 Expressive design
-- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
-- No ads
-- Listen Together with other people online in real-time
-- Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
-- Importing backups/playlists from 30+ other clients and 6 different services
-- Music recognition thru Shazam
-- Fast custom lyrics provider, lyrics translations and romanization
-- Translations in over 15 languages
-- Video playback support
-- Extensive content filtering options
-- Canvas from Apple Music, Spotify, and YouTube Music
-- Multiple player, thumbnail, miniplayer, and background types to choose from
-- ... and much more!
+Finlist plays the music on your own Jellyfin server. It is a fork of Metrolist that keeps Metrolist's player, library and design and swaps YouTube Music for your server. A Jellyfin server and an account on it are required.
+
+- Your Jellyfin music library: songs, albums, artists and playlists, with search across the server
+- Direct play of your files; the server only transcodes when the device can't play a format
+- Home with recently added music, most played songs, music to rediscover and your genres, plus instant mixes
+- Favourites and playlists in sync with the server: create, edit, reorder and share playlists
+- Downloads and an audio cache for offline listening; plays made offline are reported once you're back
+- Lyrics from your server or online providers, with optional translation
+- Playlist import from Spotify, CSV and M3U files or a pasted song list, matched against your library
+- Last.fm and ListenBrainz scrobbling, Discord Rich Presence
+- Casting to Google Cast, FCast and DLNA devices, and Android Auto
+- Listen Together with friends on the same server, and Device Connect between your own devices
+- Listening statistics, sleep timer, equalizer, crossfade, and Metrolist's player styles and themes
+
+Finlist is an independent project, not affiliated with or endorsed by the Jellyfin project or MetrolistGroup.
