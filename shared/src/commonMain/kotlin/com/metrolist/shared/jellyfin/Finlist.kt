@@ -13,4 +13,5 @@ object Finlist {
     const val REPOSITORY_API_URL = "https://api.github.com/repos/$REPOSITORY"
     const val ISSUES_URL = "$REPOSITORY_URL/issues"
     const val PRIVACY_URL = "$REPOSITORY_URL/blob/main/PRIVACY.md"
+    const val LICENSE_URL = "$REPOSITORY_URL/blob/main/LICENSE"
 }

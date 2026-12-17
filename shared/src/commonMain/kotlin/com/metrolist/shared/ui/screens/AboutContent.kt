@@ -247,10 +247,10 @@ val aboutCommunityLinks: List<AboutCommunityLink> =
         AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
         AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
         AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, Finlist.REPOSITORY_URL), // jellyfin-fork
-    )
+    ).filter { it.kind == AboutCommunityLinkKind.REPOSITORY } // jellyfin-fork: the chats are Metrolist's community
 
 val aboutLicenseLink: AboutCommunityLink =
-    AboutCommunityLink(AboutCommunityLinkKind.LICENSE, "https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE")
+    AboutCommunityLink(AboutCommunityLinkKind.LICENSE, Finlist.LICENSE_URL) // jellyfin-fork
 
 data class AboutScreenText(
     val title: String,
