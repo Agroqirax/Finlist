@@ -983,12 +983,16 @@ class JellyfinBackend(
 
     override fun canManagePlaylists(): Boolean = api.isLoggedIn
 
+    /**
+     * No defaults: the client's JSON leaves out properties at their default value, and the server's own defaults differ.
+     * Jellyfin makes a playlist public unless the request says otherwise; its web client makes them private.
+     */
     @Serializable
     private data class CreatePlaylist(
         @SerialName("Name") val name: String,
         @SerialName("UserId") val userId: String,
-        @SerialName("MediaType") val mediaType: String = "Audio",
-        @SerialName("Ids") val ids: List<String> = emptyList(),
+        @SerialName("MediaType") val mediaType: String,
+        @SerialName("IsPublic") val isPublic: Boolean,
     )
 
     @Serializable
@@ -1021,7 +1025,8 @@ class JellyfinBackend(
 
     override suspend fun createPlaylist(title: String): Result<String> =
         try {
-            Result.success(api.postJsonForResult<CreatePlaylist, CreatedPlaylist>("Playlists", CreatePlaylist(title, api.userId)).id)
+            val request = CreatePlaylist(title, api.userId, mediaType = "Audio", isPublic = false)
+            Result.success(api.postJsonForResult<CreatePlaylist, CreatedPlaylist>("Playlists", request).id)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
