@@ -7,6 +7,13 @@ import com.metrolist.shared.settings.Settings
 object JellyfinAccount {
     val isSignedIn: Boolean get() = Jellyfin.api.isLoggedIn
 
+    /**
+     * Whether this install belongs to a Jellyfin user. Unlike [isSignedIn] this stays true when the server stops
+     * accepting the token, so the app keeps working from cache until the user signs in again; only signing out clears it.
+     */
+    val hasAccount: Boolean
+        get() = Settings.shared.run { jellyfinServerUrl.isNotBlank() && jellyfinUserId.isNotBlank() }
+
     val name: String get() = if (isSignedIn) Jellyfin.api.userName else ""
 
     val serverName: String

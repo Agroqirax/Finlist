@@ -171,6 +171,7 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.jellyfin.rememberLocalNetworkPermission // jellyfin-fork
+import com.metrolist.android.jellyfin.restartForJellyfinAccount
 import com.metrolist.android.jellyfin.signOutOfJellyfinAndRestart // jellyfin-fork
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
@@ -1037,7 +1038,7 @@ fun MetrolistApp(
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
-                                coroutineScope.launch { context.signOutOfJellyfinAndRestart() } // jellyfin-fork
+                                coroutineScope.launch { context.signOutOfJellyfinAndRestart(playerConnection) } // jellyfin-fork
                             },
                         )
                     }
@@ -2660,9 +2661,11 @@ fun getEntryProvider(
             // jellyfin-fork: every sign-in entry point opens the Jellyfin account screen instead of YouTube login.
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
+            val playerConnection = LocalPlayerConnection.current
             JellyfinAccountScreen(
                 onNavigateBack = { navigator.goBack() },
-                onSignOut = { scope.launch { context.signOutOfJellyfinAndRestart() } },
+                onSignOut = { scope.launch { context.signOutOfJellyfinAndRestart(playerConnection) } },
+                onSignedIn = context::restartForJellyfinAccount,
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
             )
         }

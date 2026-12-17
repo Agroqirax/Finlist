@@ -324,7 +324,8 @@ fun SongDetailsContent(
             listOf(
                 Triple(stringResource(Res.string.statistics), MetrolistIcons.Outlined.BarChart, statistics),
                 Triple(stringResource(Res.string.details), MetrolistIcons.Outlined.Info, details),
-                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, jellyfinInformation ?: information), // jellyfin-fork
+                // jellyfin-fork: prefer the Jellyfin item's details
+                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, jellyfinInformation ?: information),
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {

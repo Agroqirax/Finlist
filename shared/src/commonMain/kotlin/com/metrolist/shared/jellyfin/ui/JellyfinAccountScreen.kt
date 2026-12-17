@@ -70,12 +70,18 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Takes the place of upstream's YouTube login screen: Jellyfin sign-in while signed out, the account and sign-out while
  * signed in. [onSignOut] runs the platform's sign-out, which restarts the app as upstream does after a logout.
+ *
+ * [onSignedIn] runs once a sign-in started here succeeds; by default it leaves the screen. Without [onNavigateBack] it
+ * is the sign-in gate shown before the app while the install has no account, and the platform replaces it with the app.
+ * Inside the app, Android restarts instead: Jellyfin sign-ins don't change the session that upstream's screens reload
+ * on, so nothing loaded with the expired or previous session would refresh by itself.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun JellyfinAccountScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
     onSignOut: () -> Unit,
+    onSignedIn: () -> Unit = { onNavigateBack?.invoke() },
     bottomContentPadding: Dp = 0.dp,
 ) {
     val scope = rememberCoroutineScope()
@@ -84,9 +90,8 @@ fun JellyfinAccountScreen(
     val openedSignedIn = remember { signedIn }
     var confirmSignOut by remember { mutableStateOf(false) }
 
-    // Like upstream's login screen, leave once a sign-in started here succeeds.
     LaunchedEffect(signedIn) {
-        if (signedIn && !openedSignedIn) onNavigateBack()
+        if (signedIn && !openedSignedIn) onSignedIn()
     }
 
     Scaffold(
@@ -95,8 +100,10 @@ fun JellyfinAccountScreen(
             LargeTopAppBar(
                 title = { Text(stringResource(if (signedIn) Res.string.jellyfin_account else Res.string.jellyfin_sign_in)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    if (onNavigateBack != null) {
+                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        }
                     }
                 },
             )
