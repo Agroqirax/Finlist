@@ -3,20 +3,26 @@
 import re
 import subprocess
 
-from glyph import NEW, WIDTH, fmt
+from glyph import BOTTOM, NEW, TIP, TOP, WIDTH, fmt
 from vectors import G1024, replace_once
 
 NODPI = "androidApp/src/main/res/drawable-nodpi"
 
+
 # Train: the metro-map drawing of the glyph. The flag, its ring and the stem keep their places; the diamond becomes a
-# loop through the triangle's three stations, and the top-left trail runs into the apex instead of the diamond's open
-# end. Vertices follow the glyph's triangle at scale 22 and offset 182,151, the original drawing's placement.
-APEX, LEFT, RIGHT = (391, 426), (226, 767), (556, 767)
-LINE = f"M759 411L556 208V{RIGHT[1]}L{APEX[0]} {APEX[1]}L{LEFT[0]} {LEFT[1]}H{RIGHT[0]}"
-STATIONS = [(556, 208), RIGHT, APEX, LEFT]
+# loop through the triangle's three stations, and the top-left trail runs into the left tip instead of the diamond's
+# open end. Vertices follow the glyph's triangle at scale 22 and offset 182,151, the original drawing's
+# placement.
+def _train(point):
+    return round(point[0] * 22 + 182), round(point[1] * 22 + 151)
+
+
+TRAIN_TOP, TRAIN_TIP, TRAIN_BOTTOM = _train(TOP), _train(TIP), _train(BOTTOM)
+LINE = f"M759 411L556 208V{TRAIN_BOTTOM[1]}L{TRAIN_TIP[0]} {TRAIN_TIP[1]}L{TRAIN_TOP[0]} {TRAIN_TOP[1]}"
+STATIONS = [(556, 208), TRAIN_TOP, TRAIN_TIP, TRAIN_BOTTOM]
 # The old trail stopped 35.869 short of its station along the diagonal; keep that.
-TRAIL_END = (APEX[0] - 35.869, APEX[1] - 35.869)
-TRAIL_START_Y = APEX[1] - APEX[0]
+TRAIL_END = (TRAIN_TIP[0] - 35.869, TRAIN_TIP[1] - 35.869)
+TRAIL_START_Y = TRAIN_TIP[1] - TRAIN_TIP[0]
 DX, DY = TRAIL_END[0] - 360.131, TRAIL_END[1] - 459.131
 
 
@@ -33,7 +39,7 @@ def render_webp(svg, dest):
 def run(src, dest, work):
     # Gradient: the outline fill becomes a stroke of the same paint. The filter region keeps the original's margins
     # around the glyph (15 left, 25 right, 35 below for the drop shadow) on the new bounding box
-    # 194.25,185 - 829.25,817.
+    # 227.5,185 - 829.25,816.75.
     path = fmt(NEW, **G1024, digits=2)
     for theme in ("dark", "light"):
         for layer in ("foreground", "full"):
@@ -45,7 +51,7 @@ def run(src, dest, work):
             )
             text = replace_once(
                 r'(<filter id="filter0_di_\w+") x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*"',
-                r'\1 x="179.25" y="179.415" width="675" height="672.585"',
+                r'\1 x="212.5" y="179.415" width="641.75" height="672.335"',
                 text,
             )
             (dest / rel).write_text(text)

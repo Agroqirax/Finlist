@@ -10,7 +10,7 @@
         android:translateY="8.0">
         <path
             android:fillColor="#00000000"
-            android:pathData="M17,28L10.4,14.36A1,1 0 0,0 8.6,14.36L2.695,26.564A1,1 0 0,0 3.595,28L16,28A1,1 0 0,0 17,27V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
+            android:pathData="M17,12.73L4.644,19.864A1,1 0 0,0 4.644,21.596L15.5,27.864A1,1 0 0,0 17,26.998V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
             android:strokeColor="#FF000000"
             android:strokeWidth="5.0" />
     </group>

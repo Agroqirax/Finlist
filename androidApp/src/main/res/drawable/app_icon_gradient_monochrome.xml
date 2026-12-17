@@ -9,6 +9,6 @@
         android:scaleY="0.76"
         android:translateX="122.88"
         android:translateY="122.88">
-        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="107" android:pathData="M556.1,763.4L414.86,471.51A21.4,21.4 0 0,0 376.34,471.51L249.97,732.68A21.4,21.4 0 0,0 269.23,763.4L534.7,763.4A21.4,21.4 0 0,0 556.1,742V259.82C556.1,240.77 579.08,231.22 592.59,244.64L791.5,442.4" />
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="107" android:pathData="M556.1,436.62L291.67,589.29A21.4,21.4 0 0,0 291.67,626.35L524,760.49A21.4,21.4 0 0,0 556.1,741.96V259.82C556.1,240.77 579.08,231.22 592.59,244.64L791.5,442.4" />
     </group>
 </vector>

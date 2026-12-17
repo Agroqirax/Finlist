@@ -1,9 +1,9 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_di_581_554)">
-<path d="M556.1,763.4L414.86,471.51A21.4,21.4 0 0,0 376.34,471.51L249.97,732.68A21.4,21.4 0 0,0 269.23,763.4L534.7,763.4A21.4,21.4 0 0,0 556.1,742V259.82C556.1,240.77 579.08,231.22 592.59,244.64L791.5,442.4" stroke="url(#paint0_linear_581_554)" stroke-width="107"/>
+<path d="M556.1,436.62L291.67,589.29A21.4,21.4 0 0,0 291.67,626.35L524,760.49A21.4,21.4 0 0,0 556.1,741.96V259.82C556.1,240.77 579.08,231.22 592.59,244.64L791.5,442.4" stroke="url(#paint0_linear_581_554)" stroke-width="107"/>
 </g>
 <defs>
-<filter id="filter0_di_581_554" x="179.25" y="179.415" width="675" height="672.585" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_di_581_554" x="212.5" y="179.415" width="641.75" height="672.335" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dx="5" dy="15"/>

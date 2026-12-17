@@ -28,7 +28,8 @@ and the updater.
 - Listen Together uses upstream's relay. Item ids on the wire carry a hash of the server id
   (`JellyfinListenTogether`), so guests on another server leave the room.
 - Android is the main target. Desktop must keep compiling and working. iOS is unsupported.
-- Public releases go to this repository's GitHub releases, and the in-app updater reads them.
+- Public releases go to this repository's GitHub releases, and the in-app updater reads them. It installs only an
+  APK named `Finlist.apk` (or one of upstream's names).
 - Fork strings are English only for now, but translatable.
 - The Android `applicationId` is `com.metrolist.jellyfin`. It can't change without users reinstalling.
 

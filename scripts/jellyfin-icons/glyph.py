@@ -18,9 +18,12 @@ OLD_D = (
     "10.707,28.293L16.707,22.293C16.895,22.105 17,21.851 17,21.586V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
 )
 
-# Triangle head: apex up, the stem rising from its bottom-right corner. Corners are filleted with the original head's
-# centreline radius, so the outer corners keep the original's rounding.
-APEX, LEFT, RIGHT = (9.5, 12.5), (2.0, 28.0), (17.0, 28.0)
+# Triangle head: Jellyfin's triangle turned to point left, its right side running along the stem, like "<|". Equilateral,
+# reaching as far left as Metrolist's diamond and down to the old head's bottom edge. Corners are filleted with the
+# original head's centreline radius, so the outer corners keep the original's rounding.
+SIDE, LOWEST = 16.0, 28.73
+TOP, BOTTOM = (17.0, LOWEST - SIDE), (17.0, LOWEST)
+TIP = (17.0 - SIDE * math.sqrt(3) / 2, LOWEST - SIDE / 2)
 FILLET = 1.0
 
 
@@ -35,8 +38,8 @@ def _fillet(prev, vertex, nxt, radius):
 
 def new_segments():
     stem_top = (17.0, 4.468)
-    points = [RIGHT, APEX, LEFT, RIGHT, stem_top]
-    segs = [("M", *RIGHT)]
+    points = [TOP, TIP, BOTTOM, stem_top]
+    segs = [("M", *TOP)]
     for i in range(1, len(points) - 1):
         start, end, sweep = _fillet(points[i - 1], points[i], points[i + 1], FILLET)
         segs += [("L", *start), ("A", FILLET, FILLET, 0, 0, sweep, *end)]
@@ -86,7 +89,7 @@ NEW = new_segments()
 
 # The glyphs as corner polylines, so other fillet radii can be drawn (Metromallow's puffy tube).
 OLD_CORNERS = [(9.5, 15.5), (3, 22), (10, 29), (17, 22), (17, 17 - 14.946), (28, 13)]
-NEW_CORNERS = [RIGHT, APEX, LEFT, RIGHT, (17, 17 - 14.946), (28, 13)]
+NEW_CORNERS = [TOP, TIP, BOTTOM, (17, 17 - 14.946), (28, 13)]
 
 
 def filleted(points, radius):
