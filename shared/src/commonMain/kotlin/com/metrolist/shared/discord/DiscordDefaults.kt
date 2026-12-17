@@ -1,6 +1,6 @@
 package com.metrolist.shared.discord
 
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 
 fun resolveDiscordButtonLabel(
     configured: String,

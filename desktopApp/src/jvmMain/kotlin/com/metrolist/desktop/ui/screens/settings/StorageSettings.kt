@@ -69,7 +69,7 @@ import com.metrolist.shared.generated.resources.settings_download_folder_summary
 import com.metrolist.shared.generated.resources.settings_reset_download_folder_summary
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.unlimited
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.storage.ResizableImageDiskCache

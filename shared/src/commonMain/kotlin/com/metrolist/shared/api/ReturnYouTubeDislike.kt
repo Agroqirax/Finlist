@@ -5,7 +5,7 @@
 
 package com.metrolist.shared.api
 
-import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinItemId
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.state.GlobalYouTube
 import io.ktor.client.plugins.timeout

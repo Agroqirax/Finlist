@@ -2,7 +2,7 @@ package com.metrolist.android.playback
 
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import okio.ByteString.Companion.toByteString
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream

@@ -79,7 +79,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.generated.resources.*
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle

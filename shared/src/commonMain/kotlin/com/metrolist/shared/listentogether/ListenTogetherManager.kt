@@ -5,7 +5,7 @@ import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.listen_together_location_custom
 import com.metrolist.shared.generated.resources.listen_together_location_poland
-import com.metrolist.shared.jellyfin.JellyfinListenTogether // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinListenTogether
 import com.metrolist.shared.listentogether.network.ApproveJoinPayload
 import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
 import com.metrolist.shared.listentogether.network.BufferCompletePayload

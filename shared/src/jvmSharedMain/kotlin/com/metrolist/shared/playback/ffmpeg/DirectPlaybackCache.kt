@@ -1,7 +1,7 @@
 package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.isHttpsOrJellyfinServerUrl
 import com.metrolist.shared.storage.AUDIO_RANGE_BYTES
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.withFreshClientPlaybackNonce

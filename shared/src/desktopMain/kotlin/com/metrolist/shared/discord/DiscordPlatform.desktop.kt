@@ -1,6 +1,6 @@
 package com.metrolist.shared.discord
 
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import java.util.Locale
 
 private val osName = checkNotNull(System.getProperty("os.name")) { "JVM operating system name is unavailable" }

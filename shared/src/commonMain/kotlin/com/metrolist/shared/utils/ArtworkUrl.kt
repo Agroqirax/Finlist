@@ -6,7 +6,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
-import com.metrolist.shared.jellyfin.sizedJellyfinImageUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.sizedJellyfinImageUrl
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 

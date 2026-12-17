@@ -70,7 +70,7 @@ import com.metrolist.shared.generated.resources.unsubscribe
 import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.generated.resources.view_artists
 import com.metrolist.shared.generated.resources.you
-import com.metrolist.shared.jellyfin.ui.rememberJellyfinPlaylistSharingAction // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.rememberJellyfinPlaylistSharingAction
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny

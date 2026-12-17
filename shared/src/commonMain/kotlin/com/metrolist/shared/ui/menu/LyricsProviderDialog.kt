@@ -55,7 +55,7 @@ import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.collapsed
 import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.generated.resources.expanded
-import com.metrolist.shared.generated.resources.jellyfin_settings_title // jellyfin-fork
+import com.metrolist.shared.generated.resources.jellyfin_settings_title
 import com.metrolist.shared.generated.resources.lyrics_capability_line
 import com.metrolist.shared.generated.resources.lyrics_capability_line_syllable
 import com.metrolist.shared.generated.resources.lyrics_capability_line_syllable_unsynced

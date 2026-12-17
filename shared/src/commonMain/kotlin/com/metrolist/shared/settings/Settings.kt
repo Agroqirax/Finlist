@@ -251,8 +251,8 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
@@ -382,7 +382,7 @@ class Settings(
     var explicitOnly by preference(ExplicitOnlyKey, false).pinnedWithoutYouTube(false) // jellyfin-fork
     var hideVideoSongs by preference(false)
     var hideNonMusicalVideos by preference(HideNonMusicalVideosKey, false)
-    var hidePodcasts by preference(true) // jellyfin-fork: was false; Jellyfin has no podcasts
+    var hidePodcasts by preference(false).pinnedWithoutYouTube(true) // jellyfin-fork: Jellyfin has no podcasts
     var hidePlaylistRecommendations by preference(HidePlaylistRecommendationsKey, false)
     var hideShortSongs by preference(HideShortSongsKey, false)
     var minimumSongDurationSeconds by preference(MinimumSongDurationSecondsKey, 30)
@@ -680,7 +680,7 @@ class Settings(
     var showLikedPlaylist by preference(true)
     var showDownloadedPlaylist by preference(true)
     var showTopPlaylist by preference(true)
-    var showUploadedPlaylist by preference(true)
+    var showUploadedPlaylist by preference(true).pinnedWithoutYouTube(false) // jellyfin-fork: uploads are YouTube-only
     var showCachedPlaylist by preference(true)
 
     var songCacheEnabled by preference(true)
@@ -1535,7 +1535,6 @@ class Settings(
             secureSettingsKeys +
                 setOf(
                     "lastFmSessionExpired",
-                    "hidePodcasts", // jellyfin-fork: its row is hidden, so a backup must not turn podcasts back on
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
                     SpeedDialArtworkRefreshTimesKey,

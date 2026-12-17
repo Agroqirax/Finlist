@@ -33,7 +33,7 @@ import com.metrolist.shared.deviceconnect.DeviceConnectRemote
 import com.metrolist.shared.deviceconnect.sameDcQueue
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.sponsorblock_skipped
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.MusicBackend
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.listentogether.listenTogetherControls

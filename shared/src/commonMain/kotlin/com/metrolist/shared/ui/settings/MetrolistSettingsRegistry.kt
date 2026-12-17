@@ -16,7 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
-import com.metrolist.shared.jellyfin.ui.withoutYouTubeOnlySettings // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.withoutYouTubeOnlySettings
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource

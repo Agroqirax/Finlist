@@ -2,7 +2,7 @@
 
 package com.metrolist.shared.settings
 
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import com.sun.jna.Callback
 import com.sun.jna.Library
 import com.sun.jna.Native

@@ -170,9 +170,9 @@ import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
-import com.metrolist.android.jellyfin.rememberLocalNetworkPermission // jellyfin-fork
+import com.metrolist.android.jellyfin.rememberLocalNetworkPermission
 import com.metrolist.android.jellyfin.restartForJellyfinAccount
-import com.metrolist.android.jellyfin.signOutOfJellyfinAndRestart // jellyfin-fork
+import com.metrolist.android.jellyfin.signOutOfJellyfinAndRestart
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidPlaybackController
@@ -293,11 +293,11 @@ import com.metrolist.shared.generated.resources.updates_pending_parenthetical
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
-import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
-import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinAccountScreen // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog // jellyfin-fork
+import com.metrolist.shared.jellyfin.Jellyfin
+import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount
+import com.metrolist.shared.jellyfin.ui.JellyfinAccountScreen
+import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist

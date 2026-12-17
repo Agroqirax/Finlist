@@ -1,6 +1,6 @@
 package com.metrolist.shared.playback.ffmpeg
 
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import com.sun.jna.Callback
 import com.sun.jna.CallbackReference
 import com.sun.jna.Library

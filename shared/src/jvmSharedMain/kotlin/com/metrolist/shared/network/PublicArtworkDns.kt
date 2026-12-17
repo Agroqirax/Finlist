@@ -1,6 +1,6 @@
 package com.metrolist.shared.network
 
-import com.metrolist.shared.jellyfin.isJellyfinServerHost // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinServerHost
 import okhttp3.Dns
 import java.net.InetAddress
 import java.net.UnknownHostException

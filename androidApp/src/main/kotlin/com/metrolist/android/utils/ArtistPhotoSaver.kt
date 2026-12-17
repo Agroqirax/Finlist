@@ -7,7 +7,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import com.metrolist.shared.viewmodels.ArtistPhoto
 import com.metrolist.shared.viewmodels.downloadArtistPhoto
 import kotlinx.coroutines.Dispatchers

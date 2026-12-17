@@ -1,7 +1,7 @@
 package com.metrolist.shared.discord
 
-import com.metrolist.shared.jellyfin.discordLinkFor // jellyfin-fork
-import com.metrolist.shared.jellyfin.withoutJellyfinServerData // jellyfin-fork
+import com.metrolist.shared.jellyfin.discordLinkFor
+import com.metrolist.shared.jellyfin.withoutJellyfinServerData
 import com.metrolist.shared.model.SongItem
 
 object DiscordActivityBuilder {

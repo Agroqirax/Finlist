@@ -16,8 +16,8 @@ import com.metrolist.innertubex.models.AccountInfo
 import com.metrolist.innertubex.utils.sanitizeCookieString
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSyncState
-import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
+import com.metrolist.shared.jellyfin.Jellyfin
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount
 import com.metrolist.shared.model.HomePageData
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube

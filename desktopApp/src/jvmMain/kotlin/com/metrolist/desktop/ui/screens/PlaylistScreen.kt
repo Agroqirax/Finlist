@@ -95,8 +95,8 @@ import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.song_already_in_playlist
-import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription
+import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit

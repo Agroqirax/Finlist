@@ -3,7 +3,7 @@ package com.metrolist.shared.viewmodels
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.MusicBackend
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions

@@ -9,8 +9,8 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.replaceSessionWithStoredDelegation
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
-import com.metrolist.shared.jellyfin.Jellyfin // jellyfin-fork
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.Jellyfin
+import com.metrolist.shared.jellyfin.MusicBackend
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger

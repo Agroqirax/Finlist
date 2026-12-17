@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.withDatabaseTransaction
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.MusicBackend
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged

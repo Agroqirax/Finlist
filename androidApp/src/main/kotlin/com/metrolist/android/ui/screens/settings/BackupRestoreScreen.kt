@@ -160,7 +160,7 @@ import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_review_playlists
 import com.metrolist.shared.generated.resources.import_spotify_account_playlists
 import com.metrolist.shared.generated.resources.imported_playlist
-import com.metrolist.shared.generated.resources.jellyfin_server_playlist // jellyfin-fork
+import com.metrolist.shared.generated.resources.jellyfin_server_playlist
 import com.metrolist.shared.generated.resources.legacy_recovery_export_desc
 import com.metrolist.shared.generated.resources.legacy_recovery_export_failed
 import com.metrolist.shared.generated.resources.legacy_recovery_export_success
@@ -191,7 +191,7 @@ import com.metrolist.shared.generated.resources.restore_stage_validating_databas
 import com.metrolist.shared.generated.resources.restore_stage_verifying_database
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.generated.resources.unknown
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportErrorKey

@@ -46,7 +46,7 @@ import com.metrolist.shared.generated.resources.account_nightly_update_available
 import com.metrolist.shared.generated.resources.account_retry_cleanup
 import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_webview_remove_failed
-import com.metrolist.shared.jellyfin.ui.JellyfinAccount // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.JellyfinAccount
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.OsUtil

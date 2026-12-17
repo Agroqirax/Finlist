@@ -1,6 +1,6 @@
 package com.metrolist.shared.network
 
-import com.metrolist.shared.jellyfin.JellyfinTrust.trustingPinnedJellyfinCertificate // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinTrust.trustingPinnedJellyfinCertificate
 import com.metrolist.shared.youtube.playback.ExtractionHttpCooldown
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog

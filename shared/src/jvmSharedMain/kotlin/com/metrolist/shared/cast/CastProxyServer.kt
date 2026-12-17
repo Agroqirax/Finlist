@@ -1,6 +1,6 @@
 package com.metrolist.shared.cast
 
-import com.metrolist.shared.jellyfin.isJellyfinServerUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinServerUrl
 import com.metrolist.shared.network.PublicArtworkDns
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures

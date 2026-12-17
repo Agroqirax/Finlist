@@ -1,7 +1,7 @@
 package com.metrolist.shared.discord
 
 import com.metrolist.shared.api.isAlbumBrowseId
-import com.metrolist.shared.jellyfin.discordLinkFor // jellyfin-fork
+import com.metrolist.shared.jellyfin.discordLinkFor
 import com.metrolist.shared.utils.ShareUrls
 
 object DiscordTemplateRenderer {

@@ -1,7 +1,7 @@
 package com.metrolist.shared.viewmodels
 
 import com.metrolist.shared.api.withoutUncreditedArtistVideos
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.jellyfin.MusicBackend
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem

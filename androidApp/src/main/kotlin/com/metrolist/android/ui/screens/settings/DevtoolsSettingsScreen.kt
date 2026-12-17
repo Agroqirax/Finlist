@@ -62,7 +62,7 @@ import com.metrolist.shared.generated.resources.devtools_switch_description
 import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.disable
 import com.metrolist.shared.generated.resources.settings_crash_reports_summary
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -143,30 +143,28 @@ fun DevtoolsSettingsScreen(
             onTurnOff = { showDisableConfirmation = true },
         )
         PlaybackEventLogSection()
-        if (JellyfinFork.youTubeFeatures) { // jellyfin-fork: the rest tunes YouTube playback clients
-            PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
-            ClientCapabilityLegend()
-            ClientRadioGroup(
-                title = stringResource(Res.string.devtools_playback_direct_clients),
-                description = stringResource(Res.string.devtools_playback_direct_clients_description),
-                options = directOptions,
-                selectedClientId = selectedClientId,
-                onSelect = { clientId ->
-                    selectedClientId = clientId
-                    Settings.shared.devtoolsPlaybackClient = clientId
-                },
-            )
-            ClientRadioGroup(
-                title = stringResource(Res.string.devtools_playback_sabr_clients),
-                description = stringResource(Res.string.devtools_playback_sabr_clients_description),
-                options = sabrOptions,
-                selectedClientId = selectedClientId,
-                onSelect = { clientId ->
-                    selectedClientId = clientId
-                    Settings.shared.devtoolsPlaybackClient = clientId
-                },
-            )
-        }
+        PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
+        ClientCapabilityLegend()
+        ClientRadioGroup(
+            title = stringResource(Res.string.devtools_playback_direct_clients),
+            description = stringResource(Res.string.devtools_playback_direct_clients_description),
+            options = directOptions,
+            selectedClientId = selectedClientId,
+            onSelect = { clientId ->
+                selectedClientId = clientId
+                Settings.shared.devtoolsPlaybackClient = clientId
+            },
+        )
+        ClientRadioGroup(
+            title = stringResource(Res.string.devtools_playback_sabr_clients),
+            description = stringResource(Res.string.devtools_playback_sabr_clients_description),
+            options = sabrOptions,
+            selectedClientId = selectedClientId,
+            onSelect = { clientId ->
+                selectedClientId = clientId
+                Settings.shared.devtoolsPlaybackClient = clientId
+            },
+        )
         PopupVisibility(visible = showDisableConfirmation) {
             AlertDialog(
                 onDismissRequest = { showDisableConfirmation = false },
@@ -215,6 +213,7 @@ private fun DevtoolsMasterCard(onTurnOff: () -> Unit) {
 
 @Composable
 private fun PlaybackBenchmarkEntry(onOpen: () -> Unit) {
+    if (!JellyfinFork.youTubeFeatures) return // jellyfin-fork: tunes YouTube playback clients
     Material3SettingsGroup(
         horizontalPadding = 16.dp,
         items =
@@ -232,6 +231,7 @@ private fun PlaybackBenchmarkEntry(onOpen: () -> Unit) {
 
 @Composable
 internal fun ClientCapabilityLegend() {
+    if (!JellyfinFork.youTubeFeatures) return // jellyfin-fork: tunes YouTube playback clients
     SettingsSubScreenGroup(title = stringResource(Res.string.devtools_playback_client_legend)) {
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -270,6 +270,7 @@ private fun ClientRadioGroup(
     selectedClientId: String,
     onSelect: (String) -> Unit,
 ) {
+    if (!JellyfinFork.youTubeFeatures) return // jellyfin-fork: tunes YouTube playback clients
     SettingsSubScreenGroup(title = title, description = description) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),

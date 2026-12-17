@@ -88,7 +88,7 @@ import com.metrolist.shared.generated.resources.settings_playback_speed_locked_l
 import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_system_font_summary
 import com.metrolist.shared.generated.resources.settings_view_application_logs
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.settings.FontOption

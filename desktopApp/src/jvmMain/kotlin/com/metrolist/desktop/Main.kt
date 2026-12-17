@@ -96,7 +96,7 @@ import com.metrolist.desktop.di.composeStateModule
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.input.DesktopShortcutLayer
 import com.metrolist.desktop.input.initializeLinuxX11Threading
-import com.metrolist.desktop.jellyfin.JellyfinAccountOverlay // jellyfin-fork
+import com.metrolist.desktop.jellyfin.JellyfinAccountOverlay
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -206,9 +206,9 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
+import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog
 import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions

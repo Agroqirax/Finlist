@@ -89,7 +89,7 @@ import com.metrolist.shared.generated.resources.settings_solid
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.share_as_text
 import com.metrolist.shared.generated.resources.text_color
-import com.metrolist.shared.jellyfin.jellyfinWebUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.jellyfinWebUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.Dialog

@@ -52,6 +52,7 @@ import coil3.annotation.DelicateCoilApi
 import coil3.annotation.ExperimentalCoilApi
 import coil3.imageLoader
 import com.metrolist.android.R
+import com.metrolist.android.jellyfin.YouTubeOnlySettingsGroup
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.player.CanvasCache
@@ -109,7 +110,6 @@ import com.metrolist.shared.generated.resources.song_cache_location_shared_media
 import com.metrolist.shared.generated.resources.song_cache_location_shared_media_desc
 import com.metrolist.shared.generated.resources.storage
 import com.metrolist.shared.generated.resources.unlimited
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.ResizableImageDiskCache
@@ -790,45 +790,43 @@ fun StorageSettingsScreen(
                 }
             }
 
-            if (JellyfinFork.youTubeFeatures) { // jellyfin-fork: music videos are YouTube-only
-                SettingsSubScreenGroup(
-                    title = stringResource(Res.string.music_video_quality),
+            YouTubeOnlySettingsGroup( // jellyfin-fork: music videos are YouTube-only
+                title = stringResource(Res.string.music_video_quality),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        SettingsSubScreenItemRow(
-                            item =
-                                listChooserSettingsItem(
-                                    title = stringResource(Res.string.music_video_quality),
-                                    description = stringResource(Res.string.music_video_quality_desc),
-                                    options = MusicVideoQuality.entries,
-                                    selectedOption = musicVideoQuality,
-                                    optionToString = {
-                                        when (it) {
-                                            MusicVideoQuality.AUTO -> stringResource(Res.string.music_video_quality_auto)
-                                            else -> stringResource(Res.string.music_video_quality_resolution, it.name.drop(1))
-                                        }
-                                    },
-                                    onOptionSelected = { option ->
-                                        Settings.shared.musicVideoQuality = option
-                                        musicVideoQuality = option
-                                    },
-                                ),
-                            isFirst = true,
-                            isLast = false,
-                        )
-                        SettingsSubScreenItemRow(
-                            item =
-                                SettingsSubScreenItem(
-                                    title = stringResource(Res.string.clear_music_video_cache),
-                                    description = stringResource(Res.string.clear_music_video_cache_desc),
-                                    onClick = { clearMusicVideoCacheDialog = true },
-                                ),
-                            isFirst = false,
-                            isLast = true,
-                        )
-                    }
+                    SettingsSubScreenItemRow(
+                        item =
+                            listChooserSettingsItem(
+                                title = stringResource(Res.string.music_video_quality),
+                                description = stringResource(Res.string.music_video_quality_desc),
+                                options = MusicVideoQuality.entries,
+                                selectedOption = musicVideoQuality,
+                                optionToString = {
+                                    when (it) {
+                                        MusicVideoQuality.AUTO -> stringResource(Res.string.music_video_quality_auto)
+                                        else -> stringResource(Res.string.music_video_quality_resolution, it.name.drop(1))
+                                    }
+                                },
+                                onOptionSelected = { option ->
+                                    Settings.shared.musicVideoQuality = option
+                                    musicVideoQuality = option
+                                },
+                            ),
+                        isFirst = true,
+                        isLast = false,
+                    )
+                    SettingsSubScreenItemRow(
+                        item =
+                            SettingsSubScreenItem(
+                                title = stringResource(Res.string.clear_music_video_cache),
+                                description = stringResource(Res.string.clear_music_video_cache_desc),
+                                onClick = { clearMusicVideoCacheDialog = true },
+                            ),
+                        isFirst = false,
+                        isLast = true,
+                    )
                 }
             }
 

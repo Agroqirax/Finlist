@@ -1,6 +1,7 @@
 package com.metrolist.shared.jellyfin.ui
 
 import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsUiRegistry
 
 /** Settings items and groups that only affect YouTube Music features. */
@@ -35,11 +36,15 @@ private val youTubeOnlySettingIds =
         "queueOfflineHistory",
     )
 
+/** Pages that only serve YouTube: its link handlers, which Finlist doesn't register, and the YouTube playback benchmark. */
+private val youTubeOnlyPageIds = setOf(SettingsPageId.SUPPORTED_LINKS, SettingsPageId.PLAYBACK_BENCHMARK)
+
 internal fun SettingsUiRegistry.withoutYouTubeOnlySettings(): SettingsUiRegistry {
     if (JellyfinFork.youTubeFeatures) return this
     return copy(
+        rootGroups = rootGroups.map { it.copy(pages = it.pages - youTubeOnlyPageIds) },
         pages =
-            pages.map { page ->
+            pages.filterNot { it.id in youTubeOnlyPageIds }.map { page ->
                 page.copy(
                     groups =
                         page.groups.mapNotNull { group ->

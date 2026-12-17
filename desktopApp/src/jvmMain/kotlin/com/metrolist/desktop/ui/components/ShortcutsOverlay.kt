@@ -104,7 +104,7 @@ import com.metrolist.shared.generated.resources.shortcuts_music_video
 import com.metrolist.shared.generated.resources.shortcuts_navigation_interface
 import com.metrolist.shared.generated.resources.shortcuts_playback
 import com.metrolist.shared.generated.resources.shortcuts_volume
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag

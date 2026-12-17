@@ -26,7 +26,6 @@
     <string name="album_saved_to_account">Album added to your Jellyfin favourites.</string>
     <string name="android_auto_youtube_playlist">Jellyfin playlist</string>
     <string name="android_auto_playlists_load_failed">Could not load all Jellyfin playlists.</string>
-    <string name="youtube_playlists">Jellyfin playlists</string>
     <string name="playlist_cache_failed">Saved to %1$s on your Jellyfin server. Retry to refresh this device.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer on your Jellyfin server and was removed from your library. Downloaded songs are still available.</string>
     <string name="dislike_this_song_on_youtube_music">Skip this song and keep it out of your queues on this device</string>

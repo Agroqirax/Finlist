@@ -132,7 +132,7 @@ import com.metrolist.shared.generated.resources.connect
 import com.metrolist.shared.generated.resources.copy_logs
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.invalid_room_code
-import com.metrolist.shared.generated.resources.jellyfin_listen_together_other_server // jellyfin-fork
+import com.metrolist.shared.generated.resources.jellyfin_listen_together_other_server
 import com.metrolist.shared.generated.resources.join_room
 import com.metrolist.shared.generated.resources.kick_user
 import com.metrolist.shared.generated.resources.listen_together
@@ -243,7 +243,7 @@ import com.metrolist.shared.generated.resources.suggest
 import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
-import com.metrolist.shared.jellyfin.JellyfinListenTogether // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinListenTogether
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
 import com.metrolist.shared.listentogether.ListenTogetherEvent
 import com.metrolist.shared.listentogether.ListenTogetherJoinRequest

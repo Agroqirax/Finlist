@@ -1,6 +1,6 @@
 package com.metrolist.shared.playback.ffmpeg
 
-import com.metrolist.shared.jellyfin.isJellyfinServerUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinServerUrl
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response

@@ -6,7 +6,7 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.api.lyrics.romanizer.LyricsRomanizer
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings

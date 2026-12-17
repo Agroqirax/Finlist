@@ -126,8 +126,8 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.share_playlist
 import com.metrolist.shared.generated.resources.suggestions
-import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote // jellyfin-fork
+import com.metrolist.shared.jellyfin.ui.canEditPlaylistDescription
+import com.metrolist.shared.jellyfin.ui.playlistDescriptionNote
 import com.metrolist.shared.model.PlaylistPresentationOptions
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit

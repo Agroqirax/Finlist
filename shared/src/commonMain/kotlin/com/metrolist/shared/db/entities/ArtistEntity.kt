@@ -8,7 +8,7 @@ package com.metrolist.shared.db.entities
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
-import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinItemId
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime

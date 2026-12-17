@@ -41,7 +41,8 @@ lyrics_youtube_captions The captions option is hidden for Jellyfin songs.
 devtools_playback_sabr_clients_description Developer tools for YouTube streaming.
 
 # YouTube-only flows that Jellyfin never reaches
-canvas_source_youtube_music_video Canvas source option; Jellyfin songs have no music video. Hiding the option is Phase 4.
+canvas_source_youtube_music_video The canvas source list hides this option.
+youtube_playlists Android Auto folder that JellyfinAutomotive hides.
 clearing_search_history_progress Counts YouTube removals; JellyfinBackend.clearSearchHistory reports none.
 csv_mapping_hint Phase 5: the CSV import rework decides what the URL column means.
 csv_url_column Phase 5: the CSV import rework decides what the URL column means.

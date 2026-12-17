@@ -91,9 +91,9 @@ import com.metrolist.shared.generated.resources.views
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.generated.resources.youtube_music
-import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.jellyfinSongInformation // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.jellyfinStreamSource // jellyfin-fork
+import com.metrolist.shared.jellyfin.isJellyfinItemId
+import com.metrolist.shared.jellyfin.ui.jellyfinSongInformation
+import com.metrolist.shared.jellyfin.ui.jellyfinStreamSource
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTubeRepository

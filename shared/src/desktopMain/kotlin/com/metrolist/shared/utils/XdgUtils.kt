@@ -5,7 +5,7 @@
 
 package com.metrolist.shared.utils
 
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinFork
 import java.io.File
 
 object XdgUtils {

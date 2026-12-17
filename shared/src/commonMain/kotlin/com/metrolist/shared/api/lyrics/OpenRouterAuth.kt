@@ -6,7 +6,7 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.deviceconnect.DeviceCrypto
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody

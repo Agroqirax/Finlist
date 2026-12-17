@@ -16,9 +16,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.favorites
 import com.metrolist.shared.generated.resources.import_source_youtube_music
 import com.metrolist.shared.generated.resources.imported_playlist
-import com.metrolist.shared.generated.resources.jellyfin_import_youtube_unsupported // jellyfin-fork
-import com.metrolist.shared.jellyfin.JellyfinBackend // jellyfin-fork
-import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
+import com.metrolist.shared.generated.resources.jellyfin_import_youtube_unsupported
+import com.metrolist.shared.jellyfin.JellyfinBackend
+import com.metrolist.shared.jellyfin.MusicBackend
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter

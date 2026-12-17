@@ -114,10 +114,10 @@ import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.tray_quit_metrolist
 import com.metrolist.shared.generated.resources.user
-import com.metrolist.shared.jellyfin.Finlist // jellyfin-fork
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
-import com.metrolist.shared.jellyfin.isJellyfinItemId // jellyfin-fork
-import com.metrolist.shared.jellyfin.jellyfinWebUrl // jellyfin-fork
+import com.metrolist.shared.jellyfin.Finlist
+import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.isJellyfinItemId
+import com.metrolist.shared.jellyfin.jellyfinWebUrl
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings

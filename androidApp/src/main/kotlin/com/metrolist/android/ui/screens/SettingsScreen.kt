@@ -93,7 +93,6 @@ import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_updates_available_description
 import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
 import com.metrolist.shared.generated.resources.updates_no_updates
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
@@ -361,11 +360,10 @@ fun SettingsScreen(
                 add(SettingsPageId.UPDATE_DETAILS)
             }
             add(SettingsPageId.ABOUT)
-            // jellyfin-fork: the YouTube link handlers and the YouTube playback benchmark are off in this fork
-            if (JellyfinFork.youTubeFeatures) add(SettingsPageId.SUPPORTED_LINKS)
+            add(SettingsPageId.SUPPORTED_LINKS)
             if (SharedPreferences.shared.devtoolsUnlocked) {
                 add(SettingsPageId.DEVTOOLS)
-                if (JellyfinFork.youTubeFeatures) add(SettingsPageId.PLAYBACK_BENCHMARK)
+                add(SettingsPageId.PLAYBACK_BENCHMARK)
             }
             add(SettingsPageId.ANDROID_AUTO)
         }

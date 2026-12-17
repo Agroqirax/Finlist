@@ -5,8 +5,8 @@
 
 package com.metrolist.shared.api.lyrics
 
-import com.metrolist.shared.jellyfin.JellyfinLyricsProvider // jellyfin-fork
-import com.metrolist.shared.jellyfin.hidesJellyfinIdFrom // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinLyricsProvider
+import com.metrolist.shared.jellyfin.hidesJellyfinIdFrom
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.LyricsWithProvider

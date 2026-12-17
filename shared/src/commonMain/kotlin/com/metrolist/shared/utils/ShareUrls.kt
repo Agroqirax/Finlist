@@ -1,6 +1,6 @@
 package com.metrolist.shared.utils
 
-import com.metrolist.shared.jellyfin.JellyfinShareText // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinShareText
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongShareLink
 

@@ -12,8 +12,8 @@
 package com.metrolist.shared.deviceconnect
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.jellyfin.JellyfinDeviceConnect // jellyfin-fork
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinDeviceConnect
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind

@@ -7,7 +7,7 @@ import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.page_load_failed_with_error
 import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.generated.resources.youtube_request_failed_http
-import com.metrolist.shared.jellyfin.JellyfinException // jellyfin-fork
+import com.metrolist.shared.jellyfin.JellyfinException
 import com.metrolist.shared.model.YouTubeRequestError
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.io.IOException
