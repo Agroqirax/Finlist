@@ -55,6 +55,7 @@ import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.display.applyRefreshRatePreference
 import com.metrolist.android.jellyfin.JellyfinSignIn
+import com.metrolist.android.jellyfin.rememberLocalNetworkPermission
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
@@ -72,6 +73,7 @@ import com.metrolist.android.ui.toIncomingDestination
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission
 import com.metrolist.shared.jellyfin.ui.JellyfinAccount
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LibraryFilterType
@@ -352,7 +354,10 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         val tvDevice = remember { isAndroidTv() }
-                        CompositionLocalProvider(LocalIsTv provides tvDevice) {
+                        CompositionLocalProvider(
+                            LocalIsTv provides tvDevice,
+                            LocalJellyfinNetworkPermission provides rememberLocalNetworkPermission(), // jellyfin-fork: sign-in step
+                        ) {
                             MetrolistTheme {
                                 OnboardingScreen(
                                     migration = app.legacyInstallMigration,

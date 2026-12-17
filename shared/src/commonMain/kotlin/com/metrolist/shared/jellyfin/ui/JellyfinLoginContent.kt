@@ -53,20 +53,25 @@ import com.metrolist.shared.jellyfin.JellyfinServerCertificate
 import com.metrolist.shared.jellyfin.LocalJellyfinNetworkPermission
 import org.jetbrains.compose.resources.stringResource
 
-/** Server address, then password or Quick Connect sign-in. Shown while no Jellyfin session exists. */
+/**
+ * Server address, then password or Quick Connect sign-in. Shown while no Jellyfin session exists. In onboarding the
+ * page's own buttons connect and sign in ([withJellyfinSignIn]) and the page sets the margins, so [inOnboarding] leaves
+ * out the buttons and the inset.
+ */
 @Composable
 fun JellyfinLoginContent(
     controller: JellyfinLoginController,
     modifier: Modifier = Modifier,
+    inOnboarding: Boolean = false,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = if (inOnboarding) 0.dp else 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (controller.step) {
-            JellyfinLoginStep.SERVER -> ServerStep(controller)
-            JellyfinLoginStep.CREDENTIALS -> CredentialsStep(controller)
-            JellyfinLoginStep.QUICK_CONNECT -> QuickConnectStep(controller)
+            JellyfinLoginStep.SERVER -> ServerStep(controller, actions = !inOnboarding)
+            JellyfinLoginStep.CREDENTIALS -> CredentialsStep(controller, actions = !inOnboarding)
+            JellyfinLoginStep.QUICK_CONNECT -> QuickConnectStep(controller, actions = !inOnboarding)
         }
         controller.untrustedCertificate?.let { UntrustedCertificateCard(controller, it) }
         controller.error?.let { error ->
@@ -89,7 +94,10 @@ fun JellyfinLoginContent(
 }
 
 @Composable
-private fun ServerStep(controller: JellyfinLoginController) {
+private fun ServerStep(
+    controller: JellyfinLoginController,
+    actions: Boolean,
+) {
     val localNetwork = LocalJellyfinNetworkPermission.current
     OutlinedTextField(
         state = controller.server,
@@ -101,6 +109,7 @@ private fun ServerStep(controller: JellyfinLoginController) {
         onKeyboardAction = { controller.connect(localNetwork) },
         modifier = Modifier.fillMaxWidth(),
     )
+    if (!actions) return
     BusyButton(
         text = stringResource(Res.string.connect),
         busy = controller.busy,
@@ -143,7 +152,10 @@ private fun UntrustedCertificateCard(
 }
 
 @Composable
-private fun CredentialsStep(controller: JellyfinLoginController) {
+private fun CredentialsStep(
+    controller: JellyfinLoginController,
+    actions: Boolean,
+) {
     ServerHeader(controller)
     OutlinedTextField(
         state = controller.username,
@@ -162,6 +174,7 @@ private fun CredentialsStep(controller: JellyfinLoginController) {
         onKeyboardAction = { controller.signIn() },
         modifier = Modifier.fillMaxWidth(),
     )
+    if (!actions) return
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         BusyButton(
             text = stringResource(Res.string.jellyfin_sign_in),
@@ -178,7 +191,10 @@ private fun CredentialsStep(controller: JellyfinLoginController) {
 }
 
 @Composable
-private fun QuickConnectStep(controller: JellyfinLoginController) {
+private fun QuickConnectStep(
+    controller: JellyfinLoginController,
+    actions: Boolean,
+) {
     ServerHeader(controller)
     Text(stringResource(Res.string.jellyfin_quick_connect_code), style = MaterialTheme.typography.bodyMedium)
     controller.quickConnectCode?.let { code ->
@@ -192,7 +208,7 @@ private fun QuickConnectStep(controller: JellyfinLoginController) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    TextButton(onClick = controller::cancelQuickConnect) { Text(stringResource(Res.string.cancel)) }
+    if (actions) TextButton(onClick = controller::cancelQuickConnect) { Text(stringResource(Res.string.cancel)) }
 }
 
 @Composable

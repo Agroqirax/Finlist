@@ -10,7 +10,9 @@ The cleanup plan in `FINLIST_SPEC.md` is still bringing the app in line with som
 and the updater.
 
 - Jellyfin is the only music source. The UI never mentions YouTube. YouTube Music code stays in the tree, dormant.
-- Signing in is required: Jellyfin has no anonymous mode. Once signed in, the app works from cache and downloads
+- Signing in is required: Jellyfin has no anonymous mode. It is the last onboarding step, which replaces upstream's
+  finish page (and its YouTube login) until an account exists (`JellyfinOnboardingSignIn`). After signing out, the
+  same page is shown on its own, without step numbers. Once signed in, the app works from cache and downloads
   when the server is unreachable. An expired or revoked token shows upstream's expired-session dialog. Signing out
   stops playback, clears credentials and returns to the sign-in gate (Android restarts the app to get there). The
   library stays on disk, scoped to server and user.
@@ -124,7 +126,8 @@ so the call sites stay untouched. When upstream starts calling a new member, the
 
 Each item covers a way the fork has broken before.
 
-- Fresh install: sign-in is required, and Home loads right after sign-in without a refresh.
+- Fresh install: the last onboarding step signs in (step numbers unchanged), Finish opens the app, and Home loads
+  without a refresh. Sign out: the same sign-in page appears on its own.
 - Search, play, skip, seek. Like a song, then check it is a favourite on the server.
 - Download a song, go offline, and play it.
 - A server on plain http on the LAN, and one with a pinned self-signed certificate: playback and artwork.

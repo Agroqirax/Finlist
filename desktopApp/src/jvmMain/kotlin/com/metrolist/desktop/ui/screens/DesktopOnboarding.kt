@@ -84,6 +84,9 @@ import com.metrolist.shared.generated.resources.settings_playback
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.jellyfin.Finlist
+import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.ui.JellyfinOnboardingSignInContent
+import com.metrolist.shared.jellyfin.ui.withJellyfinSignIn
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -248,7 +251,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                 } else {
                     null
                 },
-        )
+        ).withJellyfinSignIn() // jellyfin-fork: the last step signs in to the server
     }
     val content = pageContent(pageIndex)
     val previousContent = if (pageIndex > 0) pageContent(pageIndex - 1) else null
@@ -270,7 +273,9 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                     ),
             )
         }
-        if (targetPage == OnboardingPage.FINISH) {
+        if (targetPage == OnboardingPage.FINISH && !JellyfinFork.youTubeFeatures) {
+            JellyfinOnboardingSignInContent(onRestore = ::restoreBackup, enabled = !isWorking) // jellyfin-fork
+        } else if (targetPage == OnboardingPage.FINISH) {
             FinishActions(
                 onLogin = { onComplete(sendCrashReports, true) },
                 onRestore = ::restoreBackup,
@@ -289,7 +294,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
 }
 
 @Composable
-private fun DesktopOnboardingCard(
+internal fun DesktopOnboardingCard( // jellyfin-fork: also the sign-in screen after signing out
     content: OnboardingPageContent,
     previousContent: OnboardingPageContent?,
     featureContent: @Composable (OnboardingPage) -> Unit,
@@ -333,7 +338,7 @@ private fun DesktopOnboardingPage(
                     )
                     Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.weight(1f))
-                    StepIndicator(step = content.step, stepCount = content.stepCount)
+                    if (content.stepCount > 1) StepIndicator(step = content.step, stepCount = content.stepCount) // jellyfin-fork
                 }
                 HorizontalDivider(color = colors.outlineVariant)
                 Box(Modifier.weight(1f)) {

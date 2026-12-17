@@ -239,12 +239,14 @@ private fun OnboardingPageLayout(
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
-                                Text(
-                                    stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
+                                if (pageContent.stepCount > 1) { // jellyfin-fork: the sign-in screen after signing out is one page
+                                    Text(
+                                        stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(bottom = 8.dp),
+                                    )
+                                }
                                 Text(
                                     pageContent.title,
                                     style = MaterialTheme.typography.headlineLarge,

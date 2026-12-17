@@ -49,6 +49,8 @@ import com.metrolist.shared.generated.resources.onboarding_no_saved_accounts
 import com.metrolist.shared.generated.resources.onboarding_restore_backup
 import com.metrolist.shared.generated.resources.onboarding_settings_hint
 import com.metrolist.shared.generated.resources.ready_to_migrate
+import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.ui.JellyfinOnboardingSignInContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -125,7 +127,8 @@ private fun EditorialFeature(
         }
 
         OnboardingPage.FINISH -> {
-            FinishActions(onLogin, onRestore)
+            // jellyfin-fork: the last step signs in to the server
+            if (JellyfinFork.youTubeFeatures) FinishActions(onLogin, onRestore) else JellyfinOnboardingSignInContent(onRestore)
         }
 
         OnboardingPage.LANGUAGE_LYRICS,

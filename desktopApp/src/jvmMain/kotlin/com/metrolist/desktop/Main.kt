@@ -98,6 +98,7 @@ import com.metrolist.desktop.input.DesktopShortcutLayer
 import com.metrolist.desktop.input.initializeLinuxX11Threading
 import com.metrolist.desktop.jellyfin.JellyfinAccountOverlay
 import com.metrolist.desktop.jellyfin.JellyfinSignIn
+import com.metrolist.desktop.jellyfin.reloadForJellyfinAccount
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -375,12 +376,13 @@ private fun DesktopWindowScope.AppContent(
                     UiState.showSignIn = true
                     UiState.showSwitchChannel = false
                 }
+                if (JellyfinAccount.hasAccount) reloadForJellyfinAccount() // jellyfin-fork: signed in during onboarding
                 onboardingComplete = true
             }
             return@MetrolistTheme
         }
         if (!JellyfinAccount.hasAccount) {
-            JellyfinSignIn(colorScheme) // jellyfin-fork: Jellyfin has no anonymous mode
+            JellyfinSignIn() // jellyfin-fork: Jellyfin has no anonymous mode
             return@MetrolistTheme
         }
         val rootFocusRequester = remember { FocusRequester() }

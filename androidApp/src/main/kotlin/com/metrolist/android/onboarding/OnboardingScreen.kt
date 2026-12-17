@@ -55,6 +55,7 @@ import com.metrolist.shared.generated.resources.settings_localization
 import com.metrolist.shared.generated.resources.settings_playback
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
+import com.metrolist.shared.jellyfin.ui.withJellyfinSignIn
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
@@ -343,7 +344,7 @@ internal fun OnboardingScreen(
 
                     else -> null
                 },
-        )
+        ).withJellyfinSignIn() // jellyfin-fork: the last step signs in to the server
     }
     val content = pageContent(safePageIndex)
     val previousContent = if (safePageIndex > 0) pageContent(safePageIndex - 1) else null

@@ -69,4 +69,7 @@
     <string name="jellyfin_server_only">Only connect to my Jellyfin server</string>
     <string name="jellyfin_server_only_description">Turn off lyrics sources, scrobbling and other online services. Casting still works.</string>
     <string name="jellyfin_server_only_active">Off while Finlist only connects to your Jellyfin server</string>
+    <string name="jellyfin_onboarding_sign_in_title">Sign in to your server</string>
+    <string name="jellyfin_onboarding_sign_in_description">Finlist plays the music on your Jellyfin server. Enter its address to sign in.</string>
+    <string name="jellyfin_onboarding_signed_in_description">Signed in as %1$s on %2$s. Start listening, or restore a backup first.</string>
 </resources>
