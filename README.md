@@ -46,7 +46,8 @@ A desktop version for Windows, macOS and Linux builds from the same code. There 
 ## Privacy
 
 Finlist talks to your Jellyfin server, and to other services only for features you use, such as lyrics providers,
-scrobbling or Listen Together. [PRIVACY.md](PRIVACY.md) lists what goes where.
+scrobbling or Listen Together. One switch in the privacy settings turns all of those off, so the app only connects
+to your server and devices on your local network. [PRIVACY.md](PRIVACY.md) lists what goes where.
 
 ## Building
 

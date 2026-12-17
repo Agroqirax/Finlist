@@ -65,4 +65,8 @@
     <string name="jellyfin_playlist_sharing_no_users">There are no other people on your server.</string>
     <string name="jellyfin_playlist_sharing_unavailable">Couldn't load the sharing settings. Sharing playlists needs Jellyfin 10.9 or later.</string>
     <string name="jellyfin_playlist_sharing_failed">Your server didn't accept the change.</string>
+    <string name="jellyfin_server_only_group">Connections</string>
+    <string name="jellyfin_server_only">Only connect to my Jellyfin server</string>
+    <string name="jellyfin_server_only_description">Turn off lyrics sources, scrobbling and other online services. Casting still works.</string>
+    <string name="jellyfin_server_only_active">Off while Finlist only connects to your Jellyfin server</string>
 </resources>

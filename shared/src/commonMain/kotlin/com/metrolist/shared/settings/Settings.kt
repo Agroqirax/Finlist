@@ -491,7 +491,7 @@ class Settings(
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
 
-    var playerCanvasEnabled by preference(false)
+    var playerCanvasEnabled by preference(false).whileServerOnly(false) // jellyfin-fork
 
     var hasCanvasToggle = false
 
@@ -580,13 +580,13 @@ class Settings(
     var lyricsShareImageStyle by preference(LyricsShareImageStyleKey, "")
     var lyricsAutoScroll by preference(true)
     var lyricsProviderOrder by preference(LyricsProvider.userConfigurable.joinToString(",") { it.name })
-    var lyricsEnabledProviders by preference("")
+    var lyricsEnabledProviders by preference("").whileServerOnly(LyricsProvider.JELLYFIN.name) // jellyfin-fork
     var lyricsYoutubeCaptionsEnabled by preference(LyricsYoutubeCaptionsEnabledKey, true)
     var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, true)
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")
     var lyricsShowTranslations by preference(false)
-    var lyricsAiTranslationEnabled by preference(false)
+    var lyricsAiTranslationEnabled by preference(false).whileServerOnly(false) // jellyfin-fork
     var lyricsAiProvider by preference("OpenRouter")
     var lyricsAiApiKey by preference("")
     var lyricsOpenRouterOAuthKey by preference(LyricsOpenRouterOAuthKey, "")
@@ -697,13 +697,13 @@ class Settings(
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
 
-    var checkForUpdates by preference(true)
+    var checkForUpdates by preference(true).whileServerOnly(false) // jellyfin-fork
     var updateNotifications by preference(true)
     var updateChannel by preference("")
 
     /** Android only: name of the update install method (SYSTEM, ROOT or SHIZUKU). */
     var updateInstallMethod by preference(UpdateInstallMethodKey, "SYSTEM")
-    var autoInstallUpdates by preference(AutoInstallUpdatesKey, false)
+    var autoInstallUpdates by preference(AutoInstallUpdatesKey, false).whileServerOnly(false) // jellyfin-fork
     var installedNightlyDigest by preference("")
     var lastUpdateCheckTimestamp by preference(0L)
     var lastUpdateCheckAttemptTimestamp by preference(0L)
@@ -716,10 +716,10 @@ class Settings(
     var lastNotifiedUpdateVersion by preference("")
     var pendingUpdateReleaseJson by preference("")
     var enableLogging by preference(false)
-    var sentryEnabled by preference(SentryEnabledKey, false)
+    var sentryEnabled by preference(SentryEnabledKey, false).whileServerOnly(false) // jellyfin-fork
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
-    var enableDiscordIntegration by preference(false)
+    var enableDiscordIntegration by preference(false).whileServerOnly(false) // jellyfin-fork
     var discordRpcShowArtistIcon by preference(true)
     var discordAdvancedMode by preference(false)
     var discordActivityType by preference("2")
@@ -746,41 +746,41 @@ class Settings(
     var lastFmUsername by preference("")
     var lastFmSession by preference("")
     var lastFmSessionExpired by preference(false)
-    var lastFmEnabled by preference(true)
+    var lastFmEnabled by preference(true).whileServerOnly(false) // jellyfin-fork
     var lastFmUseNowPlaying by preference(true)
-    var lastFmShowFriends by preference(true)
+    var lastFmShowFriends by preference(true).whileServerOnly(false) // jellyfin-fork
     var lastFmActivityEnabled by preference(true)
     var lastFmFriendsCacheUser by preference("")
     var lastFmFriendsCacheJson by preference("")
     var lastFmDelayPercent by preference(0.5f)
     var lastFmMinDuration by preference(30)
     var lastFmMaxDelay by preference(180)
-    var artistBannerSource by preference("YOUTUBE")
-    var artistIconSource by preference("YOUTUBE")
+    var artistBannerSource by preference("YOUTUBE").whileServerOnly("YOUTUBE") // jellyfin-fork
+    var artistIconSource by preference("YOUTUBE").whileServerOnly("YOUTUBE") // jellyfin-fork
     var artistCustomBannersJson by preference("{}")
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
     var listenBrainzToken by preference("")
     var listenBrainzUsername by preference("")
-    var listenBrainzEnabled by preference(false)
+    var listenBrainzEnabled by preference(false).whileServerOnly(false) // jellyfin-fork
     var listenBrainzUseNowPlaying by preference(true)
     var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
     var sonosphereToken by preference(SonosphereTokenKey, "")
     var sonosphereUsername by preference(SonosphereUsernameKey, "")
-    var sonosphereEnabled by preference(SonosphereEnabledKey, false)
+    var sonosphereEnabled by preference(SonosphereEnabledKey, false).whileServerOnly(false) // jellyfin-fork
     var sonosphereUseNowPlaying by preference(SonosphereUseNowPlayingKey, true)
     var tealAppPassword by preference(TealAppPasswordKey, "")
     var tealHandle by preference(TealHandleKey, "")
     var tealDid by preference(TealDidKey, "")
     var tealPdsUrl by preference(TealPdsUrlKey, "")
-    var tealEnabled by preference(TealEnabledKey, false)
+    var tealEnabled by preference(TealEnabledKey, false).whileServerOnly(false) // jellyfin-fork
     var tealUseNowPlaying by preference(TealUseNowPlayingKey, true)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
-    var listenTogetherEnabled by preference(ListenTogetherEnabledKey, true)
+    var listenTogetherEnabled by preference(ListenTogetherEnabledKey, true).whileServerOnly(false) // jellyfin-fork
     var listenTogetherDesktopSession by preference("")
     var listenTogetherUsername by preference("")
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
@@ -811,6 +811,7 @@ class Settings(
     var jellyfinCertificatePin by preference("")
     var jellyfinCertificatePinHost by preference("")
     var jellyfinPendingPlays by preference("")
+    var jellyfinServerOnly by preference(false)
     // /jellyfin-fork
 
     var swipeThumbnail by preference(true)
@@ -848,14 +849,15 @@ class Settings(
 
     var playbackClientHealthJson by blobPreference(PlaybackClientHealthJsonKey)
 
-    var enableAnimatedCovers by preference(false)
+    var enableAnimatedCovers by preference(false).whileServerOnly(false) // jellyfin-fork
     var disableAnimatedArtworkOnMobileData by preference(DisableAnimatedArtworkOnMobileDataKey, false)
 
     fun isAnimatedArtworkAllowedOnNetwork(network: PlaybackNetworkState = PlaybackNetworkStateStore.current): Boolean =
         !disableAnimatedArtworkOnMobileData || !network.isCellular
 
-    var enableAppleMusicArtistImages by preference(AppleMusicArtistImagesKey, false)
+    var enableAppleMusicArtistImages by preference(AppleMusicArtistImagesKey, false).whileServerOnly(false) // jellyfin-fork
     var enableAppleMusicArtistVideos by preference(AppleMusicArtistVideosKey, enableAppleMusicArtistImages)
+        .whileServerOnly(false) // jellyfin-fork
     var animatedCoverResolution by preference(AnimatedCoverResolutionKey, AnimatedCoverResolution.MEDIUM_720)
     var appleMusicArtistVideoResolution by preference(AppleMusicArtistVideoResolutionKey, AnimatedCoverResolution.MEDIUM_720)
     var animatedCoverCacheJson by preference(AnimatedCoverCacheJsonKey, "{}")
@@ -1234,6 +1236,25 @@ class Settings(
                     thisRef: Settings,
                     property: KProperty<*>,
                 ): T = if (JellyfinFork.youTubeFeatures) stored.getValue(thisRef, property) else pinned
+
+                override fun setValue(
+                    thisRef: Settings,
+                    property: KProperty<*>,
+                    value: T,
+                ) = stored.setValue(thisRef, property, value)
+            }
+        }
+
+    // jellyfin-fork: pins a setting that reaches another service while only the Jellyfin server may be used; the stored
+    // value comes back when the user turns that off
+    private fun <T> PropertyDelegateProvider<Settings, Preference<T>>.whileServerOnly(pinned: T) =
+        PropertyDelegateProvider<Settings, ReadWriteProperty<Settings, T>> { settings, property ->
+            val stored = provideDelegate(settings, property)
+            object : ReadWriteProperty<Settings, T> {
+                override fun getValue(
+                    thisRef: Settings,
+                    property: KProperty<*>,
+                ): T = if (thisRef.jellyfinServerOnly) pinned else stored.getValue(thisRef, property)
 
                 override fun setValue(
                     thisRef: Settings,

@@ -185,7 +185,10 @@ class JellyfinApi(
             .orEmpty()
 
     suspend fun logout() {
-        if (isLoggedIn) runCatching { send { http.post(url("Sessions/Logout")) { authorize() } } }
+        // Best effort: the local sign-out goes ahead when the server can't be reached.
+        if (isLoggedIn) {
+            val _ = runCatching { send { http.post(url("Sessions/Logout")) { authorize() } } }
+        }
         settings.jellyfinAccessToken = ""
         settings.jellyfinUserId = ""
         settings.jellyfinUserName = ""

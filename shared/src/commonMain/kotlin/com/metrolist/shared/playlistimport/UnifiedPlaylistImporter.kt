@@ -4,6 +4,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_source_text_file
+import com.metrolist.shared.jellyfin.refuseStreamingImportWhileServerOnly
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
@@ -144,6 +145,7 @@ object UnifiedPlaylistImporter {
 
         return try {
             val source = detectSource(trimmed)
+            refuseStreamingImportWhileServerOnly(source, trimmed) // jellyfin-fork
             val parsed =
                 when (source) {
                     ImportSourceType.SPOTIFY -> {

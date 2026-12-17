@@ -178,7 +178,6 @@ private fun PinnedCertificateSwitch() {
     if (pin.second.isBlank()) return
     var trusted by remember { mutableStateOf(true) }
     ListItem(
-        headlineContent = { Text(stringResource(Res.string.jellyfin_certificate_pinned)) },
         supportingContent = {
             Text(stringResource(Res.string.jellyfin_certificate_pinned_description, formatFingerprint(pin.second)))
         },
@@ -198,7 +197,7 @@ private fun PinnedCertificateSwitch() {
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(horizontal = 8.dp),
-    )
+    ) { Text(stringResource(Res.string.jellyfin_certificate_pinned)) }
 }
 
 @Composable

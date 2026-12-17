@@ -155,6 +155,7 @@ import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings_filter_q_summary
 import com.metrolist.shared.generated.resources.wizard_multiple_variants
 import com.metrolist.shared.generated.resources.wizard_no_models
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DropdownMenu
@@ -223,7 +224,7 @@ fun MetroEqScreen(
                     error = importError,
                     onImportFile = pickFile,
                     onSearchAutoEq =
-                        if (allowAutoEqSearch) {
+                        if (allowAutoEqSearch && !JellyfinServerOnly.isOn) { // jellyfin-fork: the catalog is on GitHub
                             { searchingAutoEq = true }
                         } else {
                             null

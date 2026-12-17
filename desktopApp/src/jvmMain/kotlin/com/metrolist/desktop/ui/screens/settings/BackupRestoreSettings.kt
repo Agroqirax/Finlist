@@ -158,6 +158,7 @@ import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -681,7 +682,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 spotifyInputUrl = ""
                                 showSpotifyProviderDialog = true
                             },
-                        ),
+                        ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_apple_music)) },
                             description = { Text(stringResource(Res.string.import_provider_apple_music_desc)) },
@@ -689,7 +690,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 appleMusicInputUrl = ""
                                 showAppleMusicProviderDialog = true
                             },
-                        ),
+                        ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_youtube)) },
                             description = { Text(stringResource(Res.string.import_provider_youtube_desc)) },
@@ -708,7 +709,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 deezerInputUrl = ""
                                 showDeezerProviderDialog = true
                             },
-                        ),
+                        ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_tidal)) },
                             description = { Text(stringResource(Res.string.import_provider_tidal_desc)) },
@@ -716,7 +717,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 tidalInputUrl = ""
                                 showTidalProviderDialog = true
                             },
-                        ),
+                        ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_amazon)) },
                             description = { Text(stringResource(Res.string.import_provider_amazon_desc)) },
@@ -724,7 +725,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 amazonInputUrl = ""
                                 showAmazonProviderDialog = true
                             },
-                        ),
+                        ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_file)) },
                             description = { Text(stringResource(Res.string.import_provider_file_desc)) },

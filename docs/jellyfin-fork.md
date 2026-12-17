@@ -30,6 +30,14 @@ and the updater.
 - Android is the main target. Desktop must keep compiling and working. iOS is unsupported.
 - Public releases go to this repository's GitHub releases, and the in-app updater reads them. It installs only an
   APK named `Finlist.apk` (or one of upstream's names).
+- "Only connect to my Jellyfin server" (Privacy settings, off by default) turns off every feature that reaches
+  another service. Features check `JellyfinServerOnly` before they fetch, and `whileServerOnly` in `Settings` pins
+  their settings off while keeping the stored value. Lyrics fall back to the server alone. The settings rows are
+  greyed out with a reason (`JellyfinServerOnlySettings`). As a fallback, the shared HTTP client refuses and logs any
+  host other than the server, the server being signed in to, and LAN or loopback addresses; casting and Device
+  Connect keep working. Clients outside `SharedHttp` (Media3 streams from the server, Google Cast, WebView logins)
+  aren't covered by the fallback, only by the feature checks. When an upstream merge adds a feature that calls a new
+  service, give it a check or a pin, and add its setting to `JellyfinServerOnlySettings`.
 - Fork strings are English only for now, but translatable.
 - The Android `applicationId` is `com.metrolist.jellyfin`. It can't change without users reinstalling.
 
@@ -56,8 +64,9 @@ so the call sites stay untouched. When upstream starts calling a new member, the
 
 - Put logic in fork files. An upstream file gets only a hook: one call, one condition or one changed value.
 - Prefer one central seam that upstream code already passes through over edits at each call site. Seams in use:
-  the repository instance, `JellyfinSettingsFilter` (settings rows), `pinnedWithoutYouTube` (settings values), the
-  rebrand task (strings), `SharedHttp` (HTTP clients and certificate trust), and `JellyfinFork` (feature switches).
+  the repository instance, `JellyfinSettingsFilter` and `JellyfinServerOnlySettings` (settings rows),
+  `pinnedWithoutYouTube` and `whileServerOnly` (settings values), the rebrand task (strings), `SharedHttp` (HTTP
+  clients, certificate trust and the Jellyfin-only fallback), and `JellyfinFork` (feature switches).
 - Mark each hook with `// jellyfin-fork` or `// jellyfin-fork: <reason>`. Don't mark `import` lines: imports of fork
   packages show up in `git grep 'shared\.jellyfin'` anyway.
 - Hide YouTube-only features. Don't delete them.
@@ -120,6 +129,8 @@ Each item covers a way the fork has broken before.
 - Download a song, go offline, and play it.
 - A server on plain http on the LAN, and one with a pinned self-signed certificate: playback and artwork.
 - Cast to a Google Cast or DLNA device.
+- Turn on "Only connect to my Jellyfin server": lyrics still load from the server, recognition and streaming imports
+  are gone, scrobbling and Discord settings are greyed out, and the log shows no blocked hosts while you browse.
 - Import a CSV playlist; titles with "(feat. …)" and "- Remastered" suffixes match.
 - Create, edit and share a server playlist.
 - Back up and restore: no YouTube-only playlists or settings come back.

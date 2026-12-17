@@ -71,6 +71,7 @@ import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.discord.setDiscordSettingsVisible
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.jellyfin.ui.withServicesOffWhileServerOnly
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.scrobble.ScrobbleProvider
@@ -832,7 +833,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),
     )
-    return builder.build()
+    return builder.build().withServicesOffWhileServerOnly() // jellyfin-fork
 }
 
 @Composable

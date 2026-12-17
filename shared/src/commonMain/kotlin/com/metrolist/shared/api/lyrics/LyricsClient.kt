@@ -7,6 +7,7 @@ package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.jellyfin.JellyfinLyricsProvider
 import com.metrolist.shared.jellyfin.hidesJellyfinIdFrom
+import com.metrolist.shared.jellyfin.skipsWhileServerOnly
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.LyricsWithProvider
@@ -80,6 +81,7 @@ class LyricsClient(
         isVideoContext: Boolean,
         singleAttempt: Boolean = false,
     ): LyricsWithProvider? {
+        if (skipsWhileServerOnly(provider)) return null // jellyfin-fork
         if (hidesJellyfinIdFrom(provider, videoId)) { // jellyfin-fork
             return fetchLyrics(title, artist, duration, album, null, provider, isVideoContext, singleAttempt)
         }
@@ -197,6 +199,7 @@ class LyricsClient(
         isVideoContext: Boolean,
     ): List<LyricsWithProvider> =
         withContext(QuietHttpFailures) {
+            if (skipsWhileServerOnly(provider)) return@withContext emptyList() // jellyfin-fork
             if (hidesJellyfinIdFrom(provider, videoId)) { // jellyfin-fork
                 return@withContext getLyricsResults(title, artist, duration, album, null, provider, isVideoContext)
             }

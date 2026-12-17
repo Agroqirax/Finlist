@@ -11,6 +11,7 @@ import com.metrolist.shared.jellyfin.JellyfinCertificatePin
 import com.metrolist.shared.jellyfin.JellyfinException
 import com.metrolist.shared.jellyfin.JellyfinPublicSystemInfo
 import com.metrolist.shared.jellyfin.JellyfinServerCertificate
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.jellyfin.LocalNetworkPermission
 import com.metrolist.shared.jellyfin.fetchServerCertificate
 import com.metrolist.shared.jellyfin.isUntrustedCertificate
@@ -76,6 +77,7 @@ class JellyfinLoginController(
                 if (local && localNetwork != null && !localNetwork.isGranted && !localNetwork.request()) {
                     throw LocalNetworkDeniedException()
                 }
+                JellyfinServerOnly.allowSignIn(url.host)
                 val info =
                     try {
                         api.publicInfo(candidate)

@@ -75,3 +75,7 @@ fun hidesJellyfinIdFrom(
     provider: LyricsProvider,
     videoId: String?,
 ): Boolean = provider != LyricsProvider.JELLYFIN && provider != LyricsProvider.AUTO && videoId != null && isJellyfinItemId(videoId)
+
+/** Every source but the server, the user's own lyrics and the automatic order, which only lists the server then. */
+fun skipsWhileServerOnly(provider: LyricsProvider): Boolean =
+    JellyfinServerOnly.isOn && provider !in setOf(LyricsProvider.JELLYFIN, LyricsProvider.USER, LyricsProvider.AUTO)

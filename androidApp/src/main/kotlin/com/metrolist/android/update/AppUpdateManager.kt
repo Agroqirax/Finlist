@@ -24,6 +24,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.updates_notification_text
 import com.metrolist.shared.generated.resources.updates_notification_title
 import com.metrolist.shared.jellyfin.Finlist
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.update.NIGHTLY_TAG
@@ -266,6 +267,7 @@ object AppUpdateManager {
         withContext(Dispatchers.IO) {
             operationMutex.withLock {
                 if (!BuildConfig.UPDATER_ENABLED) return@withLock null
+                if (JellyfinServerOnly.isOn) return@withLock null // jellyfin-fork: releases are on GitHub
                 val active = mutableState.value
                 when (active) {
                     is AppUpdateState.Downloading -> {

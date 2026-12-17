@@ -18,10 +18,12 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.jellyfin_server_only_active
 import com.metrolist.shared.generated.resources.recognition_failed
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
 import com.metrolist.shared.generated.resources.recognition_network_error
 import com.metrolist.shared.generated.resources.recognition_no_match_try_clearer_section
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.recognition.NoRecognitionMatchException
 import com.metrolist.shared.recognition.RecognitionAudio
 import com.metrolist.shared.recognition.RecognitionStatus
@@ -114,6 +116,9 @@ object MusicRecognitionService : KoinComponent {
         onProjectionReleased: () -> Unit = {},
     ): RecognitionStatus =
         withContext(Dispatchers.IO) {
+            if (JellyfinServerOnly.isOn) { // jellyfin-fork: recognition asks Shazam
+                return@withContext RecognitionStatus.Error(getString(Res.string.jellyfin_server_only_active)).also { _status.value = it }
+            }
             if (!hasRecordPermission(context)) {
                 return@withContext RecognitionStatus
                     .Error(getString(Res.string.recognition_microphone_permission_not_granted))

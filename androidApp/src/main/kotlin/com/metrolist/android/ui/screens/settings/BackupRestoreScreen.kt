@@ -192,6 +192,7 @@ import com.metrolist.shared.generated.resources.restore_stage_verifying_database
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.jellyfin.JellyfinFork
+import com.metrolist.shared.jellyfin.JellyfinServerOnly
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportErrorKey
@@ -1979,7 +1980,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             spotifyInputUrl.clearText()
                             showSpotifyProviderDialog = true
                         },
-                    ),
+                    ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_apple_music),
                         description = stringResource(Res.string.import_provider_apple_music_desc),
@@ -1988,7 +1989,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             appleMusicInputUrl.clearText()
                             showAppleMusicProviderDialog = true
                         },
-                    ),
+                    ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_youtube),
                         description = stringResource(Res.string.import_provider_youtube_desc),
@@ -2011,7 +2012,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             deezerInputUrl.clearText()
                             showDeezerProviderDialog = true
                         },
-                    ),
+                    ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_tidal),
                         description = stringResource(Res.string.import_provider_tidal_desc),
@@ -2020,7 +2021,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             tidalInputUrl.clearText()
                             showTidalProviderDialog = true
                         },
-                    ),
+                    ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_amazon),
                         description = stringResource(Res.string.import_provider_amazon_desc),
@@ -2029,7 +2030,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             amazonInputUrl.clearText()
                             showAmazonProviderDialog = true
                         },
-                    ),
+                    ).takeIf { !JellyfinServerOnly.isOn }, // jellyfin-fork: read from the service
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_file),
                         description = stringResource(Res.string.import_provider_file_desc),
