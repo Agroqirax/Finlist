@@ -27,8 +27,8 @@ import com.metrolist.shared.db.loadAndCachePlaylistPage
 import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
+import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.jellyfin.MusicBackend // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
@@ -686,9 +686,7 @@ object PlaylistAlbumState {
                 AppState.snackbarHostState.showSnackbar(
                     getString(
                         when (result.exceptionOrNull()) {
-                            // jellyfin-fork
-                            is PlaylistNotFoundException -> JellyfinMessages.playlistRemoved
-
+                            is PlaylistNotFoundException -> Res.string.playlist_removed_from_youtube
                             else -> Res.string.error_occurred
                         },
                     ),

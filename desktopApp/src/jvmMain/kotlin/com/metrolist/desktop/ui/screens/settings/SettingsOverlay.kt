@@ -76,7 +76,6 @@ import com.metrolist.shared.generated.resources.app_font_maple_mono
 import com.metrolist.shared.generated.resources.app_font_system
 import com.metrolist.shared.generated.resources.app_language_system
 import com.metrolist.shared.generated.resources.device_language
-import com.metrolist.shared.generated.resources.jellyfin_brand // jellyfin-fork
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.settings_artist_source_custom
 import com.metrolist.shared.generated.resources.settings_artist_source_itunes
@@ -166,22 +165,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                 label =
                     stringResource(
                         when (source) {
-                            // jellyfin-fork: this source is the backend's own artist image
-                            ArtistSource.YOUTUBE -> {
-                                if (JellyfinFork.youTubeFeatures) Res.string.settings_artist_source_youtube else Res.string.jellyfin_brand
-                            }
-
-                            ArtistSource.ITUNES -> {
-                                Res.string.settings_artist_source_itunes
-                            }
-
-                            ArtistSource.LASTFM -> {
-                                Res.string.settings_artist_source_lastfm
-                            }
-
-                            ArtistSource.CUSTOM -> {
-                                Res.string.settings_artist_source_custom
-                            }
+                            ArtistSource.YOUTUBE -> Res.string.settings_artist_source_youtube
+                            ArtistSource.ITUNES -> Res.string.settings_artist_source_itunes
+                            ArtistSource.LASTFM -> Res.string.settings_artist_source_lastfm
+                            ArtistSource.CUSTOM -> Res.string.settings_artist_source_custom
                         },
                     ),
             )

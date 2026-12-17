@@ -88,6 +88,7 @@ import com.metrolist.shared.generated.resources.onboarding_sentry_private
 import com.metrolist.shared.generated.resources.onboarding_step_of
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.jellyfin.Finlist
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -330,7 +331,7 @@ private fun OnboardingPageLayout(
 @Composable
 private fun PrivacyLink() {
     val uriHandler = LocalUriHandler.current
-    val privacyUrl = "https://metrolist.cc/privacy"
+    val privacyUrl = Finlist.PRIVACY_URL // jellyfin-fork
     var openFailed by remember { mutableStateOf(false) }
     Column {
         TextButton(

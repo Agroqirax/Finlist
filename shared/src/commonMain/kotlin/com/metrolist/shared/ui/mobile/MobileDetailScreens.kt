@@ -44,10 +44,10 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.more_options
+import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.unable_to_update_podcast
-import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.ArtistItem
@@ -460,7 +460,7 @@ internal fun MobilePlaylistScreen(
 ) {
     val scope = rememberCoroutineScope()
     val editMutex = remember(playlistId) { Mutex() }
-    val missingPlaylistText = stringResource(JellyfinMessages.playlistRemoved) // jellyfin-fork
+    val missingPlaylistText = stringResource(Res.string.playlist_removed_from_youtube)
     var isLoading by remember(playlistId) { mutableStateOf(true) }
     var loadError by remember(playlistId) { mutableStateOf<String?>(null) }
     var reloadKey by remember(playlistId) { mutableIntStateOf(0) }

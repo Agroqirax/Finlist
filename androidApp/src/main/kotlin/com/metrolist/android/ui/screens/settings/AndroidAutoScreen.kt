@@ -67,11 +67,11 @@ import com.metrolist.shared.generated.resources.android_auto_voice_search_name_c
 import com.metrolist.shared.generated.resources.android_auto_voice_search_name_conflict_desc
 import com.metrolist.shared.generated.resources.android_auto_voice_search_prefer_artist
 import com.metrolist.shared.generated.resources.android_auto_voice_search_prefer_song
+import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.hidden_item_type_auto
-import com.metrolist.shared.generated.resources.jellyfin_server_playlist
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.my_top_100
 import com.metrolist.shared.generated.resources.none
@@ -384,10 +384,9 @@ private fun PinnedPlaylistDialog(
                                                         stringResource(Res.string.android_auto_local_playlist)
                                                     }
 
-                                                    // jellyfin-fork
                                                     AutomotivePlaylistSource.YOUTUBE -> {
                                                         stringResource(
-                                                            Res.string.jellyfin_server_playlist,
+                                                            Res.string.android_auto_youtube_playlist,
                                                         )
                                                     }
 

@@ -34,7 +34,9 @@ and the import matching.
 | `androidApp/src/main/kotlin/com/metrolist/android/jellyfin/` | Android-only glue: sign-out, Android Auto, local-network permission |
 | `desktopApp/src/jvmMain/kotlin/com/metrolist/desktop/jellyfin/` | Desktop-only glue |
 | `shared/src/commonMain/composeResources/values/strings_jellyfin.xml` | Fork strings (English) |
-| `shared/jellyfin-rebrand.gradle.kts` | Build-time copy of the string catalogs with "Metrolist" renamed to "Finlist" |
+| `shared/jellyfin-rebrand.gradle.kts` | Build-time copy of the string catalogs with "Metrolist" renamed to "Finlist" and the overrides applied |
+| `shared/jellyfin-string-overrides.xml` | Jellyfin wording for upstream strings that describe YouTube Music |
+| `scripts/jellyfin-strings/` | The string audit and its list of reviewed strings |
 | `scripts/jellyfin-icons/` | Redraws the icons from upstream's artwork |
 
 The core seam is `GlobalYouTubeRepository.instance`. It is typed `MusicBackend` and returns `JellyfinBackend`.
@@ -51,9 +53,11 @@ so the call sites stay untouched. When upstream starts calling a new member, the
 - Mark each hook with `// jellyfin-fork` or `// jellyfin-fork: <reason>`. Don't mark `import` lines: imports of fork
   packages show up in `git grep 'shared\.jellyfin'` anyway.
 - Hide YouTube-only features. Don't delete them.
-- Don't edit the string catalogs to say Finlist or Jellyfin. The rebrand task renames a build-time copy. Fork text
-  goes in `strings_jellyfin.xml`. Strings that must keep crediting upstream go in the task's `upstreamKeys`. Never
-  edit `values-*/strings.xml`: upstream's Weblate owns them.
+- Don't edit the string catalogs to say Finlist or Jellyfin. The rebrand task renames a build-time copy. New fork
+  text goes in `strings_jellyfin.xml`. When an upstream string names YouTube Music, override its text in
+  `jellyfin-string-overrides.xml` instead of swapping keys in Kotlin; the call site stays upstream's. Locales drop
+  overridden keys and show the English override. Strings that must keep crediting upstream go in the task's
+  `upstreamKeys`. Never edit `values-*/strings.xml`: upstream's Weblate owns them.
 - Every HTTP client must derive from `SharedHttp`, so LAN http and pinned self-signed certificates work everywhere.
 
 ## Upstream sync
@@ -79,12 +83,16 @@ so the call sites stay untouched. When upstream starts calling a new member, the
 4. If step 1 listed icon files, run `python3 scripts/jellyfin-icons/run.py` (about six minutes on one core) and check
    `build/jellyfin-icons/launchers.png`.
 5. Look for new code that bypasses the fork's guards:
-   - YouTube text: grep upstream's diff for new strings that mention YouTube and are reachable in the UI.
+   - YouTube text: `python3 scripts/jellyfin-strings/audit.py`. Override each string it reports, or add it to
+     `reviewed.txt` with the reason Finlist never shows it. The build fails if an override's key is gone or its
+     format arguments no longer match upstream's.
    - HTTP: `git grep -nE 'OkHttpClient\(\)|DefaultHttpDataSource\.Factory\(\)' -- '*.kt'` and check any new hit
      outside YouTube-only code.
    - Backup and restore: new preferences or Speed Dial data that could bring YouTube-only state back.
-6. Build Android (`./gradlew :androidApp:assembleStandardDebug`), then compile desktop
-   (`./gradlew :desktopApp:compileKotlinJvm`). Run them one after the other.
+6. Build Android (`./gradlew :androidApp:assembleStandardDebug`), then run ktlint and compile desktop
+   (`./gradlew :androidApp:ktlintCheck :shared:ktlintCheck :desktopApp:compileKotlinJvm`). Run them one after the
+   other: in one run, `:shared:ktlintCheck` makes Gradle compile `:shared` for Android and desktop at the same time,
+   which runs the 4 GB daemon out of memory.
 7. Run the smoke test below on a device.
 
 ## Smoke test

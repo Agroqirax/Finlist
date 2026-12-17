@@ -78,11 +78,11 @@ import com.metrolist.shared.generated.resources.account_user_icon
 import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.integrations
-import com.metrolist.shared.generated.resources.jellyfin_account
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
+import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -489,8 +489,7 @@ private fun AccountMenuHero(
             stringResource(Res.string.account_sign_in)
         }
     val subtitle = accountSubtitle?.takeIf { isSignedIn && it.isNotBlank() }
-    // jellyfin-fork: the avatar opens the Jellyfin account instead of the YouTube channel switcher
-    val avatarAction = stringResource(if (isSignedIn) Res.string.jellyfin_account else Res.string.account_sign_in)
+    val avatarAction = stringResource(if (isSignedIn) Res.string.switch_youtube_channel else Res.string.account_sign_in)
     val avatarDescription = stringResource(Res.string.account_user_icon)
 
     Row(

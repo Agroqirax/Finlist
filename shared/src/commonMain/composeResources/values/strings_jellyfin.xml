@@ -35,8 +35,6 @@
     <string name="jellyfin_certificate_trust">Trust this certificate</string>
     <string name="jellyfin_certificate_pinned">Trust this server's certificate</string>
     <string name="jellyfin_certificate_pinned_description">Accepts the self-signed certificate with fingerprint %1$s. Turn off to rely on system and user-installed certificates only.</string>
-    <string name="jellyfin_session_expired_title">Jellyfin session expired</string>
-    <string name="jellyfin_session_expired_message">The server no longer accepts this sign-in. Sign in again to keep using your library.</string>
     <string name="jellyfin_playlist_cover_local_description">Change the cover on this device without changing your Jellyfin server.</string>
     <string name="jellyfin_playlist_cover_server">Set on your Jellyfin server</string>
     <string name="jellyfin_playlist_cover_server_note">Changes the cover for everyone who can see this playlist.</string>
@@ -44,15 +42,6 @@
     <string name="jellyfin_playlist_description_admin_required">Only a Jellyfin server administrator can change a playlist's description.</string>
     <string name="jellyfin_listen_together_other_server">This room plays music from a different Jellyfin server, so you left it. Join a room hosted on your own server.</string>
     <string name="jellyfin_brand" translatable="false">Jellyfin</string>
-    <string name="jellyfin_request_failed">Couldn't reach your Jellyfin server. Try again.</string>
-    <string name="jellyfin_request_failed_http">Your Jellyfin server couldn't complete the request (HTTP %1$d). Try again later.</string>
-    <string name="jellyfin_playlist_removed">This playlist is no longer on your Jellyfin server and was removed from your library. Downloaded songs are still available.</string>
-    <string name="jellyfin_sync_failed">Couldn't sync with your Jellyfin server. Check your connection or sign in again.</string>
-    <string name="jellyfin_search_placeholder">Search songs, albums, artists</string>
-    <string name="jellyfin_start_typing_to_search">Start typing to search your Jellyfin library</string>
-    <string name="jellyfin_dislike_description">Skip this song and keep it out of your queues on this device</string>
-    <string name="jellyfin_album_save_to_account">Add to Jellyfin favourites</string>
-    <string name="jellyfin_album_saved_to_account">Album added to your Jellyfin favourites.</string>
     <string name="jellyfin_detail_year">Year</string>
     <string name="jellyfin_detail_date_added">Added to library</string>
     <string name="jellyfin_detail_server_plays">Plays on your server</string>
@@ -63,7 +52,6 @@
     <string name="jellyfin_detail_channels">Channels</string>
     <string name="jellyfin_source_direct_play">Jellyfin, direct play</string>
     <string name="jellyfin_source_transcode">Jellyfin, transcoded</string>
-    <string name="jellyfin_menu_show_in_jellyfin">Show in Jellyfin</string>
     <string name="jellyfin_import_youtube_unsupported">YouTube Music playlists can't be imported from a link. Export the playlist as a CSV file, or paste its song list, and import that instead.</string>
     <string name="jellyfin_playlist_sharing">Share on server</string>
     <string name="jellyfin_playlist_sharing_description">Make it public or share it with people on your Jellyfin server</string>

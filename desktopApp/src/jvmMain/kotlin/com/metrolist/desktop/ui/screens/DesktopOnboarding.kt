@@ -83,6 +83,7 @@ import com.metrolist.shared.generated.resources.settings_localization
 import com.metrolist.shared.generated.resources.settings_playback
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
+import com.metrolist.shared.jellyfin.Finlist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -370,7 +371,7 @@ private fun DesktopOnboardingPage(
                     if (content.page == OnboardingPage.WELCOME || content.page == OnboardingPage.CRASH_REPORTS) {
                         val uriHandler = LocalUriHandler.current
                         TextButton(
-                            onClick = { val _ = runCatching { uriHandler.openUri("https://metrolist.cc/privacy") } },
+                            onClick = { val _ = runCatching { uriHandler.openUri(Finlist.PRIVACY_URL) } }, // jellyfin-fork
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.privacy_policy))

@@ -5,8 +5,9 @@ import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.page_load_failed_with_error
+import com.metrolist.shared.generated.resources.youtube_request_failed
+import com.metrolist.shared.generated.resources.youtube_request_failed_http
 import com.metrolist.shared.jellyfin.JellyfinException // jellyfin-fork
-import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
 import com.metrolist.shared.model.YouTubeRequestError
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.io.IOException
@@ -20,25 +21,19 @@ suspend fun Throwable.localizedPageLoadError(): String =
         (this as? InnerTubeHttpException)?.status?.toString() ?: this::class.simpleName ?: getString(Res.string.error_unknown),
     )
 
+// jellyfin-fork: Jellyfin errors map onto the same messages
 internal fun Throwable.toYouTubeRequestError(): YouTubeRequestError =
     when (this) {
         is InnerTubeHttpException -> YouTubeRequestError.Http(status.value)
-
-        // jellyfin-fork
         is JellyfinException -> status?.let { YouTubeRequestError.Http(it) } ?: YouTubeRequestError.Unknown
-
         is IOException, is HttpRequestTimeoutException -> YouTubeRequestError.Network
-
         else -> YouTubeRequestError.Unknown
     }
 
 @Composable
 fun YouTubeRequestError.localizedYouTubeRequestError(networkError: StringResource): String =
     when (this) {
-        // jellyfin-fork
-        is YouTubeRequestError.Http -> stringResource(JellyfinMessages.requestFailedHttp, status)
-
+        is YouTubeRequestError.Http -> stringResource(Res.string.youtube_request_failed_http, status)
         YouTubeRequestError.Network -> stringResource(networkError)
-
-        YouTubeRequestError.Unknown -> stringResource(JellyfinMessages.requestFailed) // jellyfin-fork
+        YouTubeRequestError.Unknown -> stringResource(Res.string.youtube_request_failed)
     }

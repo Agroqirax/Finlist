@@ -1,6 +1,7 @@
 package com.metrolist.shared.jellyfin
 
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.deviceconnect.getDefaultDeviceName
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
@@ -147,7 +148,7 @@ class JellyfinApi(
         settings.jellyfinUserImageUrl = userImageUrl(server, user)
         settings.jellyfinUserIsAdmin = user.policy?.isAdministrator == true
         settings.jellyfinAccessToken = token
-        JellyfinSession.dismissExpiredNotice()
+        YouTubeSessionState.dismissExpiredSessionNotice()
     }
 
     /**

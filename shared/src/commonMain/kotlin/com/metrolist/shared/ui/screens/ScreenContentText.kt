@@ -36,8 +36,6 @@ import com.metrolist.shared.generated.resources.forgotten_favorites
 import com.metrolist.shared.generated.resources.grid_view
 import com.metrolist.shared.generated.resources.history_sort_listening_time
 import com.metrolist.shared.generated.resources.home_unavailable
-import com.metrolist.shared.generated.resources.jellyfin_search_placeholder // jellyfin-fork
-import com.metrolist.shared.generated.resources.jellyfin_start_typing_to_search // jellyfin-fork
 import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.library_cached_songs
 import com.metrolist.shared.generated.resources.library_empty
@@ -328,11 +326,7 @@ fun searchContentText() =
         clear = stringResource(Res.string.clear),
         clearHistory = stringResource(Res.string.clear_search_history),
         useSearchText = stringResource(Res.string.use_search_text),
-        // jellyfin-fork: search covers the Jellyfin library, which has no podcasts
-        startTypingToSearch =
-            stringResource(
-                if (JellyfinFork.youTubeFeatures) Res.string.start_typing_to_search_music else Res.string.jellyfin_start_typing_to_search,
-            ),
+        startTypingToSearch = stringResource(Res.string.start_typing_to_search_music),
         noResultsFound = stringResource(Res.string.search_no_results),
         filterAll = stringResource(Res.string.filter_all),
         filterSongs = stringResource(Res.string.tracks),
@@ -344,11 +338,7 @@ fun searchContentText() =
         browse = stringResource(Res.string.browse),
         verifiedArtists = stringResource(Res.string.verified_artists),
         filterEpisodes = stringResource(Res.string.filter_episodes),
-        // jellyfin-fork: the fork's only playlist chip searches every playlist on the server
-        filterFeaturedPlaylists =
-            stringResource(
-                if (JellyfinFork.youTubeFeatures) Res.string.filter_featured_playlists else Res.string.playlists,
-            ),
+        filterFeaturedPlaylists = stringResource(Res.string.filter_featured_playlists),
         filterCommunityPlaylists = stringResource(Res.string.filter_community_playlists),
         filterProfiles = stringResource(Res.string.profiles),
         topResults = stringResource(Res.string.top_results),
@@ -384,10 +374,7 @@ fun searchContentText() =
 fun searchScreenText() =
     SearchScreenText(
         contentText = searchContentText(),
-        searchPlaceholder =
-            stringResource(
-                if (JellyfinFork.youTubeFeatures) Res.string.search_songs_artists_podcasts else Res.string.jellyfin_search_placeholder,
-            ), // jellyfin-fork
+        searchPlaceholder = stringResource(Res.string.search_songs_artists_podcasts),
         back = stringResource(Res.string.back),
         clear = stringResource(Res.string.clear),
         microphoneContentDescription =

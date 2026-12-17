@@ -40,7 +40,6 @@ import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.home
-import com.metrolist.shared.generated.resources.jellyfin_menu_show_in_jellyfin // jellyfin-fork
 import com.metrolist.shared.generated.resources.menu_about_metrolist
 import com.metrolist.shared.generated.resources.menu_account
 import com.metrolist.shared.generated.resources.menu_add_to_playlist
@@ -384,15 +383,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 enabled = currentTrack?.album?.id != null,
             )
             Item(
-                // jellyfin-fork
-                text =
-                    stringResource(
-                        if (JellyfinFork.youTubeFeatures) {
-                            Res.string.menu_show_in_youtube_music
-                        } else {
-                            Res.string.jellyfin_menu_show_in_jellyfin
-                        },
-                    ),
+                text = stringResource(Res.string.menu_show_in_youtube_music),
                 icon = menuIcon(musicNotePainter),
                 onClick = {
                     currentTrack?.let {

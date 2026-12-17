@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  jellyfin-fork: replaces the text of upstream strings that describe YouTube Music where Finlist shows them.
+  shared/jellyfin-rebrand.gradle.kts applies these to the build's copy of the catalogs; locales drop the keys and fall
+  back to this English text. One line per string. scripts/jellyfin-strings/audit.py lists the strings still to decide.
+-->
+<resources>
+    <!-- Account and session -->
+    <string name="account_logout_message">You will be signed out of your Jellyfin account on this device. Downloaded and local content will remain available.</string>
+    <string name="switch_youtube_channel">Jellyfin account</string>
+    <string name="sign_in_to_youtube_music">Sign in to Jellyfin</string>
+    <string name="youtube_session_expired_title">Jellyfin session expired</string>
+    <string name="youtube_session_expired_message">The server no longer accepts this sign-in. Sign in again to keep using your library. You can continue using downloaded and cached content offline.</string>
+    <string name="device_connect_account_unresolved">Account identity unavailable. Sign in again on both devices with the same Jellyfin user.</string>
+
+    <!-- Server requests -->
+    <string name="youtube_request_failed">Couldn't reach your Jellyfin server. Try again.</string>
+    <string name="youtube_request_failed_http">Your Jellyfin server couldn't complete the request (HTTP %1$d). Try again later.</string>
+    <string name="youtube_sync_failed">Couldn't sync with your Jellyfin server. Check your connection or sign in again.</string>
+    <string name="playback_error_network">Could not reach your Jellyfin server to fetch the stream.</string>
+    <string name="download_error_incomplete">The server did not provide the complete audio file. Try again later or use a different network.</string>
+    <string name="refetch_desc">Fetch the latest metadata from your Jellyfin server</string>
+
+    <!-- Library and playlists -->
+    <string name="album_save_to_account">Add to Jellyfin favourites</string>
+    <string name="album_saved_to_account">Album added to your Jellyfin favourites.</string>
+    <string name="android_auto_youtube_playlist">Jellyfin playlist</string>
+    <string name="android_auto_playlists_load_failed">Could not load all Jellyfin playlists.</string>
+    <string name="youtube_playlists">Jellyfin playlists</string>
+    <string name="playlist_cache_failed">Saved to %1$s on your Jellyfin server. Retry to refresh this device.</string>
+    <string name="playlist_removed_from_youtube">This playlist is no longer on your Jellyfin server and was removed from your library. Downloaded songs are still available.</string>
+    <string name="dislike_this_song_on_youtube_music">Skip this song and keep it out of your queues on this device</string>
+    <string name="history_remote_delete_unavailable">This removes it from this device only. Your Jellyfin server keeps its own play count.</string>
+
+    <!-- Search -->
+    <string name="start_typing_to_search_music">Start typing to search your Jellyfin library</string>
+    <string name="search_songs_artists_podcasts">Search songs, albums, artists</string>
+    <string name="filter_featured_playlists">Playlists</string>
+    <string name="settings_clear_search_history_description">Remove saved searches from this device</string>
+
+    <!-- Import -->
+    <string name="import_error_unsupported_playlist_entries">This playlist contains local files or direct URLs that Android cannot access. Import a CSV file or a song list instead.</string>
+    <string name="import_error_youtube_dedicated_flow">YouTube Music playlists can't be imported from a link. Export the playlist as a CSV file, or paste its song list, and import that instead.</string>
+
+    <!-- Other features -->
+    <string name="player_canvas_desc">Play Spotify Canvas and Apple Music videos behind the expanded player when available. Uses more storage and mobile data.</string>
+    <string name="discord_button1_text_default">Listen on Jellyfin</string>
+    <string name="wrapped_empty">There are no saved plays for this year yet. Listen to music to build your Wrapped.</string>
+    <string name="wrapped_share_history_note">Saved history; plays from other apps may be missing. Daily overlap may undercount.</string>
+
+    <!-- Desktop -->
+    <string name="menu_show_in_youtube_music">Show in Jellyfin</string>
+    <string name="settings_artist_source_youtube">Jellyfin</string>
+</resources>

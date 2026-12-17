@@ -12,4 +12,5 @@ object Finlist {
     /** GitHub's API for this repository; the updaters read its releases. They stay off until it publishes releases. */
     const val REPOSITORY_API_URL = "https://api.github.com/repos/$REPOSITORY"
     const val ISSUES_URL = "$REPOSITORY_URL/issues"
+    const val PRIVACY_URL = "$REPOSITORY_URL/blob/main/PRIVACY.md"
 }

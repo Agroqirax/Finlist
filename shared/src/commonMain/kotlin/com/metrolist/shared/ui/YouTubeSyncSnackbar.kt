@@ -10,7 +10,7 @@ import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.try_again
-import com.metrolist.shared.jellyfin.ui.JellyfinMessages // jellyfin-fork
+import com.metrolist.shared.generated.resources.youtube_sync_failed
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -32,7 +32,7 @@ fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
                 if (failure === dismissedFailure || YouTubeSessionState.showExpiredSessionNotice.value) return@collectLatest
                 val result =
                     snackbarHostState.showSnackbar(
-                        message = getString(JellyfinMessages.syncFailed), // jellyfin-fork
+                        message = getString(Res.string.youtube_sync_failed),
                         actionLabel = getString(Res.string.try_again),
                         withDismissAction = true,
                         duration = SnackbarDuration.Long,

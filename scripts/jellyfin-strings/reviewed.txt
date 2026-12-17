@@ -1,0 +1,73 @@
+# Upstream strings that mention YouTube, Google, channels or uploads but are fine in Finlist, checked by audit.py.
+# One per line: the key, a space, then why. Override a string instead when Finlist shows it with wrong wording.
+
+# Brand and feature names that are right as they are
+app_font_google_sans Font name.
+brand_google_translate Translation provider name.
+google_cast Cast protocol name.
+no_compatible_devices Lists cast protocols; the rebrand turns Metrolist into Finlist.
+filter_channels Podcast channels, not YouTube channels.
+no_subscribed_channels Podcast channels, not YouTube channels.
+crash_upload Uploads a crash log, not a song.
+crash_upload_failed Uploads a crash log, not a song.
+listen_together_debug_upload_failed Uploads Listen Together logs, not a song.
+lyrics_provider_limusic_description Describes the third-party lyrics provider.
+lyrics_provider_unison_description Describes the third-party lyrics provider.
+youtube_music Brand name. Shown only for YouTube links, as YouTube lyrics, or after the Jellyfin source label in song details.
+
+# YouTube sign-in, which Finlist replaces with the Jellyfin account screen
+brand_google Onboarding lists a Google account only when a YouTube cookie exists.
+channel_switch_browse_hint LoginScreen, which Finlist never opens.
+choose_youtube_channel LoginScreen, which Finlist never opens.
+choose_youtube_channel_description LoginScreen, which Finlist never opens.
+tv_sign_in_warning LoginScreen, which Finlist never opens.
+
+# Settings that JellyfinSettingsFilter or a fork hook hides
+block_ai_slop_artists_desc Hidden setting (blockAiArtists).
+classic_recommendations_desc Hidden setting (classicRecommendations).
+classic_recommendations_desc_desktop Hidden setting (classicRecommendations).
+queue_youtube_history_when_offline Hidden setting (queueOfflineHistory).
+settings_content_country_summary Hidden setting (contentCountry).
+settings_content_language_summary Hidden setting (contentLanguage).
+song_share_link_description Hidden setting (songShareLink).
+youtube_canvas_mode Hidden setting (youtubeCanvasMode).
+youtube_canvas_quality Hidden setting (youtubeCanvasQuality).
+youtube_canvas_quality_desc Hidden setting (youtubeCanvasQuality).
+youtube_video_canvas Hidden setting (youtubeCanvas).
+settings_supported_links_overview The supported-links page is hidden on Android.
+settings_artist_banner_summary Android offers no artist image sources; desktop only.
+settings_artist_icon_summary Android offers no artist image sources; desktop only.
+lyrics_youtube_captions The captions option is hidden for Jellyfin songs.
+devtools_playback_sabr_clients_description Developer tools for YouTube streaming.
+
+# YouTube-only flows that Jellyfin never reaches
+canvas_source_youtube_music_video Canvas source option; Jellyfin songs have no music video. Hiding the option is Phase 4.
+clearing_search_history_progress Counts YouTube removals; JellyfinBackend.clearSearchHistory reports none.
+csv_mapping_hint Phase 5: the CSV import rework decides what the URL column means.
+csv_url_column Phase 5: the CSV import rework decides what the URL column means.
+delete_upload YouTube uploads; the uploaded playlist is hidden.
+delete_upload_question YouTube uploads; the uploaded playlist is hidden.
+upload YouTube uploads; the uploaded playlist is hidden.
+upload_already_exists YouTube uploads; the uploaded playlist is hidden.
+upload_failed YouTube uploads; the uploaded playlist is hidden.
+upload_http_error YouTube uploads; the uploaded playlist is hidden.
+upload_sign_in_required YouTube uploads; the uploaded playlist is hidden.
+upload_too_large YouTube uploads; the uploaded playlist is hidden.
+upload_unsupported_type YouTube uploads; the uploaded playlist is hidden.
+uploaded_song_to_youtube_music YouTube uploads; the uploaded playlist is hidden.
+dislikes Return YouTube Dislike has no data for Jellyfin ids, so the row is empty and hidden.
+upload_date YouTube video data; empty for Jellyfin songs, so the row is hidden.
+edit_playlist_cover_note The fork's JellyfinPlaylistCoverMethodContent replaces this dialog content.
+playlist_cover_local_description The fork's JellyfinPlaylistCoverMethodContent replaces this dialog content.
+playlist_cover_youtube The fork's JellyfinPlaylistCoverMethodContent replaces this dialog content.
+history_also_delete_from_youtube Remote history delete is never offered for Jellyfin.
+import_paste_youtube_hint The YouTube import provider is hidden.
+import_paste_youtube_link The YouTube import provider is hidden.
+import_provider_youtube The YouTube import provider is hidden; also labels imports made before the fork.
+import_provider_youtube_desc The YouTube import provider is hidden.
+import_source_youtube_music The YouTube import flow fails before it records a source.
+playback_error_explicit_sign_in YouTube stream errors; JellyfinStreamResolver never raises these.
+playback_error_explicit_signed_in YouTube stream errors; JellyfinStreamResolver never raises these.
+playback_error_sabr_attestation YouTube stream errors; JellyfinStreamResolver never raises these.
+wrapped_share_sync_failed Jellyfin returns no remote history, so the sync never fails.
+wrapped_sync_failed Jellyfin returns no remote history, so the sync never fails.

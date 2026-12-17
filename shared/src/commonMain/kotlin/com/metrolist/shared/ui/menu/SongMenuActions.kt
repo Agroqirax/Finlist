@@ -9,7 +9,6 @@ import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.dislike_song
 import com.metrolist.shared.generated.resources.dislike_this_song_on_youtube_music
 import com.metrolist.shared.generated.resources.equalizer
-import com.metrolist.shared.generated.resources.jellyfin_dislike_description // jellyfin-fork
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.remove_dislike
@@ -19,7 +18,6 @@ import com.metrolist.shared.generated.resources.suggest_to_host
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.generated.resources.view_podcast
-import com.metrolist.shared.jellyfin.JellyfinFork // jellyfin-fork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -64,13 +62,7 @@ fun dislikeMenuAction(
             description =
                 if (showDescription) {
                     stringResource(
-                        if (isDisliked) {
-                            Res.string.allow_song_to_be_liked_again
-                        } else if (JellyfinFork.youTubeFeatures) {
-                            Res.string.dislike_this_song_on_youtube_music
-                        } else {
-                            Res.string.jellyfin_dislike_description // jellyfin-fork: dislikes stay on this device
-                        },
+                        if (isDisliked) Res.string.allow_song_to_be_liked_again else Res.string.dislike_this_song_on_youtube_music,
                     )
                 } else {
                     null
