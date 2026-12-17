@@ -1,6 +1,9 @@
 package com.metrolist.desktop.jellyfin
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -10,16 +13,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.jellyfin.Jellyfin
 import com.metrolist.shared.jellyfin.JellyfinPlaybackInstance
 import com.metrolist.shared.jellyfin.JellyfinPlaybackReporter
 import com.metrolist.shared.jellyfin.ui.JellyfinAccount
@@ -44,18 +51,7 @@ internal fun JellyfinAccountOverlay(
     val scope = rememberCoroutineScope()
     val openedSignedIn = remember { JellyfinAccount.isSignedIn }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Card(
-            modifier =
-                Modifier
-                    .padding(16.dp)
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = 760.dp)
-                    .fillMaxHeight(),
-            shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        ) {
+        JellyfinAccountCard(colorScheme) {
             JellyfinAccountScreen(
                 // The screen leaves by itself once a sign-in started here succeeds.
                 onNavigateBack = {
@@ -71,6 +67,63 @@ internal fun JellyfinAccountOverlay(
             )
         }
     }
+}
+
+/**
+ * The sign-in screen shown in place of the app while this install has no Jellyfin account, as on Android: Jellyfin has
+ * no anonymous mode. The app shows once `JellyfinAccount.hasAccount` turns true, which removes this screen in the same
+ * frame, before the account screen's `onSignedIn` could run; so the reload happens when this screen leaves. Startup
+ * already asked the server for the home page and library without an account, so they need it.
+ */
+@Composable
+internal fun JellyfinSignIn(colorScheme: ColorScheme) {
+    DisposableEffect(Unit) {
+        onDispose {
+            if (JellyfinAccount.hasAccount) {
+                // The onboarding's sign-in button also asks for the account dialog; this screen already was it.
+                UiState.showSignIn = false
+                reloadForJellyfinAccount()
+            }
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().background(colorScheme.surfaceContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        JellyfinAccountCard(colorScheme) {
+            JellyfinAccountScreen(onNavigateBack = null, onSignOut = {})
+        }
+    }
+}
+
+@Composable
+private fun JellyfinAccountCard(
+    colorScheme: ColorScheme,
+    content: @Composable () -> Unit,
+) {
+    Card(
+        modifier =
+            Modifier
+                .padding(16.dp)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .heightIn(max = 760.dp)
+                .fillMaxHeight(),
+        shape = RoundedCornerShape(32.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+    ) {
+        content()
+    }
+}
+
+/**
+ * Signs out of Jellyfin. Playback stops first, as on Android: the sign-in screen replaces the app, and the song's stream
+ * and its playback reports need the token that signing out revokes.
+ */
+internal suspend fun signOutOfJellyfin() {
+    PlayerState.stop()
+    Jellyfin.api.logout()
 }
 
 private fun reloadForJellyfinAccount() {

@@ -6,13 +6,13 @@ small. This page covers the rules for fork code, the product decisions behind th
 
 ## Product decisions
 
-The cleanup plan in `FINLIST_SPEC.md` is still bringing the app in line with some of these, notably the sign-in gate
-and the import matching.
+The cleanup plan in `FINLIST_SPEC.md` is still bringing the app in line with some of these, notably the import
+matching.
 
 - Jellyfin is the only music source. The UI never mentions YouTube. YouTube Music code stays in the tree, dormant.
 - Signing in is required: Jellyfin has no anonymous mode. Once signed in, the app works from cache and downloads
-  when the server is unreachable. An expired or revoked token shows upstream's expired-session dialog (the fork's
-  copy, `JellyfinSessionExpiredDialog`). Signing out clears credentials and restarts at the sign-in gate. The
+  when the server is unreachable. An expired or revoked token shows upstream's expired-session dialog. Signing out
+  stops playback, clears credentials and returns to the sign-in gate (Android restarts the app to get there). The
   library stays on disk, scoped to server and user.
 - One server and user at a time.
 - Direct play. The server transcodes only when the device can't decode the file. No quality settings.
@@ -20,7 +20,7 @@ and the import matching.
   without featuring credits and version suffixes, and matches each result set against the matching title.
 - Listen Together uses upstream's relay. Item ids on the wire carry a hash of the server id
   (`JellyfinListenTogether`), so guests on another server leave the room.
-- Android is the target. Desktop must keep compiling but isn't released. iOS is unsupported.
+- Android is the main target. Desktop must keep compiling and working. iOS is unsupported.
 - Public releases go to this repository's GitHub releases, and the in-app updater reads them.
 - Fork strings are English only for now, but translatable.
 - The Android `applicationId` is `com.metrolist.jellyfin`. It can't change without users reinstalling.

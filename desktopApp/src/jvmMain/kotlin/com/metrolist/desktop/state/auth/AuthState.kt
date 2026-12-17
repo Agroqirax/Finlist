@@ -8,6 +8,7 @@ package com.metrolist.desktop.state.auth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.metrolist.desktop.jellyfin.signOutOfJellyfin
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryContentState
@@ -150,7 +151,7 @@ object AuthState {
     }
 
     suspend fun signOut(): Throwable? {
-        Jellyfin.api.logout() // jellyfin-fork
+        signOutOfJellyfin() // jellyfin-fork
         accountInfoGeneration++
         accountInfoJob?.cancel()
         accountInfoJob = null
