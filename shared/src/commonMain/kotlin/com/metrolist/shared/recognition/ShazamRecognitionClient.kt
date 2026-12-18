@@ -6,6 +6,7 @@ import com.metrolist.shared.generated.resources.recognition_failed
 import com.metrolist.shared.generated.resources.recognition_notification_no_match
 import com.metrolist.shared.generated.resources.recognition_service_temporarily_unavailable
 import com.metrolist.shared.generated.resources.recognition_too_many_requests
+import com.metrolist.shared.jellyfin.JellyfinFork
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.parseYouTubeUrl
@@ -243,7 +244,7 @@ object ShazamRecognitionClient {
             appleMusicUrl = appleUrl,
             spotifyUrl = spotifyUrl,
             isrc = track["isrc"]?.jsonPrimitive?.contentOrNull,
-            youtubeVideoId = youtubeVideoId,
+            youtubeVideoId = youtubeVideoId.takeIf { JellyfinFork.youTubeFeatures }, // jellyfin-fork: look it up on the server instead
         ).takeIf { it.title.isNotBlank() }
     }
 }

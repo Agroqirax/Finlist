@@ -1,6 +1,7 @@
 package com.metrolist.shared.jellyfin
 
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import io.ktor.http.Url
 
@@ -67,4 +68,20 @@ fun jellyfinItemIdIn(input: String): String? {
             .firstOrNull { it.startsWith("id=") }
             ?.removePrefix("id=")
     return id?.takeIf(ITEM_ID::matches)?.replace("-", "")?.lowercase()
+}
+
+/**
+ * The server's copy of a song that recognition found. Upstream searches for "title artist", which Jellyfin can't
+ * answer (its search matches item names only), so this searches the way imports do and keeps upstream's import
+ * matcher. Shazam names collabs in one artist string ("Sia & David Guetta"), which that matcher splits.
+ */
+internal suspend fun JellyfinBackend.recognizedSongId(
+    title: String,
+    artist: String,
+    album: String?,
+): String? {
+    val track = CsvTrack(title = title, artist = artist, videoId = null, album = album.orEmpty())
+    return importSearchQueries(track).firstNotNullOfOrNull { query ->
+        PlaylistImportManager.bestTrackMatch(track, importCandidates(query))
+    }?.id
 }

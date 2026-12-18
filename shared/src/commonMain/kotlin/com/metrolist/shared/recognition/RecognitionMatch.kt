@@ -1,6 +1,8 @@
 package com.metrolist.shared.recognition
 
 import com.metrolist.shared.db.entities.RecognitionHistory
+import com.metrolist.shared.jellyfin.JellyfinBackend
+import com.metrolist.shared.jellyfin.recognizedSongId
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -38,6 +40,10 @@ suspend fun resolveYoutubeVideoId(result: RecognitionResult): String? {
     val query = listOf(result.title, result.artist).filter { it.isNotBlank() }.joinToString(" ")
     if (query.isBlank()) return null
     return try {
+        // jellyfin-fork: the server can't answer a "title artist" query
+        (GlobalYouTubeRepository.instance as? JellyfinBackend)?.let { jellyfin ->
+            return jellyfin.recognizedSongId(result.title, result.artist, result.album)
+        }
         for (filter in listOf(SearchFilter.SONG, SearchFilter.VIDEO)) {
             GlobalYouTubeRepository.instance
                 .searchFiltered(query, filter)
