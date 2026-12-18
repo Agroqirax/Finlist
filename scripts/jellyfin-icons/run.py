@@ -4,7 +4,7 @@
 Finlist's glyph is Metrolist's note with a Jellyfin-style triangle head. This reads upstream's icon files from git,
 converts each to the new glyph and writes the results into the working tree:
 
-  vectors      launcher, monochrome and notification glyphs, Aurum, Zenith, desktop logo.svg
+  vectors      launcher, monochrome and notification glyphs, stroked colour alternates, Aurum, Zenith, desktop logo.svg
   sources      Gradient and Train source SVGs, their WebPs and Train's monochrome vector
   variants     the raster-only alternates: Arctic Haze, Haze Dark, Static, Lavender Leap, Leap Dark, the Pride icons
   metromallow  the 3D marshmallow, rendered again around the new glyph

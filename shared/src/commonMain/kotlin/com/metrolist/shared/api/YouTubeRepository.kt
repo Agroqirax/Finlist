@@ -1513,6 +1513,29 @@ class YouTubeRepository(
             .onFailure { error -> YtLogger.e(TAG, "saveEpisode failed type=${error::class.simpleName ?: "unknown"}") }
             .isSuccess
 
+    suspend fun markEpisodePlayed(
+        feedbackToken: String,
+        podcastId: String? = null,
+    ): Result<Unit> =
+        try {
+            val token =
+                feedbackToken.takeIf { it.isNotBlank() } ?: return Result.failure(IllegalArgumentException("Missing episode played token"))
+            val response = innerTube.feedback(YouTubeClient.WEB_REMIX, listOf(token))
+            check(response.status.isSuccess()) { "Episode played update failed with HTTP ${response.status.value}" }
+            synchronized(podcastCacheLock) {
+                if (!podcastId.isNullOrBlank()) {
+                    podcastFirstPages.keys.removeAll { it.second == podcastId }
+                } else {
+                    podcastFirstPages.clear()
+                }
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
     suspend fun setEpisodeSaved(
         episodeId: String,
         saved: Boolean,
@@ -2659,7 +2682,7 @@ class YouTubeRepository(
         session: PlaybackTrackingSession = playbackTrackingSession(),
     ): Result<Unit> =
         playlistAddMutex.withLock {
-            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
+            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
         }
 
     internal suspend fun addToPlaylistLocked(
@@ -2668,10 +2691,10 @@ class YouTubeRepository(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: PlaybackTrackingSession,
-    ): Result<Unit> =
+    ): Result<String?> =
         playlistMutation {
             reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), setOf(videoId))
-            addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow()
+            addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow().singleOrNull()
         }
 
     internal suspend fun addPlaylistBatchLocked(
@@ -2680,7 +2703,7 @@ class YouTubeRepository(
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = false,
         session: PlaybackTrackingSession,
-    ): Result<Unit> =
+    ): Result<List<String>> =
         try {
             playlistEdits.addToPlaylist(playlistId, videoIds, allowDuplicate, session.snapshot).also {
                 if (it.isFailure && it.exceptionOrNull() !is PlaylistSongAlreadyPresentException) {

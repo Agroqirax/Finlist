@@ -183,10 +183,7 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
-import com.metrolist.android.ui.component.BottomSheetMenu
 import com.metrolist.android.ui.component.FloatingTopAppBar
-import com.metrolist.android.ui.component.LocalMenuState
-import com.metrolist.android.ui.component.MenuState
 import com.metrolist.android.ui.component.TabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
@@ -307,6 +304,7 @@ import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
+import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -749,6 +747,7 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
+        RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
                 database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
@@ -965,7 +964,6 @@ fun MetrolistApp(
                 0.dp
             }
         }
-        val menuState = remember { MenuState() }
         val menuAnchor = rememberCursorContextMenuState()
         val navigationMotion = rememberNavigationMotion()
         // Stretch overscroll re-renders the whole list into an offscreen layer every frame at the edges.
@@ -989,7 +987,6 @@ fun MetrolistApp(
             LocalPlayerPlatform provides playerPlatform,
             LocalListenTogetherManager provides listenTogetherManager,
             LocalIsTv provides isAndroidTv,
-            LocalMenuState provides menuState,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
@@ -2067,8 +2064,6 @@ fun MetrolistApp(
                             },
                         )
                     }
-
-                    BottomSheetMenu(state = menuState)
                 }
             }
         }

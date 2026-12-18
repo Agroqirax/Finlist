@@ -50,6 +50,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongBlockSnapshot
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -491,7 +492,7 @@ internal class AutomotiveMediaLibrary(
                             item.title,
                             MediaMetadata.MEDIA_TYPE_ALBUM,
                             item.thumbnail,
-                            item.artists.joinToString { it.displayName },
+                            item.artists.displayNames(),
                         )
                     }
 
@@ -673,7 +674,7 @@ internal class AutomotiveMediaLibrary(
                                 title = album.title,
                                 mediaType = MediaMetadata.MEDIA_TYPE_ALBUM,
                                 artwork = album.thumbnailUrl,
-                                subtitle = album.artists.joinToString { it.displayName },
+                                subtitle = album.artists.displayNames(),
                             )
                         }
                 }
@@ -2289,8 +2290,8 @@ internal class AutomotiveMediaLibrary(
                     .Builder()
                     .setTitle(song.title)
                     .setDisplayTitle(song.title)
-                    .setSubtitle(song.artists.joinToString { it.displayName })
-                    .setArtist(song.artists.joinToString { it.displayName })
+                    .setSubtitle(song.artists.displayNames())
+                    .setArtist(song.artists.displayNames())
                     .setAlbumTitle(song.album?.name)
                     .setArtworkUri(mediaArtworkUri(context, song.thumbnail))
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)

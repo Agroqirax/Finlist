@@ -355,23 +355,29 @@ interface MusicBackend {
     /** How many times each song id appears in the remote playlist. */
     suspend fun playlistSongCounts(playlistId: String): Map<String, Int>
 
-    /** [addToPlaylist] for callers already holding `playlistAddMutex`. */
+    /**
+     * [addToPlaylist] for callers already holding `playlistAddMutex`. Returns the new entry's id (its setVideoId), or null
+     * when it isn't known.
+     */
     suspend fun addToPlaylistLocked(
         playlistId: String,
         videoId: String,
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit>
+    ): Result<String?>
 
-    /** Adds [videoIds] in order, for callers already holding `playlistAddMutex`. */
+    /**
+     * Adds [videoIds] in order, for callers already holding `playlistAddMutex`. Returns the new entries' ids, which may be
+     * empty when the backend doesn't report them.
+     */
     suspend fun addPlaylistBatchLocked(
         playlistId: String,
         videoIds: List<String>,
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = false,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit>
+    ): Result<List<String>>
 
     suspend fun removePlaylistSongs(
         playlistId: String,
@@ -447,4 +453,9 @@ interface MusicBackend {
         saved: Boolean,
         playlistSetVideoId: String? = null,
     ): Result<String?>
+
+    suspend fun markEpisodePlayed(
+        feedbackToken: String,
+        podcastId: String? = null,
+    ): Result<Unit>
 }

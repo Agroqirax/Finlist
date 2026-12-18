@@ -1,8 +1,9 @@
-"""Vector assets: the launcher, monochrome and notification glyphs, Aurum, Zenith and the desktop logo.svg."""
+"""Vector assets: the launcher, monochrome and notification glyphs, the stroked colour alternates, Aurum, Zenith and
+the desktop logo.svg."""
 
 import re
 
-from glyph import NEW, WIDTH, fmt
+from glyph import NEW, OLD_D, WIDTH, fmt
 
 DRAWABLE = "androidApp/src/main/res/drawable"
 # Where upstream's artwork puts the 30x32 glyph in its other coordinate systems.
@@ -37,6 +38,15 @@ def run(src, dest, work):
         text = replace_once(r'android:pathData="[^"]*"', f'android:pathData="{path}"', (src / rel).read_text())
         (dest / rel).write_text(text)
 
+    # Alternates that stroke upstream's 30x32 glyph unchanged, in their own colour (Deep Teal, Ember, Plus, ...).
+    alternates = []
+    for path_in in sorted((src / DRAWABLE).glob("app_icon_*.xml")):
+        text = path_in.read_text()
+        if f'android:pathData="{OLD_D}"' in text:
+            rel = f"{DRAWABLE}/{path_in.name}"
+            (dest / rel).write_text(text.replace(f'android:pathData="{OLD_D}"', f'android:pathData="{fmt(NEW)}"'))
+            alternates.append(path_in.name.removeprefix("app_icon_").removesuffix("_adaptive_foreground.xml"))
+
     # Aurum and Zenith fill an outline of the glyph; the new glyph is a stroke of the same width instead.
     stroke_1000 = f'android:strokeWidth="{WIDTH * G1000["scale"]:g}"'
     path = fmt(NEW, **G1000, digits=2)
@@ -70,4 +80,4 @@ def run(src, dest, work):
     (dest / rel).write_text(text)
 
     (dest / "desktopApp/src/desktopMain/resources/logo.svg").write_text(logo_svg("#FEFEFE"))
-    print("vectors: launcher, monochrome, notification, Aurum, Zenith and desktop logo.svg")
+    print(f"vectors: launcher, monochrome, notification, {', '.join(alternates)}, Aurum, Zenith and desktop logo.svg")

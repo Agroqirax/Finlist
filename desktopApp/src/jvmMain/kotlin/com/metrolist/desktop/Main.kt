@@ -95,6 +95,8 @@ import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.di.composeStateModule
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.input.DesktopShortcutLayer
+import com.metrolist.desktop.input.desktopScrollConfig
+import com.metrolist.desktop.input.desktopSmoothWheelStep
 import com.metrolist.desktop.input.initializeLinuxX11Threading
 import com.metrolist.desktop.jellyfin.JellyfinAccountOverlay
 import com.metrolist.desktop.jellyfin.JellyfinSignIn
@@ -214,6 +216,7 @@ import com.metrolist.shared.jellyfin.ui.JellyfinAccount
 import com.metrolist.shared.jellyfin.ui.JellyfinPlaylistSharingDialog
 import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.playlist.PendingPlaylistAdds
+import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
@@ -223,7 +226,7 @@ import com.metrolist.shared.settings.awaitDesktopCredentialChanges
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
 import com.metrolist.shared.settings.desktopDefaultOpenTab
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.flushDesktopCredentialWarnings
 import com.metrolist.shared.settings.flushDesktopSettings
 import com.metrolist.shared.settings.recoverDesktopCredentials
@@ -256,6 +259,7 @@ import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
+import com.metrolist.shared.ui.utils.LocalSmoothWheelStep
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -324,6 +328,7 @@ fun DesktopWindowScope.App(
         onDispose { AppState.unbindClipboard(clipboard) }
     }
     val playbackController = remember { DesktopPlaybackController(AppState.scope) }
+    RemoteApiHost(remember { GlobalContext.get().get<MusicDatabase>() }, playbackController)
     val downloadStates = LibraryState.downloadStates
     val downloadedSongIds = remember(downloadStates) { downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys }
     NavigationContentProvider(
@@ -332,6 +337,8 @@ fun DesktopWindowScope.App(
         LocalPlaybackController provides playbackController,
         LocalDownloadedSongIds provides downloadedSongIds,
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
+        desktopScrollConfig(),
+        LocalSmoothWheelStep provides desktopSmoothWheelStep(),
     ) {
         AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)
     }
@@ -1604,7 +1611,7 @@ private fun runDesktopApp(args: Array<String>) {
         val windowTitle =
             if (backendReady) {
                 PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
-                    val artists = track.artists.joinToString { it.displayName }
+                    val artists = track.artists.displayNames()
                     if (artists.isBlank()) track.title else stringResource(Res.string.window_title_now_playing, track.title, artists)
                 } ?: appTitle
             } else {

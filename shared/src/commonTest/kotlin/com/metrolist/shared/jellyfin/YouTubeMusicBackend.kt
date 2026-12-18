@@ -341,7 +341,7 @@ class YouTubeMusicBackend(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit> = repository.addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
+    ): Result<String?> = repository.addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
 
     override suspend fun addPlaylistBatchLocked(
         playlistId: String,
@@ -349,7 +349,7 @@ class YouTubeMusicBackend(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit> = repository.addPlaylistBatchLocked(playlistId, videoIds, allowDuplicate, notifyChange, session)
+    ): Result<List<String>> = repository.addPlaylistBatchLocked(playlistId, videoIds, allowDuplicate, notifyChange, session)
 
     override suspend fun removePlaylistSongs(
         playlistId: String,
@@ -421,4 +421,9 @@ class YouTubeMusicBackend(
         saved: Boolean,
         playlistSetVideoId: String?,
     ): Result<String?> = repository.setEpisodeSavedWithToken(episodeId, saved, playlistSetVideoId)
+
+    override suspend fun markEpisodePlayed(
+        feedbackToken: String,
+        podcastId: String?,
+    ): Result<Unit> = repository.markEpisodePlayed(feedbackToken, podcastId)
 }

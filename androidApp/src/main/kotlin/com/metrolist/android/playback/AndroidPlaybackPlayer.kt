@@ -116,13 +116,10 @@ interface AndroidPlaybackPlayer {
 
     fun setNextVolume(level: Float)
 
-    fun setCrossfadeVolumes(
-        outgoingLevel: Float,
-        incomingLevel: Float,
-    ) {
-        setTransitionVolume(outgoingLevel)
-        setNextVolume(incomingLevel)
-    }
+    fun setCrossfadeProgress(
+        progress: Float,
+        durationMs: Long,
+    )
 
     fun startNextPlayback(): Boolean
 
@@ -157,6 +154,7 @@ interface AndroidPlaybackPlayer {
         startPositionMs: Long = 0L,
         preparePlayback: Boolean = startPlaying,
         recommendationsSongsOnly: Boolean = false,
+        castAutoplay: Boolean? = null,
     )
 
     fun insertQueueItems(

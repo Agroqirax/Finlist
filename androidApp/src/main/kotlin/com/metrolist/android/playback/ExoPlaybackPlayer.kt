@@ -128,6 +128,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -423,6 +424,8 @@ class ExoPlaybackPlayer(
     private var outputRecoveryState = AudioOutputRecoveryState()
     private val a2dpMonitor = BluetoothA2dpMonitor(this.context) { maybeRecoverAudioOutput(a2dpStateChanged = true) }
 
+    private fun shouldHandleAudioFocus() = !Settings.shared.playAlongsideOtherApps && appMayTakeAudioFocus(context)
+
     private fun createPlayer(
         bufferForPlaybackMs: Int = 750,
         bufferForPlaybackAfterRebufferMs: Int = 2_000,
@@ -462,7 +465,7 @@ class ExoPlaybackPlayer(
                 },
             )
         silence.renderersFactory.setEnableAudioOutputPlaybackParameters(Settings.shared.audioTrackPlaybackParams)
-        val handleAudioFocus = role.handlesAudioFocus && appMayTakeAudioFocus(context)
+        val handleAudioFocus = role.handlesAudioFocus && shouldHandleAudioFocus()
         return ExoPlayer
             .Builder(context)
             .setRenderersFactory(silence.renderersFactory)
@@ -1134,6 +1137,11 @@ class ExoPlaybackPlayer(
         }
         attachPlayerListeners(exo)
         scope.launch {
+            snapshotFlow { Settings.shared.playAlongsideOtherApps }
+                .drop(1)
+                .collect { exo.setAudioAttributes(playbackAudioAttributes, shouldHandleAudioFocus()) }
+        }
+        scope.launch {
             ProcessLifecycleOwner
                 .get()
                 .lifecycle.currentStateFlow
@@ -1482,11 +1490,12 @@ class ExoPlaybackPlayer(
         startPositionMs: Long,
         preparePlayback: Boolean,
         recommendationsSongsOnly: Boolean,
+        castAutoplay: Boolean?,
     ) {
         cancelNextInternal()
         queue.setQueue(songs, startIndex, recommendationsSongsOnly)
         if (preparePlayback) {
-            request(queue.currentSong(), startPositionMs, resumePlayback = startPlaying)
+            request(queue.currentSong(), startPositionMs, resumePlayback = startPlaying, castAutoplay = castAutoplay)
         } else {
             val current = queue.currentSong()
             currentSongValue = current
@@ -2044,6 +2053,9 @@ class ExoPlaybackPlayer(
                         },
                 )
             normalizationProcessors[candidate]?.resource = resource
+            if (startPaused && !separateAudioSession && Settings.shared.crossfadeEnabled) {
+                silenceSupport.getValue(candidate).playoutTracker.waitingForStart = true
+            }
             var candidateAudioSource: SeekableMediaSource? = null
             var candidateVideoSource: SeekableMediaSource? = null
             val generation = ++nextGeneration
@@ -2340,12 +2352,32 @@ class ExoPlaybackPlayer(
                 .build()
     }
 
-    override fun setCrossfadeVolumes(
-        outgoingLevel: Float,
-        incomingLevel: Float,
+    override fun setCrossfadeProgress(
+        progress: Float,
+        durationMs: Long,
     ) {
-        transitionGain = (outgoingLevel / 100f).coerceIn(0f, 1f)
-        nextTransitionGain = (incomingLevel / 100f).coerceIn(0f, 1f)
+        val tail = fadingOut
+        val outgoing = tail?.player ?: exo
+        val incoming = if (tail != null) exo else nextPlayer ?: return
+        val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
+        if (tail == null) {
+            transitionGain = outgoingGain
+            nextTransitionGain = incomingGain
+        } else {
+            tail.gain = outgoingGain
+            transitionGain = incomingGain
+        }
+        val outgoingTracker = silenceSupport.getValue(outgoing).playoutTracker
+        val incomingTracker = silenceSupport.getValue(incoming).playoutTracker
+        if (outgoing.audioSessionId == incoming.audioSessionId && outgoingTracker.canFadePcm && incomingTracker.canFadePcm) {
+            val duration = durationMs.coerceAtLeast(1L)
+            val speed = _playbackSpeed.value
+            outgoingTracker.fade = PcmCrossfade.Fade(false, progress, duration, speed)
+            incomingTracker.fade = PcmCrossfade.Fade(true, progress, duration, speed)
+        } else {
+            outgoingTracker.fade = null
+            incomingTracker.fade = null
+        }
         applyPlaybackGains()
     }
 
@@ -2360,32 +2392,28 @@ class ExoPlaybackPlayer(
         }
         updateOffloadPreferences(exo)
         nextPlayer?.let { updateOffloadPreferences(it) }
-        exo.volume =
+        applyPlayerGain(exo, currentResource, transitionGain)
+        nextPlayer?.let { applyPlayerGain(it, nextResource, nextTransitionGain) }
+        fadingOut?.let { tail ->
+            normalizationProcessors[tail.player]?.resource = tail.resource
+            applyPlayerGain(tail.player, tail.resource, tail.gain)
+        }
+    }
+
+    private fun applyPlayerGain(
+        player: ExoPlayer,
+        resource: PlaybackResource?,
+        gain: Float,
+    ) {
+        val tracker = silenceSupport[player]?.playoutTracker ?: return
+        player.volume =
             playbackOutputGain(
                 effectivePlaybackVolume(_volume.value, audioOutputEnabled),
                 sleepTimerGain,
-                transitionGain,
-                currentResource.normalizationGain().coerceAtMost(1f),
+                if (tracker.fade == null) gain else 1f,
+                resource.normalizationGain().coerceAtMost(1f),
             )
-        nextPlayer?.let { player ->
-            player.volume =
-                playbackOutputGain(
-                    effectivePlaybackVolume(_volume.value, audioOutputEnabled),
-                    sleepTimerGain,
-                    nextTransitionGain,
-                    nextResource.normalizationGain().coerceAtMost(1f),
-                )
-        }
-        fadingOut?.let { tail ->
-            normalizationProcessors[tail.player]?.resource = tail.resource
-            tail.player.volume =
-                playbackOutputGain(
-                    effectivePlaybackVolume(_volume.value, audioOutputEnabled),
-                    sleepTimerGain,
-                    tail.gain,
-                    tail.resource.normalizationGain().coerceAtMost(1f),
-                )
-        }
+        if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
 
     private fun PlaybackResource?.normalizationGain(): Float =
@@ -2402,7 +2430,11 @@ class ExoPlaybackPlayer(
         val candidate = nextPlayer ?: return false
         if (nextFailed || candidate.playerError != null || candidate.playbackState == Player.STATE_ENDED) return false
         nextStarted = true
-        applyPlaybackGains()
+        if (nextTransitionGain == 0f) {
+            setCrossfadeProgress(0f, _duration.value - getRealtimePositionMs())
+        } else {
+            applyPlaybackGains()
+        }
         syncNextPlayback()
         return true
     }
@@ -2551,7 +2583,10 @@ class ExoPlaybackPlayer(
             releasePlayer = { candidate?.let(::releasePlayer) },
         )
         // An outgoing tail owns the promoted track's gain until it finishes.
-        if (!preserveTransitionGain && fadingOut == null) transitionGain = 1f
+        if (!preserveTransitionGain && fadingOut == null) {
+            transitionGain = 1f
+            silenceSupport[exo]?.playoutTracker?.fade = null
+        }
         nextTransitionGain = 0f
         if (isPlayingPreload) restoreCurrentPlaylistItem(restorePositionMs)
         applyPlaybackGains()
@@ -2706,6 +2741,7 @@ class ExoPlaybackPlayer(
         if (!usesPlaylist) attachPlayerListeners(candidate)
         setVideoTrackEnabled(candidate, activeVideoSurface != null)
         applyVideoSurface(candidate, activeVideoSurface)
+        if (!keepOutgoingTail) silenceSupport[candidate]?.playoutTracker?.fade = null
         // Without a retained tail nothing would ramp the incoming gain, so it starts at full volume.
         transitionGain = if (fadeOutEndPositionMs != null && !keepOutgoingTail) 1f else initialTransitionGain.coerceIn(0f, 1f)
         nextTransitionGain = 0f
@@ -2725,7 +2761,7 @@ class ExoPlaybackPlayer(
                 },
                 enablePromotedPlayer = {
                     applyPlaybackGains()
-                    candidate.setAudioAttributes(playbackAudioAttributes, appMayTakeAudioFocus(context))
+                    candidate.setAudioAttributes(playbackAudioAttributes, shouldHandleAudioFocus())
                     candidate.playWhenReady = shouldPlay
                 },
             )
@@ -2797,10 +2833,7 @@ class ExoPlaybackPlayer(
                 finishFadingOut()
                 return
             }
-            val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
-            tail.gain = outgoingGain
-            transitionGain = incomingGain
-            applyPlaybackGains()
+            setCrossfadeProgress(progress, tail.endPositionMs - tail.startPositionMs)
             tail.reporter.onPlaybackSample(
                 playbackInstanceId = tail.instanceId,
                 resource = tail.resource,
@@ -2824,6 +2857,7 @@ class ExoPlaybackPlayer(
         tail.player.playWhenReady = false
         releasePlayer(tail.player)
         tail.audioSource?.closePlaybackSource()
+        silenceSupport[exo]?.playoutTracker?.fade = null
         transitionGain = 1f
         applyPlaybackGains()
     }
@@ -3404,7 +3438,7 @@ class ExoPlaybackPlayer(
                                 ),
                             )
                             applyVideoSurface(candidate, surface)
-                            candidate.setAudioAttributes(playbackAudioAttributes, appMayTakeAudioFocus(context))
+                            candidate.setAudioAttributes(playbackAudioAttributes, shouldHandleAudioFocus())
                             applyPlaybackGains()
                             candidate.playWhenReady = continuePlaying
                         },
@@ -3622,6 +3656,7 @@ class ExoPlaybackPlayer(
         positionMs: Long = 0L,
         resumePlayback: Boolean = true,
         backward: Boolean = false,
+        castAutoplay: Boolean? = null,
     ) {
         song ?: return
         finishFadingOut()
@@ -3656,7 +3691,7 @@ class ExoPlaybackPlayer(
         _loadError.value = null
         if (stoppedInstance > 0L) playbackReporter.onPlaybackStopped(stoppedInstance, stoppedPosition)
         queuePlaybackRequestsState.tryEmit(
-            QueuePlaybackRequest(requestCounter, song, startPositionMs, resumePlayback, backward),
+            QueuePlaybackRequest(requestCounter, song, startPositionMs, resumePlayback, backward, castAutoplay),
         )
     }
 

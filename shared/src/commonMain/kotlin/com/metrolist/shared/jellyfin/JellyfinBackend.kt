@@ -1149,7 +1149,22 @@ class JellyfinBackend(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit> = addToPlaylist(playlistId, videoId, allowDuplicate, notifyChange, session)
+    ): Result<String?> = addToPlaylist(playlistId, videoId, allowDuplicate, notifyChange, session).map { appendedEntryKey(playlistId, videoId) }
+
+    // Jellyfin's add returns no entry id. It appends, so the new entry is the last one; reading it back lets the stored row
+    // be removed or moved without a refresh. The add already succeeded, so a failed read only leaves the id unknown.
+    private suspend fun appendedEntryKey(
+        playlistId: String,
+        songId: String,
+    ): String? =
+        try {
+            playlistEntries(playlistId).lastOrNull()?.takeIf { it.item.id == songId }?.key
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Jellyfin playlist entry lookup failed", e)
+            null
+        }
 
     override suspend fun addPlaylistBatchLocked(
         playlistId: String,
@@ -1157,7 +1172,7 @@ class JellyfinBackend(
         allowDuplicate: Boolean,
         notifyChange: Boolean,
         session: YouTubeRepository.PlaybackTrackingSession,
-    ): Result<Unit> =
+    ): Result<List<String>> =
         result {
             if (!allowDuplicate) {
                 val present = playlistSongCounts(playlistId)
@@ -1167,7 +1182,7 @@ class JellyfinBackend(
                 api.post("Playlists/${playlistId.jellyfinId()}/Items", mapOf("ids" to batch.joinToString(","), "userId" to api.userId))
             }
             if (notifyChange) PlaylistChanges.notifyChanged(playlistId)
-        }
+        }.map { emptyList() } // Batch adds are saves and imports, which don't store entry ids, so they skip the read-back.
 
     // Pairs are (song id, entry key). Jellyfin's remove drops every copy of an entry and its move takes the first, so a
     // song in the playlist more than once is edited by rewriting the whole list.
@@ -1293,6 +1308,11 @@ class JellyfinBackend(
         saved: Boolean,
         playlistSetVideoId: String?,
     ): Result<String?> = Result.failure(UnsupportedOperationException("Podcasts are not available on Jellyfin"))
+
+    override suspend fun markEpisodePlayed(
+        feedbackToken: String,
+        podcastId: String?,
+    ): Result<Unit> = Result.failure(UnsupportedOperationException("Podcasts are not available on Jellyfin"))
 
     private fun database(): MusicDatabase? = KoinPlatform.getKoinOrNull()?.getOrNull<MusicDatabase>()
 
